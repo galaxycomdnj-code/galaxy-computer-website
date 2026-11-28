@@ -2273,3 +2273,33 @@ button{cursor:pointer}
 .floating-wa{background:var(--whatsapp-green)!important;color:#fff!important;border-color:#fff!important;}
 .footer .footer-contact-details a[href*="wa.me"]{color:var(--whatsapp-green)!important;}
 .footer .footer-contact-details a[href*="wa.me"] .footer-contact-label{color:var(--whatsapp-green)!important;}
+
+
+/* Homepage cover slideshow: add breathing room below navigation and softly clip the frame corners. */
+.hero#home{
+  width:calc(100% - clamp(24px,4vw,56px))!important;
+  max-width:1600px!important;
+  margin:clamp(12px,1.6vw,20px) auto 0!important;
+  border-radius:14px!important;
+  overflow:hidden!important;
+  box-shadow:0 5px 20px rgba(8,11,18,.07);
+}
+.hero#home .cover-slides,
+.hero#home .cover-slide,
+.hero#home .cover-slide img{
+  border-radius:inherit;
+}
+@media(max-width:760px){
+  .hero#home{
+    width:calc(100% - 20px)!important;
+    margin-top:11px!important;
+    border-radius:11px!important;
+  }
+}
+@media(max-width:380px){
+  .hero#home{
+    width:calc(100% - 16px)!important;
+    margin-top:9px!important;
+    border-radius:9px!important;
+  }
+}
