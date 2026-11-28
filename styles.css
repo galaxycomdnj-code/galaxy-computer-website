@@ -2303,3 +2303,29 @@ button{cursor:pointer}
     border-radius:9px!important;
   }
 }
+
+
+/* Align the Winter Offer / Featured Offer frames with the inset homepage cover frame. */
+.seasonal-offer-section .promo-banner-grid{
+  width:calc(100% - clamp(24px,4vw,56px))!important;
+  max-width:1600px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  box-sizing:border-box!important;
+}
+.seasonal-offer-section .promo-banner-card{
+  min-width:0!important;
+  border-radius:14px!important;
+}
+@media(max-width:760px){
+  .seasonal-offer-section .promo-banner-grid{
+    width:calc(100% - 20px)!important;
+  }
+  .seasonal-offer-section .promo-banner-card{border-radius:11px!important;}
+}
+@media(max-width:380px){
+  .seasonal-offer-section .promo-banner-grid{
+    width:calc(100% - 16px)!important;
+  }
+  .seasonal-offer-section .promo-banner-card{border-radius:9px!important;}
+}
