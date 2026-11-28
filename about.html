@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261129-about-page-2">
+  <link rel="stylesheet" href="styles.css?v=20261129-about-page-3">
   <style>
     .about-page{background:#fff;color:#151515}
     .about-page .about-header{background:#fff;border-bottom:1px solid #eee}
@@ -54,7 +54,7 @@
 </head>
 <body class="about-page">
   <header class="about-header"><div class="container about-header-inner">
-    <a class="about-logo" href="index.html" aria-label="Galaxy Computer home"><img src="galaxy-wordmark.svg?v=20261129-about-black-logo-3" alt="GALAXY COMPUTER &amp; TECHNOLOGY"></a>
+    <a class="about-logo" href="index.html" aria-label="Galaxy Computer home"><img src="galaxy-wordmark.svg?v=20261129-about-black-logo-4" alt="GALAXY COMPUTER &amp; TECHNOLOGY"></a>
     <nav class="about-nav" aria-label="Main navigation"><a href="index.html" data-bn="হোম" data-en="Home">হোম</a><a href="index.html#contact" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a><button class="language-button" id="languageBtn" type="button" aria-label="Switch language">বাংলা</button></nav>
   </div></header>
   <main>
@@ -91,6 +91,7 @@
     const languageButton=document.getElementById('languageBtn');
     function setLanguage(){document.documentElement.lang=english?'en':'bn';document.querySelectorAll('[data-bn][data-en]').forEach(el=>{el.textContent=english?el.dataset.en:el.dataset.bn;});languageButton.textContent=english?'বাংলা':'EN';}
     languageButton.addEventListener('click',()=>{english=!english;setLanguage();});
+    setLanguage();
     document.getElementById('year').textContent=new Date().getFullYear();
   </script>
 </body>
