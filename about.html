@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,7 +55,7 @@
 <body class="about-page">
   <header class="about-header"><div class="container about-header-inner">
     <a class="about-logo" href="index.html" aria-label="Galaxy Computer home"><img src="galaxy-wordmark.svg?v=20261129-about-black-logo-3" alt="GALAXY COMPUTER &amp; TECHNOLOGY"></a>
-    <nav class="about-nav" aria-label="Main navigation"><a href="index.html" data-bn="হোম" data-en="Home">হোম</a><a href="index.html#contact" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a><button class="language-button" id="languageBtn" type="button" aria-label="Switch language">EN</button></nav>
+    <nav class="about-nav" aria-label="Main navigation"><a href="index.html" data-bn="হোম" data-en="Home">হোম</a><a href="index.html#contact" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a><button class="language-button" id="languageBtn" type="button" aria-label="Switch language">বাংলা</button></nav>
   </div></header>
   <main>
     <section class="about-hero"><div class="container">
@@ -87,7 +87,7 @@
     <div class="footer-col footer-contact"><h3>Customer Support</h3><a href="tel:01621422327">☎ 01621422327</a><a href="https://wa.me/8801621422327" target="_blank" rel="noopener">WhatsApp Support</a><span>Dhaka, Bangladesh</span></div>
   </div><div class="container footer-bottom"><span>© <span id="year"></span> Galaxy Computer. All Rights Reserved.</span><span>Designed with <b>♥</b> in Bangladesh</span></div></footer>
   <script>
-    let english=false;
+    let english=true;
     const languageButton=document.getElementById('languageBtn');
     function setLanguage(){document.documentElement.lang=english?'en':'bn';document.querySelectorAll('[data-bn][data-en]').forEach(el=>{el.textContent=english?el.dataset.en:el.dataset.bn;});languageButton.textContent=english?'বাংলা':'EN';}
     languageButton.addEventListener('click',()=>{english=!english;setLanguage();});
