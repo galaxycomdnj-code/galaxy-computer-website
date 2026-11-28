@@ -2241,3 +2241,10 @@ button{cursor:pointer}
   }
   .footer .footer-full-wordmark{width:245px!important;}
 }
+
+
+/* Footer contact details are revealed by the Quick Links Contact Us anchor. */
+.footer .footer-contact-details{display:none;flex-direction:column;align-items:flex-start;gap:11px;}
+.footer .footer-contact-details:target{display:flex;}
+.footer .footer-contact-details a{display:block;}
+.footer .footer-contact-col .footer-location{margin-top:0;}
