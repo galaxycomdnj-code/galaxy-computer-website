@@ -2329,3 +2329,36 @@ button{cursor:pointer}
   }
   .seasonal-offer-section .promo-banner-card{border-radius:9px!important;}
 }
+
+
+/* Homepage section order: visible category discovery and trust section on all screen sizes. */
+.category-shortcuts{
+  display:block!important;
+  padding:clamp(28px,3.5vw,44px) 0!important;
+  background:#fff;
+}
+.category-shortcuts-heading,
+.benefit-section-heading{
+  text-align:center;
+  max-width:660px;
+  margin:0 auto 22px;
+}
+.category-grid{
+  grid-template-columns:repeat(9,minmax(0,1fr));
+}
+.benefit-strip{
+  padding:clamp(30px,3.5vw,46px) 0;
+}
+.benefit-section-heading{margin-bottom:20px}
+@media(max-width:1050px){
+  .category-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .category-shortcuts{padding:25px 0 28px!important}
+  .category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .category-shortcuts-heading,.benefit-section-heading{margin-bottom:16px}
+  .benefit-strip{padding:28px 0}
+}
+@media(max-width:380px){
+  .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
