@@ -2366,3 +2366,10 @@ button{cursor:pointer}
 
 /* User preference: omit Shop by Category and Why Galaxy Computer homepage sections. */
 .category-shortcuts,.benefit-strip{display:none!important}
+
+/* Keep the main site header visible while scrolling, including on mobile. */
+.site-header{
+  position:sticky!important;
+  top:0!important;
+  z-index:1000!important;
+}
