@@ -2596,7 +2596,7 @@ button{cursor:pointer}
 
 /* Product detail page: functional mobile navigation and crisp desktop category menus. */
 @media(max-width:760px){
-  .product-page .site-header .menu-toggle{display:block!important;cursor:pointer;}
+  .product-page .site-header .menu-toggle{display:none!important;}
   .product-page .site-header .main-nav{display:none!important;}
   .product-page .mobile-bottom-nav{display:grid!important;}
   .product-page .mobile-bottom-nav button{cursor:pointer;}
