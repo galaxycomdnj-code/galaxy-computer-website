@@ -1028,7 +1028,7 @@ function openCategoryMenu() {
   categoryDrawer.classList.add('active');
   categoryOverlay?.classList.add('active');
   categoryDrawer.setAttribute('aria-hidden', 'false');
-  $('openCategories')?.setAttribute('aria-expanded', 'true');
+  document.querySelectorAll('#openCategories, #openCategoriesMobile').forEach(button => button.setAttribute('aria-expanded', 'true'));
   menuButton?.setAttribute('aria-expanded', 'true');
   menuButton?.setAttribute('aria-label', 'Close categories');
   $('categorySearch')?.focus();
@@ -1040,12 +1040,18 @@ function closeCategoryMenu() {
   categoryOverlay?.classList.remove('active');
   categoryDrawer.setAttribute('aria-hidden', 'true');
   categoryDrawer.inert = true;
-  $('openCategories')?.setAttribute('aria-expanded', 'false');
+  document.querySelectorAll('#openCategories, #openCategoriesMobile').forEach(button => button.setAttribute('aria-expanded', 'false'));
   menuButton?.setAttribute('aria-expanded', 'false');
   menuButton?.setAttribute('aria-label', 'Open categories');
-  if (wasOpen) $('openCategories')?.focus();
+  if (wasOpen) {
+    const mobileTrigger = $('openCategoriesMobile');
+    const desktopTrigger = $('openCategories');
+    const visibleTrigger = mobileTrigger?.getClientRects().length ? mobileTrigger : desktopTrigger;
+    visibleTrigger?.focus();
+  }
 }
 $('openCategories')?.addEventListener('click', openCategoryMenu);
+$('openCategoriesMobile')?.addEventListener('click', openCategoryMenu);
 $('closeCategories')?.addEventListener('click', closeCategoryMenu);
 categoryOverlay?.addEventListener('click', closeCategoryMenu);
 document.addEventListener('keydown', event => {
