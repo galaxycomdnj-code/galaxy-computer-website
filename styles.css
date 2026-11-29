@@ -2418,3 +2418,26 @@ button{cursor:pointer}
     max-width:calc(100vw - 180px)!important;
   }
 }
+
+
+/* Exact About-page footer logo lockup: use the same 210px wordmark in home header and footer. */
+.home-page-logo-lockup .brand-full-wordmark,
+.home-page-logo-lockup .footer-full-wordmark{
+  display:block!important;
+  width:210px!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  filter:none!important;
+}
+.header-main .home-page-logo-lockup{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:210px!important;max-width:100%!important;min-width:0!important;flex:0 1 210px!important;}
+.footer .home-page-logo-lockup{display:inline-flex!important;align-items:center!important;width:210px!important;max-width:100%!important;}
+@media(max-width:760px){
+ .header-main .home-page-logo-lockup{width:190px!important;flex-basis:190px!important;}
+ .home-page-logo-lockup .brand-full-wordmark{width:190px!important;}
+}
+@media(max-width:420px){
+ .header-main .home-page-logo-lockup{width:170px!important;flex-basis:170px!important;}
+ .home-page-logo-lockup .brand-full-wordmark{width:170px!important;}
+}
