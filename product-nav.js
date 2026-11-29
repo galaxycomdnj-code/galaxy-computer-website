@@ -67,6 +67,7 @@
 (() => {
   const source = document.querySelector('.product-category-source #categoryList');
   const mobileTrigger = document.getElementById('openCategoriesMobileProduct');
+  const bottomMenuTrigger = document.getElementById('mobileMenuOpen');
   const menuToggle = document.querySelector('.product-page .menu-toggle');
   if (!source) return;
 
@@ -101,6 +102,7 @@
   };
   const toggle = () => setOpen(!drawer.classList.contains('active'));
   mobileTrigger?.addEventListener('click',toggle);
+  bottomMenuTrigger?.addEventListener('click',toggle);
   menuToggle?.addEventListener('click',toggle);
   close.addEventListener('click',()=>setOpen(false));
   overlay.addEventListener('click',()=>setOpen(false));
