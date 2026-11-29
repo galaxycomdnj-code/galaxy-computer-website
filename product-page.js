@@ -163,16 +163,12 @@
 
       const summary = document.createElement('div');
       summary.className = 'product-detail-summary';
-      const eyebrow = document.createElement('span');
-      eyebrow.className = 'product-detail-eyebrow';
-      eyebrow.textContent = 'GALAXY COMPUTER • PRODUCT DETAILS';
-      summary.append(eyebrow);
       const breadcrumb = document.createElement('nav');
       breadcrumb.className = 'product-breadcrumb';
       breadcrumb.setAttribute('aria-label', 'Breadcrumb');
       const crumbs = [
         { label: 'Home', href: 'index.html' },
-        { label: 'Product', href: 'index.html#products' }
+        { label: 'Products', href: 'index.html#products' }
       ];
       if (product.category) crumbs.push({ label: product.category, href: 'index.html#products' });
       if (product.subcategory) crumbs.push({ label: product.subcategory, href: 'index.html#products' });
@@ -288,14 +284,10 @@
           alert('Buy Now চালু করা যাচ্ছে না। অনুগ্রহ করে WhatsApp-এ Order করুন।');
         }
       });
-      const call = document.createElement('a');
-      call.className = 'product-page-call';
-      call.href = 'tel:01621422327';
-      call.textContent = 'Call: 01621422327';
       const compareButton=document.createElement('button');
       compareButton.type='button';compareButton.className='product-page-compare-btn';compareButton.textContent='＋ Add to Compare';
       compareButton.addEventListener('click',()=>toggleDetailCompare(product));
-      actions.append(contact,buyNow,call,compareButton);
+      actions.append(contact,buyNow,compareButton);
       summary.append(actions);
       top.append(gallery,summary);
       root.append(top);
