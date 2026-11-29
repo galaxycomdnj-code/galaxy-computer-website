@@ -660,7 +660,7 @@ async function loadProducts() {
   if (!productGrid && !featuredProductsGrid) return;
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/products?select=id,name,brand,model,description,price,image_url,category,subcategory,stock_status,created_at,is_featured,featured_order,specifications_data,flash_sale_enabled,flash_sale_price,flash_sale_end_at,flash_sale_order&order=created_at.desc`,
+      `${SUPABASE_URL}/rest/v1/products?select=id,name,brand,model,description,price,image_url,category,subcategory,stock_status,created_at,is_featured,featured_order,specifications_data,flash_sale_enabled,flash_sale_price,flash_sale_end_at,flash_sale_order,is_published&is_published=eq.true&order=created_at.desc`,
       { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
     );
     if (!response.ok) throw new Error(`Product request failed (${response.status})`);
