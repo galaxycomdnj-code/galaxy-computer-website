@@ -14,6 +14,10 @@
   <style>
     .about-page{background:#fff;color:#151515}
     .about-page .about-header{background:#fff;border-bottom:1px solid #eee}
+
+    /* Keep the About page header visible while scrolling. */
+    .about-page .about-header{position:sticky;top:0;z-index:1000}
+
     .about-page .about-header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
     .about-page .about-logo{display:block;width:clamp(190px,27vw,270px);line-height:0;flex:0 1 auto}
     .about-page .about-logo img{display:block;width:100%;height:auto}
