@@ -2677,3 +2677,13 @@ button{cursor:pointer}
   .site-header .nav-category-nested,
   .product-page .site-header .nav-category-nested{width:100%!important;}
 }
+
+
+/* Keep homepage merchandising sections compact on phones. */
+@media (max-width: 767px) {
+  #featuredProductsGrid > .product-card:nth-child(n + 5),
+  #latestProductsGrid > .product-card:nth-child(n + 5),
+  #flashSaleProductsGrid > .product-card:nth-child(n + 5) {
+    display: none !important;
+  }
+}
