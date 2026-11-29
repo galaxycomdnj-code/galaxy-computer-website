@@ -184,7 +184,7 @@
         link.textContent = crumb.label;
         breadcrumb.append(link);
       });
-      summary.append(breadcrumb);
+      root.append(breadcrumb);
       const title = document.createElement('h1');
       title.className = 'product-page-title';
       title.textContent = product.name || 'Product Details';
