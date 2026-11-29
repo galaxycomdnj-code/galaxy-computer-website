@@ -2617,3 +2617,63 @@ button{cursor:pointer}
   .product-page .nav-category-brand-dropdown a{font-size:12px!important;font-weight:600!important;line-height:1.4!important;color:#202936!important;}
   .product-page .nav-category-dropdown a:hover,.product-page .nav-category-brand-dropdown a:hover{background:#fff0df!important;color:#9b4800!important;}
 }
+
+/* Desktop category dropdown readability: high-contrast, larger subcategory labels. */
+@media(min-width:761px){
+  .site-header .nav-category-dropdown,
+  .product-page .site-header .nav-category-dropdown,
+  .site-header .nav-category-brand-dropdown,
+  .product-page .site-header .nav-category-brand-dropdown{
+    background:#fff!important;
+    color:#172033!important;
+    opacity:1!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    border:1px solid #cfd6df!important;
+    box-shadow:0 18px 38px rgba(15,23,42,.24)!important;
+  }
+  .site-header .nav-category-dropdown,
+  .product-page .site-header .nav-category-dropdown{
+    min-width:255px!important;
+    max-width:320px!important;
+    padding:12px!important;
+    gap:6px!important;
+    overflow:visible!important;
+  }
+  .site-header .nav-category-dropdown a,
+  .product-page .site-header .nav-category-dropdown a{
+    display:block!important;
+    width:100%!important;
+    min-height:36px!important;
+    padding:9px 12px!important;
+    border-radius:6px!important;
+    background:#fff!important;
+    color:#172033!important;
+    font-family:'Hind Siliguri','Sora',Arial,sans-serif!important;
+    font-size:14px!important;
+    font-weight:700!important;
+    line-height:1.55!important;
+    letter-spacing:0!important;
+    opacity:1!important;
+    white-space:normal!important;
+    text-shadow:none!important;
+  }
+  .site-header .nav-category-dropdown a:hover,
+  .site-header .nav-category-dropdown a:focus,
+  .site-header .nav-category-nested:hover>.nav-category-type-link,
+  .product-page .site-header .nav-category-dropdown a:hover,
+  .product-page .site-header .nav-category-dropdown a:focus,
+  .product-page .site-header .nav-category-nested:hover>.nav-category-type-link{
+    background:#fff0df!important;
+    color:#8f4100!important;
+  }
+  .site-header .nav-category-brand-dropdown,
+  .product-page .site-header .nav-category-brand-dropdown{
+    min-width:210px!important;
+    max-width:260px!important;
+    padding:10px!important;
+    gap:5px!important;
+  }
+  .site-header .nav-category-nested,
+  .product-page .site-header .nav-category-nested{width:100%!important;}
+}
