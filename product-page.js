@@ -81,7 +81,7 @@
 
   async function loadRelatedProducts(product,container){
     if(!product.subcategory)return;
-    const query=SUPABASE_URL+'/rest/v1/products?select=id,name,price,image_url,stock_status,category,subcategory&id=not.is.null&category=eq.'+encodeURIComponent(product.category||'')+'&subcategory=eq.'+encodeURIComponent(product.subcategory)+'&order=created_at.desc&limit=4';
+    const query=SUPABASE_URL+'/rest/v1/products?select=id,name,price,image_url,stock_status,category,subcategory&id=not.is.null&category=eq.'+encodeURIComponent(product.category||'')+'&subcategory=eq.'+encodeURIComponent(product.subcategory)+'&is_published=eq.true&order=created_at.desc&limit=4';
     let rows=[];
     try{const response=await fetch(query,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});if(response.ok){const data=await response.json();if(Array.isArray(data))rows=data;}}
     catch(error){console.warn('Similar products could not be loaded:',error)}
@@ -112,7 +112,7 @@
   async function loadProduct() {
     if (!productId) return showMessage('Product link is incomplete. Please return to the product list.');
     try {
-      const url = SUPABASE_URL + '/rest/v1/products?select=*&id=eq.' + encodeURIComponent(productId) + '&limit=1';
+      const url = SUPABASE_URL + '/rest/v1/products?select=*&id=eq.' + encodeURIComponent(productId) + '&is_published=eq.true&limit=1';
       const response = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
       if (!response.ok) throw new Error('Product request failed (' + response.status + ')');
       const rows = await response.json();
