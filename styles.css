@@ -2389,3 +2389,32 @@ button{cursor:pointer}
   .mobile-bottom-nav a:nth-child(3){color:var(--orange)}
   .floating-wa{bottom:82px!important}
 }
+
+
+/* Match the refined About footer wordmark proportions across the home page. */
+.header-main .brand .brand-full-wordmark{
+  width:230px!important;
+  max-width:230px!important;
+}
+.footer .footer-full-wordmark{
+  width:210px!important;
+  max-width:100%!important;
+}
+@media(max-width:1050px){
+  .header-main .brand .brand-full-wordmark{
+    width:215px!important;
+    max-width:215px!important;
+  }
+}
+@media(max-width:760px){
+  .header-main .brand .brand-full-wordmark{
+    width:205px!important;
+    max-width:calc(100vw - 190px)!important;
+  }
+}
+@media(max-width:420px){
+  .header-main .brand .brand-full-wordmark{
+    width:190px!important;
+    max-width:calc(100vw - 180px)!important;
+  }
+}
