@@ -1051,7 +1051,10 @@ function closeCategoryMenu() {
   }
 }
 $('openCategories')?.addEventListener('click', openCategoryMenu);
-$('openCategoriesMobile')?.addEventListener('click', openCategoryMenu);
+$('openCategoriesMobile')?.addEventListener('click', () => {
+  if (categoryDrawer?.classList.contains('active')) closeCategoryMenu();
+  else openCategoryMenu();
+});
 $('closeCategories')?.addEventListener('click', closeCategoryMenu);
 categoryOverlay?.addEventListener('click', closeCategoryMenu);
 document.addEventListener('keydown', event => {
