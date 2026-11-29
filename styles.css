@@ -2566,3 +2566,10 @@ button{cursor:pointer}
 .footer .footer-contact-details{display:flex!important;flex-direction:column;align-items:flex-start;gap:11px}
 .footer .footer-social-links .footer-social-placeholder{cursor:default;opacity:.95}
 .footer .footer-social-links .footer-social-placeholder:hover{background:transparent!important;border-color:#465162!important;color:#f4f6fa!important}
+
+
+/* Footer contact details directly below the brand description. */
+.footer .footer-brand-contact{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin:14px 0 16px}
+.footer .footer-brand-contact-item{display:flex;align-items:center;gap:10px;color:#d5dbe5!important;font-size:14px;line-height:1.5;text-decoration:none}
+.footer .footer-brand-contact-item>span:first-child{display:inline-flex;align-items:center;justify-content:center;width:19px;flex:0 0 19px;color:#ff8004;font-size:17px}
+.footer .footer-brand-contact-item[href]:hover{color:#fff!important}
