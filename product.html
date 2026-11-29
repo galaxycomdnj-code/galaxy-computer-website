@@ -12,25 +12,31 @@
 <body class="product-page">
   <header class="site-header">
     <div class="container header-main">
-      <a class="brand" href="index.html#home" aria-label="Galaxy Computer home">
-        <img class="brand-full-wordmark" src="galaxy-wordmark.svg?v=20261128-wordmark-only-1" alt="GALAXY COMPUTER &amp; TECHNOLOGY">
+      <a class="brand home-page-logo-lockup" href="index.html#home" aria-label="Galaxy Computer home">
+        <img class="brand-full-wordmark" src="galaxy-new-logo-dark.svg?v=20261129-dark-wordmark-1" alt="GALAXY COMPUTER & TECHNOLOGY">
       </a>
       <form class="search-form" action="index.html#products" method="get" role="search">
-        <input type="search" name="search" placeholder="পণ্য খুঁজুন..." aria-label="Search products">
-        <button type="submit" aria-label="Search">⌕</button>
+        <button class="mobile-category-icon" id="openCategoriesMobileProduct" type="button" aria-label="Browse categories" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+        <input name="search" type="search" placeholder="পণ্য খুঁজুন..." aria-label="Search products">
+        <button class="search-submit" type="submit" aria-label="Search">⌕</button>
       </form>
       <div class="header-actions">
-        <a class="cart-trigger" href="index.html#products"><span aria-hidden="true">🛒</span><span>কার্ট</span></a>
+        <button class="cart-trigger" type="button">
+          <span aria-hidden="true">🛒</span><span data-bn="কার্ট" data-en="Cart">কার্ট</span>
+        </button>
+        <a class="desktop-feature-link" href="pc-builder.html">🖥️ <span>PC Builder</span></a>
+        <a class="desktop-feature-link" href="account.html">👤 <span>Account</span></a>
         <a class="header-contact" href="tel:01621422327"><span class="action-icon">☎</span><span><small>Call us</small><b>01621422327</b></span></a>
-        <a class="header-whatsapp" href="https://wa.me/8801621422327?text=আসসালামু%20আলাইকুম,%20Galaxy%20Computer" target="_blank" rel="noopener"><span>WhatsApp</span><b>Order / Support</b></a>
       </div>
-      <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="productPrimaryNav" aria-expanded="false">☰</button>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="primaryNav" aria-expanded="false">☰</button>
     </div>
     <nav class="main-nav" id="productPrimaryNav">
       <div class="container nav-inner">
-        <a class="category-open-btn product-mobile-categories" href="index.html#products">☰ <span>All Categories</span> <b>›</b></a>
+        <button class="category-open-btn" id="openCategories" type="button">☰ <span data-bn="সব ক্যাটাগরি" data-en="All Categories">সব ক্যাটাগরি</span> <b>⌄</b></button>
         <div class="nav-links">
-          <a href="index.html#home">Home</a>
+          <a class="active" href="index.html#home">Home</a>
           <a href="index.html#products" data-nav-category="Laptop">Laptop</a>
           <a href="index.html#products" data-nav-category="Desktop">Desktop</a>
           <a href="index.html#products" data-nav-category="Components">Components</a>
@@ -48,8 +54,7 @@
         </div>
       </div>
     </nav>
-  </header>
-  <div class="product-category-source" hidden>
+  </header> <div class="product-category-source" hidden>
     <div id="categoryList">
       <div class="category-group"><button class="category-item" type="button">Laptop <span>+</span></button><div class="category-submenu"><a href="index.html#products">New Laptop</a><a href="index.html#products">Used Laptop</a><a href="index.html#products">Gaming Laptop</a></div></div>
       <div class="category-group"><button class="category-item" type="button">Desktop <span>+</span></button><div class="category-submenu"><a href="index.html#products">Branded Desktop</a><a href="index.html#products">Custom PC</a><a href="index.html#products">Gaming PC</a></div></div>
@@ -92,7 +97,50 @@
   <main class="container product-page-main">
     <div id="productPageContent" class="product-page-message" role="status" aria-live="polite">Loading product details...</div>
   </main>
+  <footer class="footer">
+    <div class="container footer-main footer-revised">
+      <div class="footer-brand">
+        <a class="brand brand-footer footer-brand-lockup home-page-logo-lockup" href="index.html#home" aria-label="Galaxy Computer">
+          <img class="footer-full-wordmark" src="galaxy-new-logo-dark.svg?v=20261129-dark-wordmark-1" alt="GALAXY COMPUTER & TECHNOLOGY">
+        </a>
+        <p class="footer-brand-copy">Your trusted destination for computers, laptops, accessories and reliable technical support in Dhaka.</p>
+        <div class="footer-brand-contact" id="footer-contact-details">
+          <a class="footer-brand-contact-item" href="tel:01621422327"><span aria-hidden="true">✆</span><span>01621422327</span></a>
+          <span class="footer-brand-contact-item"><span aria-hidden="true">⌖</span><span>Dhaka, Bangladesh</span></span>
+          <span class="footer-brand-contact-item"><span aria-hidden="true">✉</span><span>Email address coming soon</span></span>
+        </div>
+        <div class="footer-social-links" aria-label="Social media">
+          <a class="footer-social-icon" href="https://www.facebook.com/share/1CYHx93BK6/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.7V3.7c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.5v1.8H7v3.1h2.9v8z" fill="currentColor"/></svg>
+          </a>
+          <a class="footer-social-icon footer-whatsapp-icon" href="https://wa.me/8801621422327" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.9a8.4 8.4 0 1 1 16.2-3.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 7.8c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.2-.7 1.6-.5.5-1.2.7-1.9.6-1.1-.2-2.5-.9-3.8-2.1-1.1-1-2.1-2.5-2.3-3.5-.2-.9.2-1.9.7-2.4Z" fill="currentColor"/></svg>
+          </a>
+          <span class="footer-social-icon footer-social-placeholder" role="img" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15.4V8.6l5.9 3.4-5.9 3.4Z" fill="currentColor"/></svg></span>
+          <span class="footer-social-icon footer-social-placeholder" role="img" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-5-7.5L5.4 22H2.2l7.3-8.4L1.5 2h6.5l4.5 6.9L18.9 2Zm-1.1 18h1.7L7 3.9H5.2L17.8 20Z" fill="currentColor"/></svg></span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <a href="index.html#home">Home</a>
+        <a href="about.html">About</a>
+        <a href="index.html#services">Our Services</a>
+        <a href="#footer-contact-details">Contact Us</a>
+      </div>
+      <div class="footer-col">
+        <h3>Policies</h3>
+        <a href="#warranty-policy">Warranty Policy</a>
+        <a href="#delivery-policy">Delivery Policy</a>
+        <a href="#terms-and-conditions">Terms &amp; Conditions</a>
+      </div>
+      <div class="footer-col footer-contact-col">
+        <h3>Service Area</h3>
+        <span class="footer-service-area">Products delivered across Bangladesh<br>Home service available in Dhaka City</span>
+      </div>
+    </div>
+    <div class="container footer-bottom"><span>© <span>2026</span> Galaxy Computer &amp; Technology. All Rights Reserved.</span><span>Designed with <b>♥</b> in Bangladesh</span></div>
+  </footer>
   <script src="product-nav.js"></script>
-  <script src="product-page.js?v=20261126-product-layout-2"></script>
+  <script src="product-page.js?v=20261129-breadcrumb-actions-1"></script>
 </body>
 </html>
