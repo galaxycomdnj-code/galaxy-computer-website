@@ -691,8 +691,8 @@ $('productSearchForm')?.addEventListener('submit', event => {
   filterProducts($('productSearch').value);
   $('products').scrollIntoView({ behavior: 'smooth' });
 });
-$('productSearch')?.addEventListener('input', event => { activeCategoryTerms = []; activeSubcategory = ''; activeBrandTerm = '';renderDynamicSpecFilters();filterProducts(event.target.value); });
-$('productCategoryFilter')?.addEventListener('change', () => { activeCategoryTerms = []; activeSubcategory = ''; activeBrandTerm = ''; selectedSpecificationFilters={};renderDynamicSpecFilters();filterProducts($('productSearch')?.value || ''); });
+$('productSearch')?.addEventListener('input', event => { activeCategoryTerms = []; activeSubcategory = ''; activeBrandTerm = ''; activeCategoryParent='';activeCategoryLabel='';renderDynamicSpecFilters();filterProducts(event.target.value); });
+$('productCategoryFilter')?.addEventListener('change', () => { activeCategoryTerms = []; activeSubcategory = ''; activeBrandTerm = ''; activeCategoryParent='';activeCategoryLabel=''; selectedSpecificationFilters={};renderDynamicSpecFilters();filterProducts($('productSearch')?.value || ''); });
 $('productSort')?.addEventListener('change', () => filterProducts($('productSearch')?.value || ''));
 $('clearProductSearch')?.addEventListener('click', event => {
   event.preventDefault();
@@ -952,7 +952,7 @@ function refreshDesktopCategoryDropdowns(){
         const option=document.createElement('a');
         option.href='#products';
         option.textContent=item.textContent.trim();
-        option.addEventListener('click',event=>{event.preventDefault();selectSubcategory(option.textContent.trim());});
+        option.addEventListener('click',event=>{event.preventDefault();selectSubcategory(option.textContent.trim(),label);});
         dropdown.append(option);
       }
     });
