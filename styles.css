@@ -2513,3 +2513,28 @@ button{cursor:pointer}
   .site-header .main-nav .category-open-btn{display:none!important}
 }
 @media(min-width:761px){.mobile-category-icon{display:none!important}}
+
+
+/* Desktop homepage search: keep the complete search bar white. */
+@media(min-width:761px){
+  .site-header .header-main .search-form{
+    background:#fff!important;
+    border:1px solid #d7dce3!important;
+    border-radius:9px!important;
+    box-shadow:0 1px 4px rgba(0,0,0,.08)!important;
+    overflow:hidden!important;
+  }
+  .site-header .header-main .search-form input{
+    background:#fff!important;
+    color:#202936!important;
+  }
+  .site-header .header-main .search-form input::placeholder{
+    color:#8b929d!important;
+    opacity:1;
+  }
+  .site-header .header-main .search-form button{
+    background:#fff!important;
+    color:#202936!important;
+    border-left:1px solid #e5e7eb!important;
+  }
+}
