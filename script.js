@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const menuButton = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
+document.getElementById('mobileMenuOpen')?.addEventListener('click', () => menuButton?.click());
 
 function closeMainMenu() {
   navLinks?.classList.remove('open');
