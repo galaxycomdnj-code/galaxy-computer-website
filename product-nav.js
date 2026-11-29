@@ -102,7 +102,6 @@
   const toggle = () => setOpen(!drawer.classList.contains('active'));
   mobileTrigger?.addEventListener('click',toggle);
   menuToggle?.addEventListener('click',toggle);
-  document.getElementById('mobileMenuOpen')?.addEventListener('click',toggle);
   close.addEventListener('click',()=>setOpen(false));
   overlay.addEventListener('click',()=>setOpen(false));
   document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false)});
