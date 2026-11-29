@@ -3,7 +3,7 @@
 <script>
 const SB='https://wfuvzfiwnpbgbzzeygei.supabase.co',KEY='sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR',STORE='galaxy-saved-pc-build-v1';
 const GROUPS=[
- {key:'processor',label:'Processor',max:1,match:t=>/processor|cpu|ryzen|core i[3579]|pentium|celeron/.test(t)},
+ {key:'processor',label:'Processor',max:1,match:t=>!/cooler/.test(t)&&/processor|cpu|ryzen|core i[3579]|pentium|celeron/.test(t)},
  {key:'motherboard',label:'Motherboard',max:1,match:t=>/motherboard|mainboard/.test(t)},
  {key:'ram',label:'RAM',max:4,match:t=>/\bram\b|memory|ddr[345]/.test(t)},
  {key:'graphics',label:'Graphics Card',max:1,match:t=>/graphics card|gpu|geforce|radeon|rtx ?[0-9]|gtx ?[0-9]/.test(t)},
