@@ -2573,3 +2573,22 @@ button{cursor:pointer}
 .footer .footer-brand-contact-item{display:flex;align-items:center;gap:10px;color:#d5dbe5!important;font-size:14px;line-height:1.5;text-decoration:none}
 .footer .footer-brand-contact-item>span:first-child{display:inline-flex;align-items:center;justify-content:center;width:19px;flex:0 0 19px;color:#ff8004;font-size:17px}
 .footer .footer-brand-contact-item[href]:hover{color:#fff!important}
+
+
+
+/* Product detail page: match the live homepage header/footer and position the breadcrumb above the product card. */
+.product-page .site-header{position:sticky!important;top:0!important;z-index:1000!important}
+.product-page .product-page-main{padding-top:18px!important}
+.product-page .product-breadcrumb{margin:0 0 18px!important;padding:0 2px!important}
+.product-page .product-detail-top{margin-top:0!important}
+.product-page .product-page-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:10px!important}
+.product-page .product-page-actions .product-page-contact,
+.product-page .product-page-actions .product-page-buy-now{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:46px!important;padding:10px 12px!important;font-size:12px!important;white-space:normal!important}
+.product-page .product-page-actions .product-page-compare-btn{grid-column:1/-1!important;width:max-content!important;max-width:100%!important}
+@media(max-width:760px){
+ .product-page .product-page-main{padding-top:14px!important}
+ .product-page .product-breadcrumb{margin-bottom:12px!important}
+ .product-page .product-page-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .product-page .product-page-actions .product-page-contact,
+ .product-page .product-page-actions .product-page-buy-now{min-height:44px!important;padding:9px 6px!important;font-size:11px!important}
+}
