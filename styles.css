@@ -2441,3 +2441,33 @@ button{cursor:pointer}
  .header-main .home-page-logo-lockup{width:170px!important;flex-basis:170px!important;}
  .home-page-logo-lockup .brand-full-wordmark{width:170px!important;}
 }
+
+
+/* Use the exact About-page header logo on the home header and footer.
+   The source artwork is black and orange, so retain its original colors on a clean light backing. */
+.home-page-logo-lockup{
+  box-sizing:border-box!important;
+  background:#fff!important;
+  border-radius:8px!important;
+  padding:7px 9px!important;
+  line-height:0!important;
+}
+.home-page-logo-lockup .brand-full-wordmark,
+.home-page-logo-lockup .footer-full-wordmark{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  filter:none!important;
+}
+.header-main .home-page-logo-lockup{width:230px!important;flex:0 1 230px!important;}
+.footer .home-page-logo-lockup{width:230px!important;}
+@media(max-width:760px){
+  .header-main .home-page-logo-lockup{width:190px!important;flex-basis:190px!important;}
+  .footer .home-page-logo-lockup{width:210px!important;}
+}
+@media(max-width:420px){
+  .header-main .home-page-logo-lockup{width:170px!important;flex-basis:170px!important;}
+}
