@@ -2560,3 +2560,9 @@ button{cursor:pointer}
 .footer .footer-contact-details .footer-contact-label span{font-size:14px;color:#ff8004}
 .footer .footer-service-area{display:block;margin-top:14px;color:#b9c2cf!important;font-size:12px!important;line-height:1.8!important}
 .footer .footer-contact-col .footer-location{margin-top:0}
+
+
+/* Keep footer contact details visible without requiring the Contact Us anchor. */
+.footer .footer-contact-details{display:flex!important;flex-direction:column;align-items:flex-start;gap:11px}
+.footer .footer-social-links .footer-social-placeholder{cursor:default;opacity:.95}
+.footer .footer-social-links .footer-social-placeholder:hover{background:transparent!important;border-color:#465162!important;color:#f4f6fa!important}
