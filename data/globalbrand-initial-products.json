@@ -1,0 +1,86 @@
+[
+  {
+    "name": "ASUS PRIME B760-PLUS D4 LGA1700 DDR4 ATX Motherboard",
+    "brand": "ASUS",
+    "model": "PRIME B760-PLUS D4",
+    "price": 21000,
+    "category": "Components",
+    "subcategory": "Motherboard",
+    "stock_status": "available_on_order",
+    "description": "Intel B760 chipset ATX motherboard with LGA1700 socket, DDR4 memory support up to 5066MHz (OC), four DIMM slots and three M.2 slots. Global Brand listed price: ৳21,000. Warranty details should be confirmed with seller.",
+    "specifications": "Chipset: Intel B760; Socket: LGA1700; Form Factor: ATX; Memory: DDR4 up to 5066MHz (OC), 4 DIMM, max 128GB; Storage: 3 x M.2, 4 x SATA 6Gb/s",
+    "image_url": null
+  },
+  {
+    "name": "ASUS PRIME B550M-K WIFI AMD Ryzen AM4 micro-ATX Motherboard",
+    "brand": "ASUS",
+    "model": "PRIME B550M-K WIFI",
+    "price": 15200,
+    "category": "Components",
+    "subcategory": "Motherboard",
+    "stock_status": "available_on_order",
+    "description": "AMD B550 chipset AM4 micro-ATX motherboard supporting Ryzen 5000/5000G/4000G/3000 series processors, with dual M.2 slots and Wi-Fi. Global Brand listed price: ৳15,200. Warranty details should be confirmed with seller.",
+    "specifications": "Chipset: AMD B550; Socket: AM4; Form Factor: micro-ATX; Memory: 2 DIMM, max 64GB; Storage: 2 x M.2, 4 x SATA 6Gb/s",
+    "image_url": null
+  },
+  {
+    "name": "ADATA XPG D35 16GB DDR4 3200MHz Desktop RAM",
+    "brand": "ADATA XPG",
+    "model": "D35 16GB DDR4 3200",
+    "price": 23400,
+    "category": "Components",
+    "subcategory": "RAM",
+    "stock_status": "available_on_order",
+    "description": "16GB desktop memory module, DDR4, 3200MHz. Lifetime warranty as listed by Global Brand. Global Brand listed price: ৳23,400.",
+    "specifications": "Capacity: 16GB; Type: DDR4; Speed: 3200MHz; Warranty: Lifetime",
+    "image_url": null
+  },
+  {
+    "name": "ADATA Lancer Blade 16GB DDR5 5600MHz Gaming Desktop RAM",
+    "brand": "ADATA",
+    "model": "Lancer Blade 16GB DDR5 5600",
+    "price": 29325,
+    "category": "Components",
+    "subcategory": "RAM",
+    "stock_status": "available_on_order",
+    "description": "16GB DDR5 5600MHz desktop gaming memory, U-DIMM low-profile design. Limited lifetime warranty as listed by Global Brand. Global Brand listed price: ৳29,325.",
+    "specifications": "Capacity: 16GB; Type: DDR5; Speed: 5600MHz; Form Factor: U-DIMM; Warranty: Limited lifetime",
+    "image_url": null
+  },
+  {
+    "name": "Lexar Professional NM1090 PRO 1TB M.2 NVMe PCIe Gen5 SSD",
+    "brand": "Lexar",
+    "model": "NM1090 PRO 1TB",
+    "price": 37500,
+    "category": "Components",
+    "subcategory": "SSD",
+    "stock_status": "available_on_order",
+    "description": "1TB M.2 2280 PCIe Gen5x4 NVMe SSD with sequential read up to 14,000MB/s and write up to 10,000MB/s. 5-year brand warranty as listed by Global Brand. Listed price: ৳37,500.",
+    "specifications": "Capacity: 1TB; Form Factor: M.2 2280; Interface: PCIe Gen5x4 NVMe; Read: up to 14,000MB/s; Write: up to 10,000MB/s; Warranty: 5 Years Brand Warranty",
+    "image_url": null
+  },
+  {
+    "name": "Lexar NM790 1TB M.2 NVMe PCIe Gen4 SSD with Heatsink",
+    "brand": "Lexar",
+    "model": "NM790 1TB Heatsink",
+    "price": 30000,
+    "category": "Components",
+    "subcategory": "SSD",
+    "stock_status": "available_on_order",
+    "description": "1TB M.2 NVMe PCIe Gen4 SSD with integrated heatsink, read speeds up to 7400MB/s and write speeds up to 6500MB/s. 5-year limited warranty as listed by Global Brand. Listed price: ৳30,000.",
+    "specifications": "Capacity: 1TB; Form Factor: M.2 2280; Interface: PCIe Gen4 NVMe; Read: up to 7400MB/s; Write: up to 6500MB/s; Warranty: 5 Years Limited Warranty",
+    "image_url": null
+  },
+  {
+    "name": "ASUS Dual GeForce RTX 3050 V2 8GB GDDR6 OC Edition Graphics Card",
+    "brand": "ASUS",
+    "model": "Dual GeForce RTX 3050 V2 OC 8GB",
+    "price": 51500,
+    "category": "Components",
+    "subcategory": "Graphics Card",
+    "stock_status": "available_on_order",
+    "description": "NVIDIA GeForce RTX 3050 graphics card with 8GB GDDR6 memory and 14Gbps memory speed. 3-year replacement warranty (conditions apply) as listed by Global Brand. Listed price: ৳51,500.",
+    "specifications": "GPU: NVIDIA GeForce RTX 3050; Memory: 8GB GDDR6; Memory Speed: 14Gbps; Max Resolution: 7680 x 4320; Warranty: 3 Years Replacement Warranty (Conditions Apply)",
+    "image_url": null
+  }
+]
