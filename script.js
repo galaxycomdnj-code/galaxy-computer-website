@@ -1020,7 +1020,12 @@ function refreshDesktopCategoryDropdowns(){
         option.href='#products';
         option.className='nav-category-type-link';
         option.textContent=type+'  ›';
-        option.addEventListener('click',event=>{event.preventDefault();activeBrandTerm='';selectSubcategory(type,label);});
+        option.addEventListener('click',event=>{
+          event.preventDefault();
+          const opened=nested.classList.toggle('is-open');
+          dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(item=>{if(item!==nested)item.classList.remove('is-open');});
+          option.setAttribute('aria-expanded',String(opened));
+        });
         nested.append(option);
         if(brandMenu){
           const brands=document.createElement('div');
@@ -1087,7 +1092,14 @@ function refreshDesktopCategoryDropdowns(){
         const option=document.createElement('a');
         option.href='#products';
         option.textContent=item.textContent.trim();
-        option.addEventListener('click',event=>{event.preventDefault();selectSubcategory(option.textContent.trim(),label);});
+        option.addEventListener('click',event=>{
+          event.preventDefault();
+          setCategoryLanding(normalizeCategoryText(label).replace(/\s+/g,''),label,label);
+          activeCategoryTerms=[normalizeCategoryText(option.textContent)];
+          activeCategoryLabel=option.textContent.trim();
+          renderDynamicSpecFilters();filterProducts('');
+          document.querySelectorAll('.nav-category.is-open').forEach(item=>item.classList.remove('is-open'));
+        });
         dropdown.append(option);
       }
     });
