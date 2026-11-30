@@ -2687,3 +2687,15 @@ button{cursor:pointer}
     display: none !important;
   }
 }
+
+
+/* Category breadcrumb and motherboard platform switch */
+.category-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}
+.category-breadcrumb a{color:var(--muted,#667085);text-decoration:none}
+.category-breadcrumb a:hover{color:var(--accent,#f58220)}
+.category-breadcrumb-separator{color:#98a2b3}
+.category-platform-switch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.category-platform-link{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid #e3e5e8;border-radius:999px;background:#fff;color:#252a34;text-decoration:none;font-size:12px;font-weight:600}
+.category-platform-link.active{background:#fff1e5;border-color:#f58220;color:#bd5b00}
+.product-page-copy-link{min-height:42px;padding:10px 16px;border:1px solid #d8dce2;border-radius:8px;background:#fff;color:#252a34;font-weight:600;cursor:pointer}
+.product-page-copy-link:hover{border-color:#f58220;color:#bd5b00}
