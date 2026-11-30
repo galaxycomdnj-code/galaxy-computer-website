@@ -691,7 +691,7 @@ function filterProducts(term) {
       ? categoryTitle
       : (english ? (total+' product'+(total===1?'':'s')) : (total+'টি পণ্য'));
   }
-  $('clearProductSearch').hidden = !(query || activeBrandTerm || $('filterMinPrice')?.value || $('filterMaxPrice')?.value || selectedBrandFilters.length || Object.keys(selectedSpecificationFilters).length || document.querySelector('.stock-filter:checked'));
+  $('clearProductSearch').hidden = !(query || activeBrandTerm || $('filterMinPrice')?.value || $('filterMaxPrice')?.value || selectedBrandFilters.length || selectedPlatformFilters.length || Object.keys(selectedSpecificationFilters).length || document.querySelector('.stock-filter:checked'));
 }
 
 async function loadProducts() {
@@ -750,6 +750,7 @@ $('clearProductSearch')?.addEventListener('click', event => {
   document.querySelectorAll('.stock-filter').forEach(input => { input.checked = false; });
   selectedSpecificationFilters = {};
   selectedBrandFilters = [];
+  selectedPlatformFilters = [];
   activeBrandTerm = '';
 
   // Restore category context before rebuilding facets and products.
