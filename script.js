@@ -978,21 +978,30 @@ loadManagedServices();
 /* Build category menus from the catalogue so new Admin categories appear automatically. */
 document.querySelector('.nav-links')?.addEventListener('click',event=>{
  const link=event.target.closest('a[data-nav-category]');if(!link)return;
- const wrapper=link.closest('.nav-category'),dropdown=wrapper?.querySelector('.nav-category-dropdown');
- if(dropdown&&dropdown.childElementCount){
-  event.preventDefault();
-  const wasOpen=wrapper.classList.contains('is-open');
-  document.querySelectorAll('.nav-category.is-open').forEach(item=>item.classList.remove('is-open'));
-  if(!wasOpen)wrapper.classList.add('is-open');
-  return;
- }
  event.preventDefault();
  const key=normalizeCategoryText(link.dataset.navCategory||link.textContent).replace(/\s+/g,'');
- const map={components:'components',printeroffice:'printer',powerups:'power',cctvsecurity:'cctv',cablesconverters:'cables',tvsound:'tv'};
- setCategoryLanding(map[key]||key,link.textContent.trim(),link.textContent.trim());
+ const labelMap={laptop:'Laptop',desktop:'Desktop',components:'Components',monitor:'Monitor',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound',gadget:'Gadget'};
+ const label=labelMap[key]||link.textContent.trim();
+ openCategoryMenu();
+ const group=[...($('categoryList')?.querySelectorAll(':scope > .category-group')||[])].find(item=>normalizeCategoryText(item.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim())===normalizeCategoryText(label));
+ if(group){
+   const button=group.querySelector(':scope > .category-item');
+   const submenu=group.querySelector(':scope > .category-submenu');
+   if(submenu&&!submenu.classList.contains('open'))submenu.classList.add('open');
+   button?.setAttribute('aria-expanded','true');
+   const symbol=button?.querySelector('span');if(symbol)symbol.textContent='−';
+   group.scrollIntoView({block:'nearest'});
+ }
 });
-document.addEventListener('click',event=>{if(!event.target.closest('.nav-category'))document.querySelectorAll('.nav-category.is-open').forEach(item=>item.classList.remove('is-open'));});
 function refreshDesktopCategoryDropdowns(){
+  /* Keep the desktop navigation bar to its original fixed set of links.
+     Category browsing is handled by the shared category drawer on desktop and mobile. */
+  document.querySelectorAll('.nav-category').forEach(wrapper=>{
+    const link=wrapper.querySelector('a[data-nav-category]');
+    if(link)wrapper.replaceWith(link);
+    else wrapper.remove();
+  });
+  return;
   const nav=document.querySelector('.nav-links');
   const list=$('categoryList');
   if(!nav||!list) return;
@@ -1234,7 +1243,9 @@ function closeCategoryMenu() {
   }
 }
 $('openCategories')?.addEventListener('click', openCategoryMenu);
-$('openCategoriesMobile')?.addEventListener('click', () => {
+$('openCategoriesMobile')?.addEventListener('click', event => {
+  event.preventDefault();
+  event.stopPropagation();
   if (categoryDrawer?.classList.contains('active')) closeCategoryMenu();
   else openCategoryMenu();
 });
