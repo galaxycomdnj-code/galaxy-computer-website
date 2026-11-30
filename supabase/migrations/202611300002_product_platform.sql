@@ -9,8 +9,8 @@ update public.products
 set platform = case
   when lower(coalesce(brand, '')) = 'intel' then 'Intel'
   when lower(coalesce(brand, '')) = 'amd' then 'AMD'
-  when lower(coalesce(name, '') || ' ' || coalesce(model, '') || ' ' || coalesce(specifications, '')) ~ '\\m(core i[0-9]|pentium|celeron|lga[0-9]+|intel)\\M' then 'Intel'
-  when lower(coalesce(name, '') || ' ' || coalesce(model, '') || ' ' || coalesce(specifications, '')) ~ '\\m(ryzen|athlon|threadripper|am[0-9]+|amd)\\M' then 'AMD'
+  when lower(coalesce(name, '') || ' ' || coalesce(model, '') || ' ' || coalesce(specifications, '')) ~ '\m(core i[0-9]|pentium|celeron|lga[0-9]+|intel)\M' then 'Intel'
+  when lower(coalesce(name, '') || ' ' || coalesce(model, '') || ' ' || coalesce(specifications, '')) ~ '\m(ryzen|athlon|threadripper|am[0-9]+|amd)\M' then 'AMD'
   else platform
 end
 where lower(coalesce(subcategory, '')) in ('motherboard', 'processor')
