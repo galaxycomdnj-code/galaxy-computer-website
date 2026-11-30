@@ -978,7 +978,7 @@ function refreshDesktopCategoryDropdowns(){
               activeCategoryParent=label;
               activeBrandTerm=(brandLink.dataset.filter||brandLink.textContent||'').trim();
               selectedPlatformFilters=brandLink.dataset.platform
-                ? [isMotherboardMenuType(type)?activeBrandTerm+'|'+brandLink.dataset.platform:brandLink.dataset.platform]
+                ? [normalizeCategoryText(type)==='motherboard'?activeBrandTerm+'|'+brandLink.dataset.platform:brandLink.dataset.platform]
                 : [];
               activeCategoryTerms=[];
               if($('productSearch'))$('productSearch').value='';
