@@ -287,7 +287,23 @@
       const compareButton=document.createElement('button');
       compareButton.type='button';compareButton.className='product-page-compare-btn';compareButton.textContent='＋ Add to Compare';
       compareButton.addEventListener('click',()=>toggleDetailCompare(product));
-      actions.append(contact,buyNow,compareButton);
+      const copyLinkButton=document.createElement('button');
+      copyLinkButton.type='button';
+      copyLinkButton.className='product-page-copy-link';
+      copyLinkButton.textContent='Copy Product Link';
+      copyLinkButton.addEventListener('click',async()=>{
+        const shareUrl=window.location.href;
+        try{
+          if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(shareUrl);
+          else{
+            const field=document.createElement('textarea');field.value=shareUrl;field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
+            const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Copy unavailable');
+          }
+          copyLinkButton.textContent='Link Copied ✓';
+          setTimeout(()=>{copyLinkButton.textContent='Copy Product Link';},2200);
+        }catch(error){window.prompt('Copy this product link:',shareUrl);}
+      });
+      actions.append(contact,buyNow,compareButton,copyLinkButton);
       summary.append(actions);
       top.append(gallery,summary);
       root.append(top);
