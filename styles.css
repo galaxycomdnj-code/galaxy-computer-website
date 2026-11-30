@@ -2780,3 +2780,49 @@ html{scroll-padding-top:110px}.topbar-inner{min-height:29px}.topbar-inner>span:n
   }
   .site-header .header-main>.menu-toggle{order:3!important;flex:0 0 auto!important;}
 }
+
+
+/* Correct desktop header row: search must sit between the logo and cart. */
+@media screen and (min-width:761px){
+  .site-header .header-main{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    gap:clamp(8px,1.2vw,18px)!important;
+  }
+  .site-header .header-main > .home-page-logo-lockup{
+    order:1!important;
+    display:flex!important;
+    flex:0 1 clamp(150px,20vw,230px)!important;
+    width:clamp(150px,20vw,230px)!important;
+    min-width:0!important;
+    max-width:230px!important;
+    margin:0!important;
+  }
+  .site-header .header-main > #productSearchForm{
+    order:2!important;
+    display:flex!important;
+    flex:1 1 0!important;
+    width:auto!important;
+    min-width:110px!important;
+    max-width:none!important;
+    height:42px!important;
+    margin:0!important;
+  }
+  .site-header .header-main > .header-actions{
+    order:3!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:max-content!important;
+    margin:0 0 0 auto!important;
+    gap:clamp(5px,.8vw,12px)!important;
+  }
+  .site-header .header-main > .menu-toggle{order:4!important;flex:0 0 auto!important;}
+}
+@media screen and (min-width:761px) and (max-width:900px){
+  .site-header .header-main > .home-page-logo-lockup{flex-basis:150px!important;width:150px!important;}
+  .site-header .header-main > .header-actions .desktop-feature-link{font-size:10px!important;}
+  .site-header .header-main > .header-actions .cart-trigger{padding:7px!important;font-size:10px!important;}
+}
