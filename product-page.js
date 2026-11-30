@@ -180,6 +180,7 @@
       const ramGeneration=String(specEntry?.[1]||'').match(/\\bDDR\\s*[- ]?([345])\\b/i);
       if(ramGeneration){const generation='DDR'+ramGeneration[1];crumbs.splice(crumbs.length-1,0,{label:generation,href:'index.html?category='+encodeURIComponent(categoryLabel)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'&brand='+encodeURIComponent(brandLabel)+'&generation='+encodeURIComponent(generation)+'#products'});}
       if(String(product.subcategory||'').toLowerCase().includes('motherboard')&&product.platform&&brandLabel)crumbs[crumbs.length-1]={label:brandLabel+' ('+product.platform+')',href:brandHref};
+      if(product.name)crumbs.push({label:product.name,href:'#product-current'});
       crumbs.forEach((crumb, index) => {
         if (index) {
           const separator = document.createElement('span');
