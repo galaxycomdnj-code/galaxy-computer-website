@@ -168,12 +168,13 @@
       breadcrumb.setAttribute('aria-label', 'Breadcrumb');
       const crumbs = [{ label: 'Home', href: 'index.html' }];
       const categoryLabel=String(product.category||'').trim();
-      const categoryHref='index.html?category='+encodeURIComponent(categoryLabel)+'#products';
-      if(categoryLabel)crumbs.push({label:categoryLabel,href:categoryHref});
       const subcategoryLabel=String(product.subcategory||'').trim();
       const brandLabel=String(product.brand||product.manufacturer||'').trim();
-      const brandHref='index.html?category='+encodeURIComponent(categoryLabel)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'&brand='+encodeURIComponent(brandLabel)+'#products';
-      if(subcategoryLabel)crumbs.push({label:subcategoryLabel,href:categoryHref});
+      const categoryHref='index.html?category='+encodeURIComponent(categoryLabel)+'#products';
+      const subcategoryHref='index.html?category='+encodeURIComponent(categoryLabel)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'#products';
+      const brandHref=subcategoryHref+'&brand='+encodeURIComponent(brandLabel)+'#products';
+      if(categoryLabel)crumbs.push({label:categoryLabel,href:categoryHref});
+      if(subcategoryLabel)crumbs.push({label:subcategoryLabel,href:subcategoryHref});
       if(brandLabel)crumbs.push({label:brandLabel,href:brandHref});
       const breadcrumbSpecs=detailSpecs(product);
       const specEntry=Object.entries(breadcrumbSpecs).find(([key])=>['ram type','memory type','memory technology','ram technology'].includes(key.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
