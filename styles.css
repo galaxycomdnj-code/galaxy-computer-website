@@ -2710,3 +2710,38 @@ html{scroll-padding-top:110px}.topbar-inner{min-height:29px}.topbar-inner>span:n
   .nav-category-brand-dropdown{position:static;display:none;max-width:none;min-width:0;margin:4px 0 6px 10px;padding:5px;border:0;border-left:2px solid var(--orange);box-shadow:none;background:#18212c}
  .nav-category-brand-dropdown a{color:#f1f3f5!important}
 }
+
+/* Galaxy desktop primary navigation: keep every top-level category on one horizontal row.
+   The category dropdown wrappers are flex items, not block rows. */
+@media (min-width: 761px){
+  .main-nav .nav-inner{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;}
+  .main-nav .nav-links{
+    display:flex!important;
+    flex:1 1 auto!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:clamp(4px,.55vw,9px)!important;
+  }
+  .main-nav .nav-links>.nav-category{
+    display:flex!important;
+    flex:0 1 auto!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    min-width:0!important;
+    white-space:nowrap!important;
+  }
+  .main-nav .nav-links>.nav-category>a,
+  .main-nav .nav-links>a[data-nav-category]{
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    white-space:nowrap!important;
+    padding:13px 1px!important;
+    font-size:clamp(9px,.72vw,11px)!important;
+    line-height:1.2!important;
+  }
+}
