@@ -968,26 +968,49 @@ function refreshDesktopCategoryDropdowns(){
           const brands=document.createElement('div');
           brands.className='nav-category-brand-dropdown';
           brands.setAttribute('aria-label',type+' brands');
-          [...brandMenu.querySelectorAll(':scope > a')].forEach(brandLink=>{
+          const isMotherboardType=normalizeCategoryText(type)==='motherboard';
+          const addBrandLink=(brandName,platform='')=>{
             const brand=document.createElement('a');
             brand.href='#products';
-            brand.textContent=brandLink.textContent.trim();
+            brand.textContent=brandName;
             brand.addEventListener('click',event=>{
               event.preventDefault();
               activeSubcategory=type;
               activeCategoryParent=label;
-              activeBrandTerm=(brandLink.dataset.filter||brandLink.textContent||'').trim();
-              selectedPlatformFilters=brandLink.dataset.platform
-                ? [normalizeCategoryText(type)==='motherboard'?activeBrandTerm+'|'+brandLink.dataset.platform:brandLink.dataset.platform]
+              activeBrandTerm=brandName;
+              selectedPlatformFilters=platform
+                ? [isMotherboardType?brandName+'|'+platform:platform]
                 : [];
               activeCategoryTerms=[];
               if($('productSearch'))$('productSearch').value='';
               if($('productCategoryFilter'))$('productCategoryFilter').value='';
+              renderDynamicSpecFilters();
               filterProducts('');
               $('products')?.scrollIntoView({behavior:'smooth'});
             });
-            brands.append(brand);
-          });
+            return brand;
+          };
+          if(isMotherboardType){
+            ['Intel','AMD'].forEach(platform=>{
+              const platformGroup=document.createElement('div');
+              platformGroup.className='nav-category-platform-group';
+              const heading=document.createElement('strong');
+              heading.textContent=platform;
+              platformGroup.append(heading);
+              const platformBrands=document.createElement('div');
+              platformBrands.className='nav-category-platform-brands';
+              [...brandMenu.querySelectorAll('.category-brand-platform-group')].forEach(group=>{
+                const brandName=group.querySelector('.category-brand-platform-title')?.textContent.trim();
+                const hasPlatform=[...group.querySelectorAll('a[data-platform]')].some(link=>link.dataset.platform===platform);
+                if(brandName&&hasPlatform)platformBrands.append(addBrandLink(brandName,platform));
+              });
+              if(platformBrands.childElementCount){platformGroup.append(platformBrands);brands.append(platformGroup);}
+            });
+          }else{
+            [...brandMenu.querySelectorAll(':scope > a')].forEach(brandLink=>{
+              brands.append(addBrandLink((brandLink.dataset.filter||brandLink.textContent||'').trim(),brandLink.dataset.platform||''));
+            });
+          }
           if(brands.childElementCount)nested.append(brands);
         }
         dropdown.append(nested);
