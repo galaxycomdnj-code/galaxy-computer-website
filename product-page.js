@@ -166,17 +166,20 @@
       const breadcrumb = document.createElement('nav');
       breadcrumb.className = 'product-breadcrumb';
       breadcrumb.setAttribute('aria-label', 'Breadcrumb');
-      const crumbs = [
-        { label: 'Home', href: 'index.html' },
-        { label: 'Products', href: 'index.html#products' }
-      ];
-      if (product.category) crumbs.push({ label: product.category, href: 'index.html#products' });
-      if (product.subcategory) crumbs.push({ label: product.subcategory, href: 'index.html#products' });
+      const crumbs = [{ label: 'Home', href: 'index.html' }];
+      const categoryLabel=String(product.category||'').trim();
+      const categoryHref='index.html?category='+encodeURIComponent(categoryLabel)+'#products';
+      if(categoryLabel)crumbs.push({label:categoryLabel==='Components'?'Component':categoryLabel,href:categoryHref});
+      const subcategoryLabel=String(product.subcategory||'').trim();
+      const brandLabel=String(product.brand||product.manufacturer||'').trim();
+      const brandHref='index.html?category='+encodeURIComponent(categoryLabel)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'&brand='+encodeURIComponent(brandLabel)+'#products';
+      if(subcategoryLabel)crumbs.push({label:subcategoryLabel,href:categoryHref});
+      if(brandLabel)crumbs.push({label:brandLabel,href:brandHref});
       const breadcrumbSpecs=detailSpecs(product);
       const specEntry=Object.entries(breadcrumbSpecs).find(([key])=>['ram type','memory type','memory technology','ram technology'].includes(key.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
       const ramGeneration=String(specEntry?.[1]||'').match(/\\bDDR\\s*[- ]?([345])\\b/i);
-      if(ramGeneration)crumbs.push({label:'DDR'+ramGeneration[1],href:'index.html#products'});
-      if(String(product.subcategory||'').toLowerCase().includes('motherboard')&&product.brand&&product.platform)crumbs.push({label:product.brand+' ('+product.platform+')',href:'index.html#products'});
+      if(ramGeneration){const generation='DDR'+ramGeneration[1];crumbs.splice(crumbs.length-1,0,{label:generation,href:'index.html?category='+encodeURIComponent(categoryLabel)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'&brand='+encodeURIComponent(brandLabel)+'&generation='+encodeURIComponent(generation)+'#products'});}
+      if(String(product.subcategory||'').toLowerCase().includes('motherboard')&&product.platform&&brandLabel)crumbs[crumbs.length-1]={label:brandLabel+' ('+product.platform+')',href:brandHref};
       crumbs.forEach((crumb, index) => {
         if (index) {
           const separator = document.createElement('span');
@@ -187,6 +190,7 @@
         const link = document.createElement('a');
         link.href = crumb.href;
         link.textContent = crumb.label;
+        if(index===crumbs.length-1){link.setAttribute('aria-current','page');link.addEventListener('click',event=>{event.preventDefault();});}
         breadcrumb.append(link);
       });
       root.append(breadcrumb);
