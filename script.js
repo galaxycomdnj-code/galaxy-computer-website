@@ -461,7 +461,7 @@ function renderCategoryLanding(){
   const ramCategory=['ram desktop','desktop ram','ram laptop','laptop ram'].includes(normalizeCategoryText(activeSubcategory));
   const platform=selectedPlatformFilters.length?selectedPlatformFilters[0].split('|').pop():'';
   if(ramCategory&&selectedRamGeneration)addCrumb(selectedRamGeneration,'#products');
-  if(activeBrandTerm){addCrumb(title,'#products');addCrumb(activeBrandTerm+(platform?' ('+platform+')'),'#products',true);}
+  if(activeBrandTerm){addCrumb(title,'#products');addCrumb(activeBrandTerm+(platform?' ('+platform+')':''),'#products',true);}
   else addCrumb(title,'#products',true);
  }
  const platformSwitch=$('categoryPlatformSwitch');if(platformSwitch){
