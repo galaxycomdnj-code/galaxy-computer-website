@@ -468,13 +468,13 @@ function resetCategoryLanding(){
  renderDynamicSpecFilters();filterProducts('');
 }
 document.querySelectorAll('a[href="#home"]').forEach(link=>link.addEventListener('click',()=>resetCategoryLanding()));
-function setCategoryLanding(key,label,parentCategory){const categoryNames={laptop:'Laptop',desktop:'Desktop',monitor:'Monitor',components:'Components',ram:'RAM',storage:'Storage',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound'};const aliases={laptop:['laptop','notebook'],desktop:['desktop','pc'],monitor:['monitor'],processor:['processor','cpu'],ram:['ram','memory'],ssd:['ssd','solid state'],graphics:['graphics','gpu','vga'],accessories:['accessory','accessories','keyboard','mouse','headphone'],software:['software','operating system'],components:['components','motherboard','processor','graphics','ram','ssd','casing'],gaming:['gaming'],networking:['network','router','switch'],printer:['printer','scanner'],power:['ups','power supply'],cctv:['cctv','security'],cables:['cable','converter'],tv:['tv','sound'],gadget:['gadget','smart watch','earbuds']};setMobileFilterOpen(false);activeCategoryLabel=label||key;activeCategoryParent=parentCategory||categoryNames[key]||'';activeCategoryTerms=[];activeSubcategory='';activeBrandTerm='';selectedSpecificationFilters={};selectedBrandFilters=[];if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth',block:'start'});}
+function setCategoryLanding(key,label,parentCategory){const categoryNames={laptop:'Laptop',desktop:'Desktop',monitor:'Monitor',components:'Components',ram:'RAM',storage:'Storage',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound'};const aliases={laptop:['laptop','notebook'],desktop:['desktop','pc'],monitor:['monitor'],processor:['processor','cpu'],ram:['ram','memory'],ssd:['ssd','solid state'],graphics:['graphics','gpu','vga'],accessories:['accessory','accessories','keyboard','mouse','headphone'],software:['software','operating system'],components:['components','motherboard','processor','graphics','ram','ssd','casing'],gaming:['gaming'],networking:['network','router','switch'],printer:['printer','scanner'],power:['ups','power supply'],cctv:['cctv','security'],cables:['cable','converter'],tv:['tv','sound'],gadget:['gadget','smart watch','earbuds']};setMobileFilterOpen(false);activeCategoryLabel=label||key;activeCategoryParent=parentCategory||categoryNames[key]||'';activeCategoryTerms=[];activeSubcategory='';activeBrandTerm='';selectedSpecificationFilters={};selectedBrandFilters=[];selectedPlatformFilters=[];if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth',block:'start'});}
 function selectSubcategory(term,parentCategory) {
   setMobileFilterOpen(false);
   activeSubcategory = String(term || '').trim();
   if(parentCategory) activeCategoryParent=parentCategory;
   activeCategoryLabel = activeSubcategory;
-  activeCategoryTerms=[];activeBrandTerm='';selectedSpecificationFilters={};
+  activeCategoryTerms=[];activeBrandTerm='';selectedSpecificationFilters={};selectedPlatformFilters=[];
   if ($('productSearch')) $('productSearch').value = '';
   if ($('productCategoryFilter')) $('productCategoryFilter').value = '';
   renderDynamicSpecFilters();filterProducts('');
@@ -1166,6 +1166,11 @@ categoryDrawer?.addEventListener('click',event=>{
       activeSubcategory = (typeButton?.childNodes[0]?.textContent || typeButton?.textContent || '').replace(/[+−]/g,'').trim();
       activeCategoryParent = nestedGroup.closest('.category-group')?.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim() || activeCategoryParent;
       activeBrandTerm = (link.dataset.filter || link.textContent || '').trim();
+      selectedPlatformFilters = link.dataset.platform
+        ? [normalizeCategoryText(activeSubcategory)==='motherboard'
+            ? activeBrandTerm+'|'+link.dataset.platform
+            : link.dataset.platform]
+        : [];
       activeCategoryTerms = [];selectedSpecificationFilters={};
       if ($('productSearch')) $('productSearch').value = '';
       if ($('productCategoryFilter')) $('productCategoryFilter').value = '';
