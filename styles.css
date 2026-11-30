@@ -2745,3 +2745,38 @@ html{scroll-padding-top:110px}.topbar-inner{min-height:29px}.topbar-inner>span:n
     line-height:1.2!important;
   }
 }
+
+
+/* Desktop homepage header: place search between Galaxy logo and cart/actions. */
+@media(min-width:1024px){
+  .site-header .header-main{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    gap:clamp(12px,1.5vw,24px)!important;
+  }
+  .site-header .header-main>.home-page-logo-lockup{
+    order:0!important;
+    flex:0 0 230px!important;
+    width:230px!important;
+    max-width:230px!important;
+    margin:0!important;
+  }
+  .site-header .header-main>.search-form{
+    order:1!important;
+    display:flex!important;
+    flex:1 1 420px!important;
+    min-width:180px!important;
+    width:auto!important;
+    max-width:620px!important;
+    margin:0!important;
+    height:42px!important;
+  }
+  .site-header .header-main>.header-actions{
+    order:2!important;
+    flex:0 0 auto!important;
+    margin-left:auto!important;
+    gap:clamp(8px,1vw,16px)!important;
+  }
+  .site-header .header-main>.menu-toggle{order:3!important;flex:0 0 auto!important;}
+}
