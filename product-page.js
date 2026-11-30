@@ -172,6 +172,11 @@
       ];
       if (product.category) crumbs.push({ label: product.category, href: 'index.html#products' });
       if (product.subcategory) crumbs.push({ label: product.subcategory, href: 'index.html#products' });
+      const breadcrumbSpecs=detailSpecs(product);
+      const specEntry=Object.entries(breadcrumbSpecs).find(([key])=>['ram type','memory type','memory technology','ram technology'].includes(key.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
+      const ramGeneration=String(specEntry?.[1]||'').match(/\\bDDR\\s*[- ]?([345])\\b/i);
+      if(ramGeneration)crumbs.push({label:'DDR'+ramGeneration[1],href:'index.html#products'});
+      if(String(product.subcategory||'').toLowerCase().includes('motherboard')&&product.brand&&product.platform)crumbs.push({label:product.brand+' ('+product.platform+')',href:'index.html#products'});
       crumbs.forEach((crumb, index) => {
         if (index) {
           const separator = document.createElement('span');
