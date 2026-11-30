@@ -748,8 +748,17 @@ async function loadProducts() {
     renderProducts(featuredProducts, featuredProductsGrid, null, english ? 'No featured products selected yet.' : 'এখনো কোনো Featured Product নির্বাচন করা হয়নি।');
     populateDynamicCategorySubmenus();
     populateCategoryFilter();
+    const routeParams=new URLSearchParams(window.location.search);
+    const routeCategory=routeParams.get('category'),routeSubcategory=routeParams.get('subcategory'),routeBrand=routeParams.get('brand');
+    if(routeCategory&&routeSubcategory&&routeBrand){
+      activeCategoryParent=routeCategory;activeCategoryLabel=routeSubcategory;activeSubcategory=routeSubcategory;activeBrandTerm=routeBrand;
+      activeCategoryTerms=[];selectedPlatformFilters=[];selectedRamGeneration=routeParams.get('generation')||'';
+      const categorySelect=$('productCategoryFilter');if(categorySelect){const option=[...categorySelect.options].find(item=>normalizeCategoryText(item.value)===normalizeCategoryText(routeCategory));if(option)categorySelect.value=option.value;}
+      $('products')?.removeAttribute('hidden');
+    }
     renderDynamicSpecFilters();
     filterProducts($('productSearch')?.value || '');
+    if(routeCategory&&routeSubcategory&&routeBrand)setTimeout(()=>$('products')?.scrollIntoView({behavior:'smooth',block:'start'}),100);
   } catch (error) {
     console.error('Could not load products:', error);
     showProductMessage(english ? 'Products could not be loaded right now. Please contact us on WhatsApp.' : 'এই মুহূর্তে পণ্য লোড করা যায়নি। WhatsApp-এ যোগাযোগ করুন।');
@@ -956,7 +965,22 @@ loadManagedServices();
 
 
 /* Build category menus from the catalogue so new Admin categories appear automatically. */
-document.querySelector('.nav-links')?.addEventListener('click',event=>{const link=event.target.closest('a[data-nav-category]');if(!link)return;event.preventDefault();const key=normalizeCategoryText(link.dataset.navCategory||link.textContent).replace(/\s+/g,'');const map={components:'components',printeroffice:'printer',powerups:'power',cctvsecurity:'cctv',cablesconverters:'cables',tvsound:'tv'};setCategoryLanding(map[key]||key,link.textContent.trim(),link.textContent.trim());});
+document.querySelector('.nav-links')?.addEventListener('click',event=>{
+ const link=event.target.closest('a[data-nav-category]');if(!link)return;
+ const wrapper=link.closest('.nav-category'),dropdown=wrapper?.querySelector('.nav-category-dropdown');
+ if(dropdown&&dropdown.childElementCount){
+  event.preventDefault();
+  const wasOpen=wrapper.classList.contains('is-open');
+  document.querySelectorAll('.nav-category.is-open').forEach(item=>item.classList.remove('is-open'));
+  if(!wasOpen)wrapper.classList.add('is-open');
+  return;
+ }
+ event.preventDefault();
+ const key=normalizeCategoryText(link.dataset.navCategory||link.textContent).replace(/\s+/g,'');
+ const map={components:'components',printeroffice:'printer',powerups:'power',cctvsecurity:'cctv',cablesconverters:'cables',tvsound:'tv'};
+ setCategoryLanding(map[key]||key,link.textContent.trim(),link.textContent.trim());
+});
+document.addEventListener('click',event=>{if(!event.target.closest('.nav-category'))document.querySelectorAll('.nav-category.is-open').forEach(item=>item.classList.remove('is-open'));});
 function refreshDesktopCategoryDropdowns(){
   const nav=document.querySelector('.nav-links');
   const list=$('categoryList');
