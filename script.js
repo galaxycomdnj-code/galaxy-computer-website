@@ -455,12 +455,13 @@ function renderCategoryLanding(){
  const crumb=$('categoryBreadcrumb');if(crumb){
   crumb.replaceChildren();
   const addCrumb=(label,href,current=false)=>{if(crumb.childElementCount){const sep=document.createElement('span');sep.textContent='/';sep.className='category-breadcrumb-separator';crumb.append(sep);}if(current){const strong=document.createElement('strong');strong.textContent=label;crumb.append(strong);}else{const a=document.createElement('a');a.href=href;a.textContent=label;crumb.append(a);}};
-  addCrumb('Home','index.html#home');
-  const isBoard=normalizeCategoryText(activeSubcategory)==='motherboard';
-  const isProcessor=normalizeCategoryText(activeSubcategory)==='processor';
-  if(isBoard||isProcessor)addCrumb('Components','index.html#products');
+  addCrumb('Home','index.html#home');addCrumb('Products','index.html#products');
+  const isComponents=normalizeCategoryText(activeCategoryParent)==='components'||['motherboard','processor','ram desktop','ram laptop'].includes(normalizeCategoryText(activeSubcategory));
+  if(isComponents)addCrumb('Components','index.html#products');
+  const ramCategory=['ram desktop','desktop ram','ram laptop','laptop ram'].includes(normalizeCategoryText(activeSubcategory));
   const platform=selectedPlatformFilters.length?selectedPlatformFilters[0].split('|').pop():'';
-  if(activeBrandTerm){addCrumb(title,'#products');addCrumb(activeBrandTerm+(platform?' ('+platform+')':''),'#products',true);}
+  if(ramCategory&&selectedRamGeneration)addCrumb(selectedRamGeneration,'#products');
+  if(activeBrandTerm){addCrumb(title,'#products');addCrumb(activeBrandTerm+(platform?' ('+platform+')'),'#products',true);}
   else addCrumb(title,'#products',true);
  }
  const platformSwitch=$('categoryPlatformSwitch');if(platformSwitch){
@@ -473,8 +474,8 @@ function renderCategoryLanding(){
  const descriptions={monitor:'Explore monitors for office work, gaming, design and everyday use. Compare brands, display sizes, resolution and refresh rates to find the right display.',laptop:'Explore laptops for study, office work, business and gaming. Compare trusted brands, performance and features before choosing.',desktop:'Find desktop computers for home, office, business and gaming. Compare available systems and choose according to your workload.',components:'Explore essential PC components including processors, motherboards, RAM, storage, graphics cards, power supplies and cooling.',accessories:'Browse computer accessories including keyboards, mice, headsets, webcams and everyday productivity essentials.',casing:'Explore PC casings in different sizes and designs. Check motherboard compatibility, airflow and cooling support before buying.',ssd:'Compare SSD storage options by capacity, form factor and interface for faster boot times and file access.',ram:'Find compatible memory for desktop and laptop upgrades. Check RAM generation, capacity and supported speed.',processor:'Compare processors for everyday computing, productivity and gaming. Check socket and platform compatibility.',graphics:'Explore graphics cards for gaming, creative workloads and professional applications.'};
  const keys=activeCategoryTerms.map(normalizeCategoryText);const dk=activeSubcategory?normalizeCategoryText(activeSubcategory):keys.find(k=>descriptions[k])||normalizeCategoryText(title);
  $('categoryLandingDescription').textContent=descriptions[dk]||('Browse '+title+' products at Galaxy Computer. Compare available brands, prices and product specifications to choose the right option for your needs.');
- const ramCategory=['ram desktop','desktop ram','ram laptop','laptop ram'].includes(normalizeCategoryText(activeSubcategory));const baseProducts=categoryBaseProducts();
- if(ramCategory){const generations=[...new Set(baseProducts.map(product=>productRamGeneration(product)).filter(Boolean))].sort();chips.hidden=false;generations.forEach(generation=>{const b=document.createElement('button');b.type='button';b.className='brand-chip'+(selectedRamGeneration===generation?' active':'');b.textContent=generation;b.onclick=()=>{selectedRamGeneration=generation;activeBrandTerm='';renderDynamicSpecFilters();filterProducts($('productSearch')?.value||'');};chips.append(b);});}const brandProducts=ramCategory&&!selectedRamGeneration?[]:baseProducts.filter(p=>!ramCategory||productRamGeneration(p)===selectedRamGeneration);const brands=[...new Set(brandProducts.map(p=>String(p.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const chips=$('categoryBrandChips');chips.replaceChildren();chips.hidden=!brands.length;
+ const ramCategory=['ram desktop','desktop ram','ram laptop','laptop ram'].includes(normalizeCategoryText(activeSubcategory));const baseProducts=categoryBaseProducts();const chips=$('categoryBrandChips');chips.replaceChildren();chips.hidden=true;
+ if(ramCategory){const generations=[...new Set(baseProducts.map(product=>productRamGeneration(product)).filter(Boolean))].sort();chips.hidden=false;generations.forEach(generation=>{const b=document.createElement('button');b.type='button';b.className='brand-chip'+(selectedRamGeneration===generation?' active':'');b.textContent=generation;b.onclick=()=>{selectedRamGeneration=generation;activeBrandTerm='';renderDynamicSpecFilters();filterProducts($('productSearch')?.value||'');};chips.append(b);});}const brandProducts=ramCategory&&!selectedRamGeneration?[]:baseProducts.filter(p=>!ramCategory||productRamGeneration(p)===selectedRamGeneration);const brands=[...new Set(brandProducts.map(p=>String(p.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));chips.hidden=!brands.length&&!ramCategory;
  if(brands.length){const lab=document.createElement('span');lab.className='brand-chip-label';lab.textContent='Brands:';chips.append(lab);const all=document.createElement('button');all.type='button';all.className='brand-chip'+(!activeBrandTerm?' active':'');all.textContent='All';all.onclick=()=>{activeBrandTerm='';filterProducts($('productSearch')?.value||'');};chips.append(all);brands.forEach(brand=>{const b=document.createElement('button');b.type='button';b.className='brand-chip'+(normalizeCategoryText(activeBrandTerm)===normalizeCategoryText(brand)?' active':'');b.textContent=brand;b.onclick=()=>{activeBrandTerm=brand;filterProducts($('productSearch')?.value||'');};chips.append(b);});}
  if(normalizeCategoryText(activeSubcategory)==='components'){chips.hidden=true;}
  $('categoryGuideTitle').textContent=title+' Buying Guide';$('categoryGuideIntro').textContent='পণ্য কেনার আগে প্রয়োজন, ব্যবহার, সামঞ্জস্য এবং বাজেট বিবেচনা করুন।';const cards=$('categoryGuideCards');cards.replaceChildren();
@@ -1037,6 +1038,17 @@ function refreshDesktopCategoryDropdowns(){
                 if(brandName&&hasPlatform)platformBrands.append(addBrandLink(brandName,platform));
               });
               if(platformBrands.childElementCount){platformGroup.append(platformBrands);brands.append(platformGroup);}
+            });
+          }else if(['ram desktop','ram laptop'].includes(normalizeCategoryText(type))){
+            const ramProducts=productsCache.filter(product=>normalizeCategoryText(product.subcategory)==='ram'&&(normalizeCategoryText(type)==='ram desktop'?isDesktopRamProduct(product):!isDesktopRamProduct(product)));
+            [...new Set(ramProducts.map(product=>productRamGeneration(product)).filter(Boolean))].sort().forEach(generation=>{
+              const generationGroup=document.createElement('div');generationGroup.className='nav-category-platform-group';
+              const generationLink=document.createElement('a');generationLink.href='#products';generationLink.textContent=generation;generationLink.className='nav-category-generation-link';
+              generationLink.addEventListener('click',event=>{event.preventDefault();activeSubcategory=type;activeCategoryParent=label;activeCategoryLabel=type;activeBrandTerm='';selectedRamGeneration=generation;selectedPlatformFilters=[];selectedSpecificationFilters={};activeCategoryTerms=[];if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});});
+              generationGroup.append(generationLink);
+              const generationBrands=document.createElement('div');generationBrands.className='nav-category-platform-brands';
+              [...new Set(ramProducts.filter(product=>productRamGeneration(product)===generation).map(product=>String(product.brand||'').trim()).filter(Boolean))].sort().forEach(brandName=>generationBrands.append(addBrandLink(brandName)));
+              generationGroup.append(generationBrands);brands.append(generationGroup);
             });
           }else{
             [...brandMenu.querySelectorAll(':scope > a')].forEach(brandLink=>{
