@@ -977,6 +977,9 @@ function refreshDesktopCategoryDropdowns(){
               activeSubcategory=type;
               activeCategoryParent=label;
               activeBrandTerm=(brandLink.dataset.filter||brandLink.textContent||'').trim();
+              selectedPlatformFilters=brandLink.dataset.platform
+                ? [isMotherboardMenuType(type)?activeBrandTerm+'|'+brandLink.dataset.platform:brandLink.dataset.platform]
+                : [];
               activeCategoryTerms=[];
               if($('productSearch'))$('productSearch').value='';
               if($('productCategoryFilter'))$('productCategoryFilter').value='';
@@ -1027,7 +1030,9 @@ function populateDynamicCategorySubmenus(){
         const type=(typeButton?.childNodes[0]?.textContent||typeButton?.textContent||'').replace(/[+−]/g,'').trim();
         const brandMenu=nested.querySelector(':scope > .category-submenu');
         if(!brandMenu||!type)return;
-        const brands=[...new Set(allProductsCache
+        const isProcessor=normalizeCategoryText(type)==='processor';
+        const isMotherboard=normalizeCategoryText(type)==='motherboard';
+        const brands=isProcessor?['Intel','AMD']:[...new Set(allProductsCache
           .filter(product=>
             normalizeCategoryText(product.category)===key &&
             normalizeCategoryText(product.subcategory)===normalizeCategoryText(type) &&
@@ -1037,9 +1042,28 @@ function populateDynamicCategorySubmenus(){
         )].sort((a,b)=>a.localeCompare(b));
         brandMenu.replaceChildren();
         brands.forEach(brand=>{
-          const anchor=document.createElement('a');
-          anchor.href='#products';anchor.dataset.filter=brand;anchor.textContent=brand;
-          brandMenu.append(anchor);
+          if(isMotherboard){
+            const platformGroup=document.createElement('div');
+            platformGroup.className='category-brand-platform-group';
+            const brandHeading=document.createElement('div');
+            brandHeading.className='category-brand-platform-title';
+            brandHeading.textContent=brand;
+            platformGroup.append(brandHeading);
+            ['Intel','AMD'].forEach(platform=>{
+              const anchor=document.createElement('a');
+              anchor.href='#products';
+              anchor.dataset.filter=brand;
+              anchor.dataset.platform=platform;
+              anchor.textContent=platform;
+              platformGroup.append(anchor);
+            });
+            brandMenu.append(platformGroup);
+          }else{
+            const anchor=document.createElement('a');
+            anchor.href='#products';anchor.dataset.filter=brand;anchor.textContent=brand;
+            if(isProcessor)anchor.dataset.platform=brand;
+            brandMenu.append(anchor);
+          }
         });
       });
       return;
