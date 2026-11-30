@@ -235,6 +235,7 @@ let productsCache = [];
 let allProductsCache = [];
 let selectedSpecificationFilters = {};
 let selectedBrandFilters = [];
+let selectedPlatformFilters = [];
 
 function showProductMessage(message, className = 'product-empty', targetGrid = productGrid) {
   if (!targetGrid) return;
