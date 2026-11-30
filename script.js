@@ -443,11 +443,12 @@ let activeCategoryLabel = '';
 let activeCategoryParent = '';
 let selectedRamGeneration = '';
 const normalizeCategoryText = value => String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+function productMatchesParentCategory(product,parent){const key=normalizeCategoryText(parent);if(!key)return true;const aliases={desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],laptop:['laptop','notebook','new laptop','used laptop','gaming laptop'],components:['components'],power:['power','power ups','power and ups','power supply','ups'],printer:['printer','printer office','office']};const allowed=aliases[key]||[key];return allowed.includes(normalizeCategoryText(product.category||''));}
 function categoryDisplayName(){const value=activeSubcategory||activeCategoryLabel||activeCategoryTerms.join(' / ')||($('productCategoryFilter')?.value||'');return normalizeCategoryText(value)==='monitors'||normalizeCategoryText(value)==='monitor display'?'Monitor':value;}
 function productSpecMap(product){const out={};const data=product.specifications_data&&typeof product.specifications_data==='object'?product.specifications_data:{};Object.entries(data).forEach(([k,v])=>out[normalizeCategoryText(k)]=String(Array.isArray(v)?v.join(', '):v??''));String(product.specifications||'').split(/\\r?\\n/).forEach(line=>{const i=line.indexOf(':');if(i>0){const key=normalizeCategoryText(line.slice(0,i));if(!out[key])out[key]=line.slice(i+1).trim();}});return out;}
 function productRamGeneration(product){const specs=productSpecMap(product);const value=Object.entries(specs).filter(([key])=>['ram type','memory type','memory technology','ram technology'].includes(key)).map(([,v])=>v).join(' ');const text=[product.name,product.description,product.specifications,value].filter(Boolean).join(' ');const match=text.match(/\\bDDR\\s*[- ]?([345])\\b/i);return match?'DDR'+match[1]:'';}
 function isDesktopRamProduct(product){const specs=productSpecMap(product);const form=Object.entries(specs).filter(([key])=>['form factor','memory form factor'].includes(key)).map(([,v])=>v).join(' ');const text=normalizeCategoryText([product.name,product.description,product.specifications,form].filter(Boolean).join(' '));if(/\\b(sodimm|so dimm|laptop|notebook)\\b/.test(text))return false;return /\\b(desktop|dimm|udimm|rdimm)\\b/.test(text)||normalizeCategoryText(product.subcategory)==='ram desktop';}
-function categoryBaseProducts(){const selected=($('productCategoryFilter')?.value||'').trim().toLowerCase();return productsCache.filter(p=>{const cat=(!selected||String(p.category||'').toLowerCase()===selected)&&(!activeCategoryParent||normalizeCategoryText(p.category)===normalizeCategoryText(activeCategoryParent));const subKey=normalizeCategoryText(activeSubcategory);const sub=!activeSubcategory||(['ram desktop','desktop ram'].includes(subKey)?normalizeCategoryText(p.subcategory)==='ram'&&isDesktopRamProduct(p):(['ram laptop','laptop ram'].includes(subKey)?normalizeCategoryText(p.subcategory)==='ram'&&!isDesktopRamProduct(p):normalizeCategoryText(p.subcategory)===subKey));const text=normalizeCategoryText([p.name,p.category,p.subcategory].filter(Boolean).join(' '));const match=!activeCategoryTerms.length||activeCategoryTerms.some(w=>{const t=normalizeCategoryText(w);return t&&(' '+text+' ').includes(' '+t+' ');});return cat&&sub&&match;});}
+function categoryBaseProducts(){const selected=($('productCategoryFilter')?.value||'').trim().toLowerCase();return productsCache.filter(p=>{const cat=(!selected||String(p.category||'').trim().toLowerCase()===selected)&&productMatchesParentCategory(p,activeCategoryParent);const subKey=normalizeCategoryText(activeSubcategory);const sub=!activeSubcategory||(['ram desktop','desktop ram'].includes(subKey)?normalizeCategoryText(p.subcategory)==='ram'&&isDesktopRamProduct(p):(['ram laptop','laptop ram'].includes(subKey)?normalizeCategoryText(p.subcategory)==='ram'&&!isDesktopRamProduct(p):normalizeCategoryText(p.subcategory)===subKey));const classification=normalizeCategoryText([p.category,p.subcategory].filter(Boolean).join(' '));const match=!activeCategoryTerms.length||activeCategoryTerms.some(w=>{const t=normalizeCategoryText(w);return t&&(' '+classification+' ').includes(' '+t+' ');});return cat&&sub&&match;});}
 function renderCategoryLanding(){
  const landing=$('categoryLanding'),help=$('categoryHelp');if(!landing)return;const selected=($('productCategoryFilter')?.value||'').trim();const active=Boolean(activeCategoryLabel||activeCategoryTerms.length||activeSubcategory||activeBrandTerm||selected);
  document.body.classList.toggle('category-page-mode',active);landing.hidden=!active;if(help)help.hidden=!active;if(!active)return;
@@ -657,22 +658,11 @@ function filterProducts(term) {
     const searchable = [product.name, product.description, product.category, product.subcategory].filter(Boolean).join(' ').toLowerCase();
     const matchesQuery = !query || searchable.includes(query);
     const matchesCategory = !selectedCategory || String(product.category || '').toLowerCase() === selectedCategory;
-    const categorySearchable = normalizeCategoryText([product.name, product.category, product.subcategory].filter(Boolean).join(' '));
-    const parentKey=normalizeCategoryText(activeCategoryParent);
-    const productCategoryKey=normalizeCategoryText(product.category||'');
-    const productSubcategoryKey=normalizeCategoryText(product.subcategory||'');
-    const parentAliases={
-      desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],
-      laptop:['laptop','notebook','new laptop','used laptop','gaming laptop'],
-      components:['components'],
-      power:['power','power ups','power supply','ups'],
-      printer:['printer','printer office','office']
-    };
-    const parentTerms=parentAliases[parentKey]||[parentKey];
-    const matchesParentCategory=!activeCategoryParent||parentTerms.some(term=>productCategoryKey===term||productSubcategoryKey===term);
+    const categoryClassification = normalizeCategoryText([product.category, product.subcategory].filter(Boolean).join(' '));
+    const matchesParentCategory = productMatchesParentCategory(product, activeCategoryParent);
     const matchesShortcut = !activeCategoryTerms.length || activeCategoryTerms.some(word => {
       const term = normalizeCategoryText(word);
-      return term && (' ' + categorySearchable + ' ').includes(' ' + term + ' ');
+      return term && (' ' + categoryClassification + ' ').includes(' ' + term + ' ');
     });
     const normalizedFilter = normalizeCategoryText(activeSubcategory);
     const productType = normalizeCategoryText(product.subcategory || '');
