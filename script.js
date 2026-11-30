@@ -522,7 +522,15 @@ function renderDynamicSpecFilters(){
  const baseCategory=normalizeCategoryText(activeSubcategory||activeCategoryLabel);
  const isMotherboard=baseCategory==='motherboard';
  const isProcessor=baseCategory==='processor'||baseCategory==='cpu';
- if(brandHost&&isMotherboard){
+ const isRam=['ram desktop','desktop ram','ram laptop','laptop ram'].includes(baseCategory);
+ if(brandHost&&isRam){
+  const generations=[...new Set(base.map(product=>productRamGeneration(product)).filter(Boolean))].sort();
+  const group=document.createElement('details');group.className='filter-group ram-generation-filter';group.open=true;
+  const heading=document.createElement('summary');heading.textContent='RAM Generation';group.append(heading);
+  generations.forEach(generation=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='ramGeneration';input.value=generation;input.checked=selectedRamGeneration===generation;input.addEventListener('change',()=>{selectedRamGeneration=generation;activeBrandTerm='';renderDynamicSpecFilters();filterProducts($('productSearch')?.value||'');});label.append(input,document.createTextNode(' '+generation));group.append(label);});
+  const clear=document.createElement('button');clear.type='button';clear.className='clear-filter';clear.textContent='All generations';clear.addEventListener('click',()=>{selectedRamGeneration='';activeBrandTerm='';renderDynamicSpecFilters();filterProducts($('productSearch')?.value||'');});group.append(clear);brandHost.append(group);
+  if(selectedRamGeneration){const filteredBrands=[...new Set(base.filter(product=>productRamGeneration(product)===selectedRamGeneration).map(product=>String(product.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));if(filteredBrands.length){const brandGroup=document.createElement('details');brandGroup.className='filter-group';brandGroup.open=true;const brandHeading=document.createElement('summary');brandHeading.textContent='Brand';brandGroup.append(brandHeading);filteredBrands.forEach(brand=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='ramBrand';input.value=brand;input.checked=normalizeCategoryText(activeBrandTerm)===normalizeCategoryText(brand);input.addEventListener('change',()=>{activeBrandTerm=brand;filterProducts($('productSearch')?.value||'');});label.append(input,document.createTextNode(' '+brand));brandGroup.append(label);});brandHost.append(brandGroup);}}
+ }else if(brandHost&&isMotherboard){
   brands.forEach(brand=>{
    const brandProducts=base.filter(product=>normalizeCategoryText(product.brand)===normalizeCategoryText(brand));
    const platforms=[...new Set(brandProducts.map(product=>String(product.platform||'').trim()).filter(value=>['Intel','AMD'].includes(value)))].sort();
@@ -662,7 +670,7 @@ function filterProducts(term) {
 
     const matchesBrand = (!activeBrandTerm || normalizeCategoryText(product.brand) === normalizedBrand) && (!selectedBrandFilters.length || selectedBrandFilters.some(brand => normalizeCategoryText(product.brand) === normalizeCategoryText(brand)));
     const productPlatform=String(product.platform||(['Intel','AMD'].includes(String(product.brand||''))?product.brand:'')).trim();
-    const matchesPlatform=!selectedPlatformFilters.length||selectedPlatformFilters.some(value=>{const [brand,platform]=value.includes('|')?value.split('|'):['',value];return (!brand||normalizeCategoryText(product.brand)===normalizeCategoryText(brand))&&productPlatform.toLowerCase()===platform.toLowerCase();});
+    const matchesPlatform=!selectedPlatformFilters.length||selectedPlatformFilters.some(value=>{const [brand,platform]=value.includes('|')?value.split('|'):['',value];return (!brand||normalizeCategoryText(product.brand)===normalizeCategoryText(brand))&&productPlatform.toLowerCase()===platform.toLowerCase();});const matchesRamGeneration=!selectedRamGeneration||productRamGeneration(product)===selectedRamGeneration;
     const price=product.price===null||product.price===undefined||product.price===''?null:Number(product.price);
     const minText=$('filterMinPrice')?.value.trim()||'',maxText=$('filterMaxPrice')?.value.trim()||'';
     const matchesMin=!minText||(price!==null&&Number.isFinite(price)&&price>=Number(minText));
@@ -682,7 +690,7 @@ function filterProducts(term) {
       const productValues=specs.filter(([specKey])=>aliases.includes(normalizeSpec(specKey))).flatMap(([,raw])=>String(raw).split(',').map(value=>value.trim()));
       return values.some(value=>productValues.includes(value));
     });
-    return matchesQuery && matchesCategory && matchesParentCategory && matchesShortcut && matchesSubcategory && matchesBrand && matchesPlatform && matchesMin && matchesMax && matchesStock && matchesSpecs;
+    return matchesQuery && matchesCategory && matchesParentCategory && matchesShortcut && matchesSubcategory && matchesBrand && matchesPlatform && matchesRamGeneration && matchesMin && matchesMax && matchesStock && matchesSpecs;
   });
   const sort = $('productSort')?.value || 'newest';
   const getPrice = product => {
