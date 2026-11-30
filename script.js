@@ -1234,6 +1234,7 @@ categoryDrawer?.addEventListener('click',event=>{
       activeSubcategory = (typeButton?.childNodes[0]?.textContent || typeButton?.textContent || '').replace(/[+−]/g,'').trim();
       activeCategoryParent = nestedGroup.closest('.category-group')?.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim() || activeCategoryParent;
       activeBrandTerm = (link.dataset.filter || link.textContent || '').trim();
+      selectedRamGeneration = '';
       selectedPlatformFilters = link.dataset.platform
         ? [normalizeCategoryText(activeSubcategory)==='motherboard'
             ? activeBrandTerm+'|'+link.dataset.platform
