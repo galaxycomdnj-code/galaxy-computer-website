@@ -761,15 +761,17 @@ async function loadProducts() {
     populateCategoryFilter();
     const routeParams=new URLSearchParams(window.location.search);
     const routeCategory=routeParams.get('category'),routeSubcategory=routeParams.get('subcategory'),routeBrand=routeParams.get('brand');
-    if(routeCategory&&routeSubcategory&&routeBrand){
-      activeCategoryParent=routeCategory;activeCategoryLabel=routeSubcategory;activeSubcategory=routeSubcategory;activeBrandTerm=routeBrand;
+    if(routeCategory){
+      activeCategoryParent=routeCategory;activeCategoryLabel=routeSubcategory||routeCategory;
+      activeSubcategory=routeSubcategory||'';activeBrandTerm=routeBrand||'';
       activeCategoryTerms=[];selectedPlatformFilters=[];selectedRamGeneration=routeParams.get('generation')||'';
-      const categorySelect=$('productCategoryFilter');if(categorySelect){const option=[...categorySelect.options].find(item=>normalizeCategoryText(item.value)===normalizeCategoryText(routeCategory));if(option)categorySelect.value=option.value;}
+      const categorySelect=$('productCategoryFilter');
+      if(categorySelect){const option=[...categorySelect.options].find(item=>normalizeCategoryText(item.value)===normalizeCategoryText(routeCategory));if(option)categorySelect.value=option.value;}
       $('products')?.removeAttribute('hidden');
     }
     renderDynamicSpecFilters();
     filterProducts($('productSearch')?.value || '');
-    if(routeCategory&&routeSubcategory&&routeBrand)setTimeout(()=>$('products')?.scrollIntoView({behavior:'smooth',block:'start'}),100);
+    if(routeCategory)setTimeout(()=>$('products')?.scrollIntoView({behavior:'smooth',block:'start'}),100);
   } catch (error) {
     console.error('Could not load products:', error);
     showProductMessage(english ? 'Products could not be loaded right now. Please contact us on WhatsApp.' : 'এই মুহূর্তে পণ্য লোড করা যায়নি। WhatsApp-এ যোগাযোগ করুন।');
@@ -976,152 +978,37 @@ loadManagedServices();
 
 
 /* Build category menus from the catalogue so new Admin categories appear automatically. */
-document.querySelector('.nav-links')?.addEventListener('click',event=>{
- const link=event.target.closest('a[data-nav-category]');if(!link)return;
- event.preventDefault();
- const key=normalizeCategoryText(link.dataset.navCategory||link.textContent).replace(/\s+/g,'');
- const labelMap={laptop:'Laptop',desktop:'Desktop',components:'Components',monitor:'Monitor',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound',gadget:'Gadget'};
- const label=labelMap[key]||link.textContent.trim();
- openCategoryMenu();
- const group=[...($('categoryList')?.querySelectorAll(':scope > .category-group')||[])].find(item=>normalizeCategoryText(item.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim())===normalizeCategoryText(label));
- if(group){
-   const button=group.querySelector(':scope > .category-item');
-   const submenu=group.querySelector(':scope > .category-submenu');
-   if(submenu&&!submenu.classList.contains('open'))submenu.classList.add('open');
-   button?.setAttribute('aria-expanded','true');
-   const symbol=button?.querySelector('span');if(symbol)symbol.textContent='−';
-   group.scrollIntoView({block:'nearest'});
- }
-});
 function refreshDesktopCategoryDropdowns(){
-  /* Keep the desktop navigation bar to its original fixed set of links.
-     Category browsing is handled by the shared category drawer on desktop and mobile. */
-  document.querySelectorAll('.nav-category').forEach(wrapper=>{
-    const link=wrapper.querySelector('a[data-nav-category]');
-    if(link)wrapper.replaceWith(link);
-    else wrapper.remove();
-  });
-  return;
-  const nav=document.querySelector('.nav-links');
-  const list=$('categoryList');
-  if(!nav||!list) return;
+  const nav=document.querySelector('.nav-links'),list=$('categoryList');
+  if(!nav||!list)return;
   [...list.querySelectorAll('.category-group')].forEach(group=>{
-    const label=group.querySelector('.category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
-    const submenu=group.querySelector('.category-submenu');
-    if(!label||!submenu) return;
-    let link=[...nav.querySelectorAll('a[data-nav-category]')].find(a=>normalizeCategoryText(a.dataset.navCategory)===normalizeCategoryText(label)||normalizeCategoryText(a.textContent)===normalizeCategoryText(label));
-    if(!link){
-      const wrapper=document.createElement('div');
-      wrapper.className='nav-category';
-      link=document.createElement('a');
-      link.href='#products';
-      link.dataset.navCategory=label;
-      link.textContent=label;
-      wrapper.append(link);
-      nav.append(wrapper);
-    }else{
-      let wrapper=link.closest('.nav-category');
-      if(!wrapper){wrapper=document.createElement('div');wrapper.className='nav-category';link.parentNode.insertBefore(wrapper,link);wrapper.append(link);}
-    }
-    const wrapper=link.closest('.nav-category');
+    const label=group.querySelector('.category-item')?.textContent.replace(/[+−]/g,'').trim()||'',submenu=group.querySelector('.category-submenu');
+    if(!label||!submenu)return;
+    const link=[...nav.querySelectorAll('a[data-nav-category]')].find(a=>normalizeCategoryText(a.dataset.navCategory)===normalizeCategoryText(label)||normalizeCategoryText(a.textContent)===normalizeCategoryText(label));
+    if(!link)return;
+    let wrapper=link.closest('.nav-category');
+    if(!wrapper){wrapper=document.createElement('div');wrapper.className='nav-category';link.parentNode.insertBefore(wrapper,link);wrapper.append(link);}
     let dropdown=wrapper.querySelector('.nav-category-dropdown');
     if(!dropdown){dropdown=document.createElement('div');dropdown.className='nav-category-dropdown';wrapper.append(dropdown);}
-    dropdown.replaceChildren();
-    dropdown.setAttribute('aria-label',label+' subcategories');
+    dropdown.replaceChildren();dropdown.setAttribute('aria-label',label+' subcategories');
     [...submenu.querySelectorAll(':scope > a, :scope > .category-nested-group')].forEach(item=>{
       if(item.classList.contains('category-nested-group')){
-        const typeButton=item.querySelector(':scope > .category-item');
-        const brandMenu=item.querySelector(':scope > .category-submenu');
-        const type=(typeButton?.childNodes[0]?.textContent||typeButton?.textContent||'').replace(/[+−]/g,'').trim();
-        if(!type)return;
-        const nested=document.createElement('div');
-        nested.className='nav-category-nested';
-        const option=document.createElement('a');
-        option.href='#products';
-        option.className='nav-category-type-link';
-        option.textContent=type+'  ›';
-        option.addEventListener('click',event=>{
-          event.preventDefault();
-          const opened=nested.classList.toggle('is-open');
-          dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(item=>{if(item!==nested)item.classList.remove('is-open');});
-          option.setAttribute('aria-expanded',String(opened));
-        });
-        nested.append(option);
+        const typeButton=item.querySelector(':scope > .category-item'),brandMenu=item.querySelector(':scope > .category-submenu');
+        const type=(typeButton?.childNodes[0]?.textContent||typeButton?.textContent||'').replace(/[+−]/g,'').trim();if(!type)return;
+        const nested=document.createElement('div');nested.className='nav-category-nested';
+        const option=document.createElement('a');option.href='#products';option.className='nav-category-type-link';option.textContent=type+'  ›';
+        option.addEventListener('click',event=>{event.preventDefault();const opened=nested.classList.toggle('is-open');dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other=>{if(other!==nested)other.classList.remove('is-open');});option.setAttribute('aria-expanded',String(opened));});nested.append(option);
         if(brandMenu){
-          const brands=document.createElement('div');
-          brands.className='nav-category-brand-dropdown';
-          brands.setAttribute('aria-label',type+' brands');
-          const isMotherboardType=normalizeCategoryText(type)==='motherboard';
-          const addBrandLink=(brandName,platform='')=>{
-            const brand=document.createElement('a');
-            brand.href='#products';
-            brand.textContent=brandName;
-            brand.addEventListener('click',event=>{
-              event.preventDefault();
-              activeSubcategory=type;
-              activeCategoryParent=label;
-              activeBrandTerm=brandName;
-              selectedPlatformFilters=platform
-                ? [isMotherboardType?brandName+'|'+platform:platform]
-                : [];
-              activeCategoryTerms=[];
-              if($('productSearch'))$('productSearch').value='';
-              if($('productCategoryFilter'))$('productCategoryFilter').value='';
-              renderDynamicSpecFilters();
-              filterProducts('');
-              $('products')?.scrollIntoView({behavior:'smooth'});
-            });
-            return brand;
-          };
-          if(isMotherboardType){
-            ['Intel','AMD'].forEach(platform=>{
-              const platformGroup=document.createElement('div');
-              platformGroup.className='nav-category-platform-group';
-              const heading=document.createElement('strong');
-              heading.textContent=platform;
-              platformGroup.append(heading);
-              const platformBrands=document.createElement('div');
-              platformBrands.className='nav-category-platform-brands';
-              [...brandMenu.querySelectorAll('.category-brand-platform-group')].forEach(group=>{
-                const brandName=group.querySelector('.category-brand-platform-title')?.textContent.trim();
-                const hasPlatform=[...group.querySelectorAll('a[data-platform]')].some(link=>link.dataset.platform===platform);
-                if(brandName&&hasPlatform)platformBrands.append(addBrandLink(brandName,platform));
-              });
-              if(platformBrands.childElementCount){platformGroup.append(platformBrands);brands.append(platformGroup);}
-            });
-          }else if(['ram desktop','ram laptop'].includes(normalizeCategoryText(type))){
-            const ramProducts=productsCache.filter(product=>normalizeCategoryText(product.subcategory)==='ram'&&(normalizeCategoryText(type)==='ram desktop'?isDesktopRamProduct(product):!isDesktopRamProduct(product)));
-            [...new Set(ramProducts.map(product=>productRamGeneration(product)).filter(Boolean))].sort().forEach(generation=>{
-              const generationGroup=document.createElement('div');generationGroup.className='nav-category-platform-group';
-              const generationLink=document.createElement('a');generationLink.href='#products';generationLink.textContent=generation;generationLink.className='nav-category-generation-link';
-              generationLink.addEventListener('click',event=>{event.preventDefault();activeSubcategory=type;activeCategoryParent=label;activeCategoryLabel=type;activeBrandTerm='';selectedRamGeneration=generation;selectedPlatformFilters=[];selectedSpecificationFilters={};activeCategoryTerms=[];if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});});
-              generationGroup.append(generationLink);
-              const generationBrands=document.createElement('div');generationBrands.className='nav-category-platform-brands';
-              [...new Set(ramProducts.filter(product=>productRamGeneration(product)===generation).map(product=>String(product.brand||'').trim()).filter(Boolean))].sort().forEach(brandName=>generationBrands.append(addBrandLink(brandName)));
-              generationGroup.append(generationBrands);brands.append(generationGroup);
-            });
-          }else{
-            [...brandMenu.querySelectorAll(':scope > a')].forEach(brandLink=>{
-              brands.append(addBrandLink((brandLink.dataset.filter||brandLink.textContent||'').trim(),brandLink.dataset.platform||''));
-            });
-          }
+          const brands=document.createElement('div');brands.className='nav-category-brand-dropdown';brands.setAttribute('aria-label',type+' brands');
+          const isBoard=normalizeCategoryText(type)==='motherboard';
+          const addBrand=(name,platform='')=>{const a=document.createElement('a');a.href='#products';a.textContent=name;a.addEventListener('click',event=>{event.preventDefault();activeSubcategory=type;activeCategoryParent=label;activeCategoryLabel=type;activeBrandTerm=name;selectedPlatformFilters=platform?[name+'|'+platform]:[];activeCategoryTerms=[];selectedRamGeneration='';if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});});return a;};
+          if(isBoard){['Intel','AMD'].forEach(platform=>{const group=document.createElement('div');group.className='nav-category-platform-group';const heading=document.createElement('strong');heading.textContent=platform;group.append(heading);const list=document.createElement('div');list.className='nav-category-platform-brands';[...brandMenu.querySelectorAll('.category-brand-platform-group')].forEach(entry=>{const name=entry.querySelector('.category-brand-platform-title')?.textContent.trim(),has=[...entry.querySelectorAll('a[data-platform]')].some(a=>a.dataset.platform===platform);if(name&&has)list.append(addBrand(name,platform));});if(list.childElementCount){group.append(list);brands.append(group);}});}
+          else if(['ram desktop','ram laptop'].includes(normalizeCategoryText(type))){const ram=productsCache.filter(product=>normalizeCategoryText(product.subcategory)==='ram'&&(normalizeCategoryText(type)==='ram desktop'?isDesktopRamProduct(product):!isDesktopRamProduct(product)));[...new Set(ram.map(product=>productRamGeneration(product)).filter(Boolean))].sort().forEach(generation=>{const group=document.createElement('div');group.className='nav-category-platform-group';const a=document.createElement('a');a.href='#products';a.textContent=generation;a.addEventListener('click',event=>{event.preventDefault();activeSubcategory=type;activeCategoryParent=label;activeCategoryLabel=type;activeBrandTerm='';selectedRamGeneration=generation;selectedPlatformFilters=[];selectedSpecificationFilters={};activeCategoryTerms=[];renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});});group.append(a);const list=document.createElement('div');list.className='nav-category-platform-brands';[...new Set(ram.filter(product=>productRamGeneration(product)===generation).map(product=>String(product.brand||'').trim()).filter(Boolean))].sort().forEach(name=>list.append(addBrand(name)));group.append(list);brands.append(group);});}
+          else [...brandMenu.querySelectorAll(':scope > a')].forEach(a=>brands.append(addBrand((a.dataset.filter||a.textContent||'').trim(),a.dataset.platform||'')));
           if(brands.childElementCount)nested.append(brands);
         }
         dropdown.append(nested);
-      }else{
-        const option=document.createElement('a');
-        option.href='#products';
-        option.textContent=item.textContent.trim();
-        option.addEventListener('click',event=>{
-          event.preventDefault();
-          setCategoryLanding(normalizeCategoryText(label).replace(/\s+/g,''),label,label);
-          activeCategoryTerms=[normalizeCategoryText(option.textContent)];
-          activeCategoryLabel=option.textContent.trim();
-          renderDynamicSpecFilters();filterProducts('');
-          document.querySelectorAll('.nav-category.is-open').forEach(item=>item.classList.remove('is-open'));
-        });
-        dropdown.append(option);
-      }
+      }else{const a=document.createElement('a');a.href='#products';a.textContent=item.textContent.trim();a.addEventListener('click',event=>{event.preventDefault();setCategoryLanding(normalizeCategoryText(label).replace(/\s+/g,''),label,label);activeCategoryTerms=[normalizeCategoryText(a.textContent)];activeCategoryLabel=a.textContent.trim();renderDynamicSpecFilters();filterProducts('');});dropdown.append(a);}
     });
   });
 }
