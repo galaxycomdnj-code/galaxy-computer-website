@@ -658,7 +658,18 @@ function filterProducts(term) {
     const matchesQuery = !query || searchable.includes(query);
     const matchesCategory = !selectedCategory || String(product.category || '').toLowerCase() === selectedCategory;
     const categorySearchable = normalizeCategoryText([product.name, product.category, product.subcategory].filter(Boolean).join(' '));
-    const matchesParentCategory = !activeCategoryParent || normalizeCategoryText(product.category) === normalizeCategoryText(activeCategoryParent);
+    const parentKey=normalizeCategoryText(activeCategoryParent);
+    const productCategoryKey=normalizeCategoryText(product.category||'');
+    const productSubcategoryKey=normalizeCategoryText(product.subcategory||'');
+    const parentAliases={
+      desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],
+      laptop:['laptop','notebook','new laptop','used laptop','gaming laptop'],
+      components:['components'],
+      power:['power','power ups','power supply','ups'],
+      printer:['printer','printer office','office']
+    };
+    const parentTerms=parentAliases[parentKey]||[parentKey];
+    const matchesParentCategory=!activeCategoryParent||parentTerms.some(term=>productCategoryKey===term||productSubcategoryKey===term);
     const matchesShortcut = !activeCategoryTerms.length || activeCategoryTerms.some(word => {
       const term = normalizeCategoryText(word);
       return term && (' ' + categorySearchable + ' ').includes(' ' + term + ' ');
