@@ -495,7 +495,43 @@ function renderDynamicSpecFilters(){
  if(brandHost)brandHost.replaceChildren();
  const base=categoryBaseProducts();
  const brands=[...new Set(base.map(product=>String(product.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
- if(brandHost&&brands.length){
+ const baseCategory=normalizeCategoryText(activeSubcategory||activeCategoryLabel);
+ const isMotherboard=baseCategory==='motherboard';
+ const isProcessor=baseCategory==='processor'||baseCategory==='cpu';
+ if(brandHost&&isMotherboard){
+  brands.forEach(brand=>{
+   const brandProducts=base.filter(product=>normalizeCategoryText(product.brand)===normalizeCategoryText(brand));
+   const platforms=[...new Set(brandProducts.map(product=>String(product.platform||'').trim()).filter(value=>['Intel','AMD'].includes(value)))].sort();
+   if(!platforms.length)return;
+   const nested=document.createElement('details');nested.className='filter-group platform-brand-group';
+   const summary=document.createElement('summary');summary.textContent=brand;nested.append(summary);
+   platforms.forEach(platform=>{
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.value=brand+'|'+platform;input.checked=selectedPlatformFilters.includes(input.value);
+    input.addEventListener('change',()=>{
+     selectedPlatformFilters=input.checked?[...selectedPlatformFilters,input.value]:selectedPlatformFilters.filter(value=>value!==input.value);
+     filterProducts($('productSearch')?.value||'');
+    });
+    label.append(input,document.createTextNode(' '+platform));nested.append(label);
+   });
+   brandHost.append(nested);
+  });
+ }else if(brandHost&&isProcessor){
+  const platforms=[...new Set(base.map(product=>String(product.platform||product.brand||'').trim()).filter(value=>['Intel','AMD'].includes(value)))].sort();
+  if(platforms.length){
+   const group=document.createElement('details');group.className='filter-group';group.open=true;
+   const heading=document.createElement('summary');heading.textContent='Platform';group.append(heading);
+   platforms.forEach(platform=>{
+    const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=platform;input.checked=selectedPlatformFilters.includes(platform);
+    input.addEventListener('change',()=>{
+     selectedPlatformFilters=input.checked?[...selectedPlatformFilters,platform]:selectedPlatformFilters.filter(value=>value!==platform);
+     filterProducts($('productSearch')?.value||'');
+    });
+    label.append(input,document.createTextNode(' '+platform));group.append(label);
+   });
+   brandHost.append(group);
+  }
+ }else if(brandHost&&brands.length){
   const group=document.createElement('details');group.className='filter-group';group.open=true;
   const heading=document.createElement('summary');heading.textContent='Brand';group.append(heading);
   brands.forEach(brand=>{
@@ -601,6 +637,8 @@ function filterProducts(term) {
     const normalizedBrand = normalizeCategoryText(activeBrandTerm);
 
     const matchesBrand = (!activeBrandTerm || normalizeCategoryText(product.brand) === normalizedBrand) && (!selectedBrandFilters.length || selectedBrandFilters.some(brand => normalizeCategoryText(product.brand) === normalizeCategoryText(brand)));
+    const productPlatform=String(product.platform||(['Intel','AMD'].includes(String(product.brand||''))?product.brand:'')).trim();
+    const matchesPlatform=!selectedPlatformFilters.length||selectedPlatformFilters.some(value=>{const [brand,platform]=value.includes('|')?value.split('|'):['',value];return (!brand||normalizeCategoryText(product.brand)===normalizeCategoryText(brand))&&productPlatform.toLowerCase()===platform.toLowerCase();});
     const price=product.price===null||product.price===undefined||product.price===''?null:Number(product.price);
     const minText=$('filterMinPrice')?.value.trim()||'',maxText=$('filterMaxPrice')?.value.trim()||'';
     const matchesMin=!minText||(price!==null&&Number.isFinite(price)&&price>=Number(minText));
@@ -620,7 +658,7 @@ function filterProducts(term) {
       const productValues=specs.filter(([specKey])=>aliases.includes(normalizeSpec(specKey))).flatMap(([,raw])=>String(raw).split(',').map(value=>value.trim()));
       return values.some(value=>productValues.includes(value));
     });
-    return matchesQuery && matchesCategory && matchesParentCategory && matchesShortcut && matchesSubcategory && matchesBrand && matchesMin && matchesMax && matchesStock && matchesSpecs;
+    return matchesQuery && matchesCategory && matchesParentCategory && matchesShortcut && matchesSubcategory && matchesBrand && matchesPlatform && matchesMin && matchesMax && matchesStock && matchesSpecs;
   });
   const sort = $('productSort')?.value || 'newest';
   const getPrice = product => {
@@ -660,7 +698,7 @@ async function loadProducts() {
   if (!productGrid && !featuredProductsGrid) return;
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/products?select=id,name,brand,model,description,price,image_url,category,subcategory,stock_status,created_at,is_featured,featured_order,specifications_data,flash_sale_enabled,flash_sale_price,flash_sale_end_at,flash_sale_order,is_published&is_published=eq.true&order=created_at.desc`,
+      `${SUPABASE_URL}/rest/v1/products?select=id,name,brand,model,platform,description,price,image_url,category,subcategory,stock_status,created_at,is_featured,featured_order,specifications_data,flash_sale_enabled,flash_sale_price,flash_sale_end_at,flash_sale_order,is_published&is_published=eq.true&order=created_at.desc`,
       { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
     );
     if (!response.ok) throw new Error(`Product request failed (${response.status})`);
