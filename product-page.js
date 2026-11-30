@@ -169,7 +169,7 @@
       const crumbs = [{ label: 'Home', href: 'index.html' }];
       const categoryLabel=String(product.category||'').trim();
       const categoryHref='index.html?category='+encodeURIComponent(categoryLabel)+'#products';
-      if(categoryLabel)crumbs.push({label:categoryLabel==='Components'?'Component':categoryLabel,href:categoryHref});
+      if(categoryLabel)crumbs.push({label:categoryLabel,href:categoryHref});
       const subcategoryLabel=String(product.subcategory||'').trim();
       const brandLabel=String(product.brand||product.manufacturer||'').trim();
       const brandHref='index.html?category='+encodeURIComponent(categoryLabel)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'&brand='+encodeURIComponent(brandLabel)+'#products';
