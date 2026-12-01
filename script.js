@@ -652,6 +652,10 @@ function filterProducts(term) {
   );
   catalogLayout?.classList.toggle('has-category-context', hasCategoryContext);
   renderCategoryLanding();
+  const componentsOverview = normalizeCategoryText(activeCategoryParent)==='components' && !activeSubcategory;
+  const hideCatalogFilters = !hasCategoryContext || componentsOverview;
+  document.body.classList.toggle('category-filters-hidden', hideCatalogFilters);
+  if(hideCatalogFilters) setMobileFilterOpen(false);
   document.querySelector('#products.products-section')?.classList.toggle('has-category-context', hasCategoryContext);
   document.querySelector('.featured-products-section')?.classList.toggle('is-hidden-for-category', hasCategoryContext);
   const query = (term || '').trim().toLowerCase();
