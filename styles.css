@@ -2826,3 +2826,47 @@ html{scroll-padding-top:110px}.topbar-inner{min-height:29px}.topbar-inner>span:n
   .site-header .header-main > .header-actions .desktop-feature-link{font-size:10px!important;}
   .site-header .header-main > .header-actions .cart-trigger{padding:7px!important;font-size:10px!important;}
 }
+
+
+/* Restore the desktop header layout on both homepage and product-detail pages:
+   logo on the left, search centered, and cart/account actions on the right. */
+@media screen and (min-width:761px){
+  .site-header .header-main{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    gap:clamp(10px,1.4vw,22px)!important;
+  }
+  .site-header .header-main > .home-page-logo-lockup{
+    order:1!important;
+    flex:0 0 clamp(170px,20vw,230px)!important;
+    width:clamp(170px,20vw,230px)!important;
+    min-width:0!important;
+    max-width:230px!important;
+    margin:0!important;
+  }
+  .site-header .header-main > .search-form{
+    order:2!important;
+    display:flex!important;
+    flex:1 1 420px!important;
+    width:auto!important;
+    min-width:160px!important;
+    max-width:620px!important;
+    height:42px!important;
+    margin:0 auto!important;
+  }
+  .site-header .header-main > .header-actions{
+    order:3!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:max-content!important;
+    margin:0!important;
+    gap:clamp(6px,.8vw,13px)!important;
+  }
+  .site-header .header-main > .menu-toggle{
+    order:4!important;
+    flex:0 0 auto!important;
+  }
+}
