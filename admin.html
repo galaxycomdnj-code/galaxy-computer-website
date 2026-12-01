@@ -172,12 +172,12 @@ function categoryCorrectionForProduct(product){
  const category=String(product.category||'').trim().toLowerCase().replace(/&/g,'and');
  const subcategory=String(product.subcategory||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
  const name=String(product.name||'');
- if(category==='components'&&subcategory==='powersupply'&&/\\b(chassis|mid[\\s-]?tower|full[\\s-]?tower|mini[\\s-]?tower|pc case)\\b/i.test(name))
+ if(category==='components'&&subcategory==='powersupply'&&/\b(chassis|mid[\s-]?tower|full[\s-]?tower|mini[\s-]?tower|pc case)\b/i.test(name))
   return {category:'Components',subcategory:'Casing',reason:'Product name identifies a PC case/chassis, not a power supply.'};
- if(category==='components'&&subcategory==='casing'&&/\\b(power supply|psu)\\b/i.test(name))
+ if(category==='components'&&subcategory==='casing'&&/\b(power supply|psu)\b/i.test(name))
   return {category:'Components',subcategory:'Power Supply',reason:'Product name identifies a power supply, not a PC case.'};
- if(category==='monitor'&&/\\b(cpu cooler|liquid cooler|aio cooler)\\b/i.test(name))
-  return {category:'Components',subcategory:/\\b(liquid cooler|aio cooler)\\b/i.test(name)?'Liquid Cooler':'CPU Cooler',reason:'Product name identifies a CPU cooler, not a monitor.'};
+ if(category==='monitor'&&/\b(cpu cooler|liquid cooler|aio cooler)\b/i.test(name))
+  return {category:'Components',subcategory:/\b(liquid cooler|aio cooler)\b/i.test(name)?'Liquid Cooler':'CPU Cooler',reason:'Product name identifies a CPU cooler, not a monitor.'};
  return null;
 }
 async function runProductCategoryAudit(){
@@ -187,8 +187,8 @@ async function runProductCategoryAudit(){
   if(error)throw error;
   const issues=(data||[]).map(product=>({product,correction:categoryCorrectionForProduct(product)})).filter(item=>item.correction);
   if(!issues.length){message('categoryAuditMessage','Audit complete. No high-confidence category errors found.');return}
-  const preview=issues.map(({product,correction})=>'• '+product.name+' — '+product.category+' / '+product.subcategory+' → '+correction.category+' / '+correction.subcategory).join('\\n');
-  if(!confirm('Found '+issues.length+' likely category error(s):\\n\\n'+preview+'\\n\\nApply only these category corrections?')){message('categoryAuditMessage','Audit complete. No changes made.');return}
+  const preview=issues.map(({product,correction})=>'• '+product.name+' — '+product.category+' / '+product.subcategory+' → '+correction.category+' / '+correction.subcategory).join('\n');
+  if(!confirm('Found '+issues.length+' likely category error(s):\n\n'+preview+'\n\nApply only these category corrections?')){message('categoryAuditMessage','Audit complete. No changes made.');return}
   let fixed=0;
   for(const {product,correction} of issues){
    const {error:updateError}=await supabase.from('products').update({category:correction.category,subcategory:correction.subcategory}).eq('id',product.id);
