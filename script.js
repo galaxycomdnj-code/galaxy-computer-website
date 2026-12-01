@@ -458,11 +458,13 @@ function renderCategoryLanding(){
   const addCrumb=(label,href,current=false,onClick=null)=>{if(crumb.childElementCount){const sep=document.createElement('span');sep.textContent='/';sep.className='category-breadcrumb-separator';crumb.append(sep);}if(current){const strong=document.createElement('strong');strong.textContent=label;crumb.append(strong);}else{const a=document.createElement('a');a.href=href;a.textContent=label;if(onClick)a.addEventListener('click',event=>{event.preventDefault();onClick();});crumb.append(a);}};
   addCrumb('Home','index.html#home',false,()=>resetCategoryLanding());addCrumb('Products','index.html#products',false,()=>resetCategoryLanding());
   const isComponents=normalizeCategoryText(activeCategoryParent)==='components'||['motherboard','processor','ram desktop','ram laptop'].includes(normalizeCategoryText(activeSubcategory));
-  if(isComponents)addCrumb('Components','#products',false,()=>setCategoryLanding('components','Components'));
+  const isComponentsLanding=isComponents&&normalizeCategoryText(title)==='components';
+  if(isComponents&&!isComponentsLanding)addCrumb('Components','#products',false,()=>setCategoryLanding('components','Components'));
   const ramCategory=['ram desktop','desktop ram','ram laptop','laptop ram'].includes(normalizeCategoryText(activeSubcategory));
   const platform=selectedPlatformFilters.length?selectedPlatformFilters[0].split('|').pop():'';
   if(ramCategory&&selectedRamGeneration)addCrumb(selectedRamGeneration,'#products');
   if(activeBrandTerm){addCrumb(title,'#products',false,()=>selectSubcategory(activeSubcategory,activeCategoryParent));addCrumb(activeBrandTerm+(platform?' ('+platform+')':''),'#products',true);}
+  else if(isComponentsLanding)addCrumb('Components','#products',true);
   else addCrumb(title,'#products',true);
  }
  const platformSwitch=$('categoryPlatformSwitch');if(platformSwitch){
