@@ -76,6 +76,12 @@
 <p id="bulkImportMessage" class="message" role="status"></p>
 </section>
 <section class="panel-card">
+<h2>Product Category Audit</h2>
+<p class="note">Checks high-confidence product-name and category conflicts. Only clear mismatches are changed; all other products remain untouched.</p>
+<button class="btn" id="auditFixCategoriesButton" type="button">Audit &amp; Fix Category Errors</button>
+<p id="categoryAuditMessage" class="message" role="status"></p>
+</section>
+<section class="panel-card">
 <h2>Product catalogue</h2><div class="toolbar"><input id="productSearchAdmin" type="search" placeholder="Search products by name or category..." aria-label="Search products"></div>
 <div id="productList" class="list" aria-live="polite"><div class="empty">Loading products…</div></div>
 </section>
@@ -161,6 +167,40 @@ function syncSubcategorySuggestions(){
  $('subcategory').placeholder=category?'Choose or type a subcategory...':'Choose a category first...';
 }
 $('category').addEventListener('input',syncSubcategorySuggestions);
+
+function categoryCorrectionForProduct(product){
+ const category=String(product.category||'').trim().toLowerCase().replace(/&/g,'and');
+ const subcategory=String(product.subcategory||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+ const name=String(product.name||'');
+ if(category==='components'&&subcategory==='powersupply'&&/\\b(chassis|mid[\\s-]?tower|full[\\s-]?tower|mini[\\s-]?tower|pc case)\\b/i.test(name))
+  return {category:'Components',subcategory:'Casing',reason:'Product name identifies a PC case/chassis, not a power supply.'};
+ if(category==='components'&&subcategory==='casing'&&/\\b(power supply|psu)\\b/i.test(name))
+  return {category:'Components',subcategory:'Power Supply',reason:'Product name identifies a power supply, not a PC case.'};
+ if(category==='monitor'&&/\\b(cpu cooler|liquid cooler|aio cooler)\\b/i.test(name))
+  return {category:'Components',subcategory:/\\b(liquid cooler|aio cooler)\\b/i.test(name)?'Liquid Cooler':'CPU Cooler',reason:'Product name identifies a CPU cooler, not a monitor.'};
+ return null;
+}
+async function runProductCategoryAudit(){
+ const button=$('auditFixCategoriesButton');button.disabled=true;message('categoryAuditMessage','Checking the product catalogue…');
+ try{
+  const {data,error}=await supabase.from('products').select('id,name,category,subcategory');
+  if(error)throw error;
+  const issues=(data||[]).map(product=>({product,correction:categoryCorrectionForProduct(product)})).filter(item=>item.correction);
+  if(!issues.length){message('categoryAuditMessage','Audit complete. No high-confidence category errors found.');return}
+  const preview=issues.map(({product,correction})=>'• '+product.name+' — '+product.category+' / '+product.subcategory+' → '+correction.category+' / '+correction.subcategory).join('\\n');
+  if(!confirm('Found '+issues.length+' likely category error(s):\\n\\n'+preview+'\\n\\nApply only these category corrections?')){message('categoryAuditMessage','Audit complete. No changes made.');return}
+  let fixed=0;
+  for(const {product,correction} of issues){
+   const {error:updateError}=await supabase.from('products').update({category:correction.category,subcategory:correction.subcategory}).eq('id',product.id);
+   if(updateError)throw new Error('Could not update '+product.name+': '+updateError.message);
+   fixed++;
+  }
+  message('categoryAuditMessage','Audit complete. Corrected '+fixed+' product(s).');
+  await loadProducts();
+ }catch(error){message('categoryAuditMessage','Audit failed: '+(error.message||'Unknown error'))}
+ finally{button.disabled=false}
+}
+$('auditFixCategoriesButton').addEventListener('click',runProductCategoryAudit);
 
 function message(id,text){$(id).textContent=text||''}
 function safeImageUrl(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}}
@@ -250,6 +290,7 @@ $('productForm').addEventListener('submit',async e=>{
   const name=$('pname').value.trim();const priceText=$('price').value.trim();const imageText=$('pimage').value.trim();const imageFile=$('pimageFile').files[0];const galleryFiles=[...$('pgalleryFiles').files];
   if(!name){message('productMessage','Please enter a product name.');return}
   if(!$('category').value.trim()||!$('subcategory').value.trim()){message('productMessage','Please select or enter both category and subcategory.');return}
+  const categoryIssue=categoryCorrectionForProduct({name,category:$('category').value,subcategory:$('subcategory').value});if(categoryIssue){message('productMessage','Category mismatch: '+categoryIssue.reason+' Use '+categoryIssue.category+' / '+categoryIssue.subcategory+'.');return}
   const chosenPlatform=$('pplatform').value||null;
   if(['motherboard','processor'].includes(String($('subcategory').value||'').trim().toLowerCase())&&!chosenPlatform){message('productMessage','Select Intel or AMD platform for Motherboard and Processor products.');return}
   if(priceText!==''&&(!Number.isFinite(Number(priceText))||Number(priceText)<0)){message('productMessage','Enter a valid non-negative price.');return}
@@ -312,6 +353,7 @@ $('bulkImportButton').addEventListener('click',async()=>{
  for(let i=0;i<rows.length;i++){
   const p=rows[i]||{},n=i+1,name=String(p.name||'').trim(),category=String(p.category||'').trim(),subcategory=String(p.subcategory||'').trim();
   if(!name||name.length>160||!category||category.length>80||!subcategory||subcategory.length>80){message('bulkImportMessage','Product '+n+': name, category and subcategory are required. No products changed.');return}
+  const categoryIssue=categoryCorrectionForProduct({name,category,subcategory});if(categoryIssue){message('bulkImportMessage','Product '+n+': category mismatch — '+categoryIssue.reason+' Use '+categoryIssue.category+' / '+categoryIssue.subcategory+'. No products changed.');return}
   const price=p.price===null||p.price===undefined||p.price===''?null:Number(p.price);
   if(price!==null&&(!Number.isFinite(price)||price<0)){message('bulkImportMessage','Product '+n+': price must be a non-negative number or null. No products changed.');return}
   const image=String(p.image_url||'').trim();
