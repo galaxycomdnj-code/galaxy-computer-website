@@ -397,7 +397,7 @@ $('bulkImportButton').addEventListener('click',async()=>{
  const updates=payload.filter(x=>x.existingId).length,inserts=payload.length-updates,imageCount=payload.filter(x=>x.imageFile).length;
  if(!confirm('Update '+updates+' existing product(s) and add '+inserts+' new product(s) as '+(status?'LIVE':'DRAFT')+'? '+imageCount+' selected image(s) will be optimized and uploaded to Storage.'))return;
  button.disabled=true;$('bulkSampleButton').disabled=true;$('bulkCatalogButton').disabled=true;
- const uploadedPaths=[];
+ const uploadedPaths=[];let databaseWritesStarted=false;
  const slug=value=>String(value||'product-image').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90)||'product-image';
  async function uploadBulkImage(file,productName){
   let blob=file,extension='gif',contentType='image/gif';
@@ -422,7 +422,7 @@ $('bulkImportButton').addEventListener('click',async()=>{
     message('bulkImportMessage','Uploading images: '+(i+1)+' / '+payload.length+' products checked…');
    }
   }
-  let updated=0,inserted=0;
+  let updated=0,inserted=0;databaseWritesStarted=true;
   for(const item of payload){
    const result=item.existingId?await supabase.from('products').update(item.data).eq('id',item.existingId):await supabase.from('products').insert([item.data]);
    if(result.error)throw result.error;
@@ -431,8 +431,8 @@ $('bulkImportButton').addEventListener('click',async()=>{
   $('bulkProductJson').value='';$('bulkProductImages').value='';
   message('bulkImportMessage','Done: '+updated+' existing product(s) updated; '+inserted+' new product(s) added; '+imageCount+' image(s) uploaded to Supabase Storage. Static images saved as WebP; GIFs preserved. Publication: '+(status?'LIVE':'DRAFT')+'.');await loadProducts();
  }catch(error){
-  if(uploadedPaths.length)await supabase.storage.from('product-images').remove(uploadedPaths);
-  message('bulkImportMessage','Import stopped: '+(error.message||'Unknown error')+'. Uploaded temporary images were cleaned up where possible. Please reload the catalogue before retrying to avoid duplicates.');
+  if(uploadedPaths.length&&!databaseWritesStarted)await supabase.storage.from('product-images').remove(uploadedPaths);
+  message('bulkImportMessage','Import stopped: '+(error.message||'Unknown error')+'. '+(databaseWritesStarted?'Some database writes may already have succeeded; images were kept to avoid broken product image links.':'Temporary uploaded images were removed where possible.')+' Please reload the catalogue before retrying to avoid duplicates.');
  }
  finally{button.disabled=false;$('bulkSampleButton').disabled=false;$('bulkCatalogButton').disabled=false}
 });
