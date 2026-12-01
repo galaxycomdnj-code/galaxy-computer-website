@@ -988,6 +988,13 @@ function refreshDesktopCategoryDropdowns(){
     if(!label||!submenu)return;
     const link=[...nav.querySelectorAll('a[data-nav-category]')].find(a=>normalizeCategoryText(a.dataset.navCategory)===normalizeCategoryText(label)||normalizeCategoryText(a.textContent)===normalizeCategoryText(label));
     if(!link)return;
+    if(key==='components'&&!link.dataset.componentsLandingBound){
+      link.dataset.componentsLandingBound='true';
+      link.addEventListener('click',event=>{
+        event.preventDefault();
+        setCategoryLanding('components','Components');
+      });
+    }
     let wrapper=link.closest('.nav-category');
     if(!wrapper){wrapper=document.createElement('div');wrapper.className='nav-category';link.parentNode.insertBefore(wrapper,link);wrapper.append(link);}
     let dropdown=wrapper.querySelector('.nav-category-dropdown');
