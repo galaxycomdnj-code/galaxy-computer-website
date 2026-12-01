@@ -60,9 +60,9 @@
 <div class="field"><label for="category">Category *</label><input id="category" list="categorySuggestions" maxlength="80" required placeholder="Select or type a category..."><datalist id="categorySuggestions"><option value="Laptop"></option><option value="Desktop"></option><option value="Components"></option><option value="RAM"></option><option value="Storage"></option><option value="Monitor"></option><option value="Accessories"></option><option value="Networking"></option><option value="Printer & Office"></option><option value="Power & UPS"></option><option value="Gaming"></option><option value="Software"></option><option value="CCTV &amp; Security"></option><option value="Cables &amp; Converters"></option><option value="TV &amp; Sound">
         <option value="Gadget"></option></datalist></div>
 <div class="field"><label for="subcategory">Subcategory *</label><input id="subcategory" list="subcategorySuggestions" maxlength="80" required placeholder="Choose a category first..."><datalist id="subcategorySuggestions"></datalist><span class="note">Choose a category to get matching subcategory suggestions. You can also type a new subcategory.</span></div>
-<div class="field"><label for="pimageFile">Upload product image</label><input id="pimageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="note">JPG, PNG, WEBP or GIF · Maximum 5 MB. Uploaded images will be stored securely.</span></div>
+<div class="field"><label for="pimageFile">Upload product image</label><input id="pimageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="note">JPG, PNG, WEBP or GIF · Maximum 5 MB. Product images are optimized to WebP and saved with a product-name filename (animated GIFs stay GIF). Alt text uses the product name.</span></div>
 <div class="field"><label for="pimage">Or use an image URL</label><input id="pimage" type="url" maxlength="1000" placeholder="https://example.com/image.jpg"><img id="imagePreview" class="preview" alt="Product image preview"></div>
-<div class="field"><label for="pgalleryFiles">Additional Product Gallery Images</label><input id="pgalleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple><span class="note">একসঙ্গে Front, Back, Side সহ একাধিক ছবি নির্বাচন করুন। প্রতিটি ছবি সর্বোচ্চ 5 MB।</span><div id="productGalleryPreview" class="admin-gallery-preview"></div></div>
+<div class="field"><label for="pgalleryFiles">Additional Product Gallery Images</label><input id="pgalleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple><span class="note">একসঙ্গে Front, Back, Side সহ একাধিক ছবি নির্বাচন করুন। প্রতিটি ছবি সর্বোচ্চ 5 MB; স্থির ছবি WebP-তে অপটিমাইজ হবে।</span><div id="productGalleryPreview" class="admin-gallery-preview"></div></div>
 <div class="form-actions"><button class="btn" id="productSubmit" type="submit">Add product</button><button class="btn light hidden" id="cancelProductEdit" type="button">Cancel</button></div>
 </form>
 <p id="productMessage" class="message" role="status"></p>
@@ -299,18 +299,37 @@ $('productForm').addEventListener('submit',async e=>{
   if(allFiles.some(file=>!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>5*1024*1024)){message('productMessage','Every image must be JPG, PNG, WEBP or GIF and under 5 MB.');return}
   $('productSubmit').disabled=true;message('productMessage',allFiles.length?'Uploading product images…':'Saving product…');
   let finalImageUrl=imageText||null;let uploadedPaths=[];let galleryImages=[...editingGalleryImages];
-  async function uploadProductImage(file){
-   const cleanName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'product-image';
-   const path='products/'+crypto.randomUUID()+'-'+cleanName;
-   const {error}=await supabase.storage.from('product-images').upload(path,file,{cacheControl:'31536000',contentType:file.type,upsert:false});
+  function productImageSlug(value){
+   const slug=String(value||'product-image').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90);
+   return slug||'product-image';
+  }
+  async function optimizeProductImage(file){
+   // Keep animated GIFs intact; convert other supported images to optimized WebP.
+   if(file.type==='image/gif')return {blob:file,extension:'gif',contentType:'image/gif'};
+   const bitmap=await createImageBitmap(file);
+   const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   const context=canvas.getContext('2d');
+   if(!context){bitmap.close?.();throw new Error('This browser cannot optimize the selected image.');}
+   context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('WebP image conversion failed. Please try another image.')),'image/webp',0.82));
+   return {blob,extension:'webp',contentType:'image/webp'};
+  }
+  async function uploadProductImage(file,baseName,sequence){
+   const optimized=await optimizeProductImage(file);
+   const suffix=sequence>1?'-gallery-'+sequence:'';
+   const unique=crypto.randomUUID().slice(0,8);
+   const path='products/'+productImageSlug(baseName)+suffix+'-'+unique+'.'+optimized.extension;
+   const {error}=await supabase.storage.from('product-images').upload(path,optimized.blob,{cacheControl:'31536000',contentType:optimized.contentType,upsert:false});
    if(error)throw error;
    uploadedPaths.push(path);
    return supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
   }
   try{
-   if(imageFile)finalImageUrl=await uploadProductImage(imageFile);
+   if(imageFile)finalImageUrl=await uploadProductImage(imageFile,name,1);
    const uploadedGallery=[];
-   for(const file of galleryFiles)uploadedGallery.push(await uploadProductImage(file));
+   for(let i=0;i<galleryFiles.length;i++)uploadedGallery.push(await uploadProductImage(galleryFiles[i],name,i+2));
    if(!finalImageUrl&&uploadedGallery.length)finalImageUrl=uploadedGallery.shift();
    galleryImages=[...galleryImages,...uploadedGallery];
    const featuredOrderText=$('featuredOrder').value.trim();const featuredOrder=featuredOrderText===''?1:Number(featuredOrderText);if(!Number.isInteger(featuredOrder)||featuredOrder<1)throw new Error('Featured Display Order must be a whole number of 1 or higher.');
