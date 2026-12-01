@@ -988,7 +988,7 @@ function refreshDesktopCategoryDropdowns(){
     if(!label||!submenu)return;
     const link=[...nav.querySelectorAll('a[data-nav-category]')].find(a=>normalizeCategoryText(a.dataset.navCategory)===normalizeCategoryText(label)||normalizeCategoryText(a.textContent)===normalizeCategoryText(label));
     if(!link)return;
-    if(key==='components'&&!link.dataset.componentsLandingBound){
+    if(normalizeCategoryText(label)==='components'&&!link.dataset.componentsLandingBound){
       link.dataset.componentsLandingBound='true';
       link.addEventListener('click',event=>{
         event.preventDefault();
