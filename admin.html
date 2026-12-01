@@ -390,11 +390,12 @@ $('bulkImportButton').addEventListener('click',async()=>{
   if(platform&&!['Intel','AMD'].includes(platform)){message('bulkImportMessage','Product '+n+': platform must be Intel or AMD. No products changed.');return}
   if(['motherboard','processor'].includes(normalize(subcategory))&&!platform){message('bulkImportMessage','Product '+n+': platform is required for Motherboard and Processor products (Intel or AMD). No products changed.');return}
   const existing=products.find(row=>(model&&normalize(row.model)===normalize(model)&&(!brand||normalize(row.brand)===normalize(brand)))||normalize(row.name)===normalize(name));
-  payload.push({imageFile:imageFileName?fileByName.get(imageFileName.toLowerCase()):null,existingId:existing?.id||null,existingImage:existing?.image_url||null,existingGallery:Array.isArray(existing?.gallery_images)?existing.gallery_images:[],data:{name,brand,model,platform:platform||null,specifications:String(p.specifications||''),specifications_data:p.specifications_data&&typeof p.specifications_data==='object'&&!Array.isArray(p.specifications_data)?p.specifications_data:{},description:String(p.description||''),price,stock_status:stock,is_published:status,is_featured:p.is_featured===true,featured_order:Number.isInteger(Number(p.featured_order))&&Number(p.featured_order)>0?Number(p.featured_order):1,flash_sale_enabled:false,flash_sale_price:null,flash_sale_end_at:null,flash_sale_order:1,category,subcategory,image_url:image||existing?.image_url||null,gallery_images:gallery.length?gallery:(Array.isArray(existing?.gallery_images)?existing.gallery_images:[]) }});
+  const imageIsGalaxyStorage=(()=>{try{const u=new URL(image);return u.hostname==='wfuvzfiwnpbgbzzeygei.supabase.co'&&u.pathname.includes('/storage/v1/object/public/product-images/')}catch{return false}})();
+  payload.push({imageFile:imageFileName?fileByName.get(imageFileName.toLowerCase()):null,imageSourceUrl:image&&!imageFileName&&!imageIsGalaxyStorage?image:null,existingId:existing?.id||null,existingImage:existing?.image_url||null,existingGallery:Array.isArray(existing?.gallery_images)?existing.gallery_images:[],data:{name,brand,model,platform:platform||null,specifications:String(p.specifications||''),specifications_data:p.specifications_data&&typeof p.specifications_data==='object'&&!Array.isArray(p.specifications_data)?p.specifications_data:{},description:String(p.description||''),price,stock_status:stock,is_published:status,is_featured:p.is_featured===true,featured_order:Number.isInteger(Number(p.featured_order))&&Number(p.featured_order)>0?Number(p.featured_order):1,flash_sale_enabled:false,flash_sale_price:null,flash_sale_end_at:null,flash_sale_order:1,category,subcategory,image_url:imageIsGalaxyStorage?image:(existing?.image_url||null),gallery_images:gallery.length?gallery:(Array.isArray(existing?.gallery_images)?existing.gallery_images:[]) }});
  }
  const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user){message('bulkImportMessage','Admin session not found. Please sign in again.');return}
- const updates=payload.filter(x=>x.existingId).length,inserts=payload.length-updates,imageCount=payload.filter(x=>x.imageFile).length;
+ const updates=payload.filter(x=>x.existingId).length,inserts=payload.length-updates,imageCount=payload.filter(x=>x.imageFile||x.imageSourceUrl).length;
  if(!confirm('Update '+updates+' existing product(s) and add '+inserts+' new product(s) as '+(status?'LIVE':'DRAFT')+'? '+imageCount+' selected image(s) will be optimized and uploaded to Storage.'))return;
  button.disabled=true;$('bulkSampleButton').disabled=true;$('bulkCatalogButton').disabled=true;
  const uploadedPaths=[];let databaseWritesStarted=false;
@@ -417,10 +418,23 @@ $('bulkImportButton').addEventListener('click',async()=>{
  message('bulkImportMessage','Optimizing and uploading '+imageCount+' image(s)…');
  try{
   for(let i=0;i<payload.length;i++){
-   if(payload[i].imageFile){
-    payload[i].data.image_url=await uploadBulkImage(payload[i].imageFile,payload[i].data.name);
-    message('bulkImportMessage','Uploading images: '+(i+1)+' / '+payload.length+' products checked…');
+   const item=payload[i];
+   if(item.imageFile){
+    item.data.image_url=await uploadBulkImage(item.imageFile,item.data.name);
+   }else if(item.imageSourceUrl){
+    message('bulkImportMessage','Fetching external image '+(i+1)+' / '+payload.length+'…');
+    let response;
+    try{response=await fetch(item.imageSourceUrl,{mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow'})}
+    catch(fetchError){throw new Error('Could not fetch external image for "'+item.data.name+'". The source may block browser access (CORS). Please use a selected image file or a CORS-enabled image URL. No product records have been changed.')}
+    if(!response.ok)throw new Error('External image download failed for "'+item.data.name+'" (HTTP '+response.status+'). No product records have been changed.');
+    const sourceType=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(sourceType))throw new Error('The image URL for "'+item.data.name+'" did not return a supported image file. No product records have been changed.');
+    const sourceBlob=await response.blob();
+    if(!sourceBlob.size||sourceBlob.size>8*1024*1024)throw new Error('The downloaded image for "'+item.data.name+'" is empty or larger than 8 MB. No product records have been changed.');
+    const typedBlob=new Blob([sourceBlob],{type:sourceType});
+    item.data.image_url=await uploadBulkImage(typedBlob,item.data.name);
    }
+   if(item.imageFile||item.imageSourceUrl)message('bulkImportMessage','Uploading images: '+(i+1)+' / '+payload.length+' products checked…');
   }
   let updated=0,inserted=0;databaseWritesStarted=true;
   for(const item of payload){
