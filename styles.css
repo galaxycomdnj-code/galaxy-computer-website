@@ -2870,3 +2870,14 @@ html{scroll-padding-top:110px}.topbar-inner{min-height:29px}.topbar-inner>span:n
     flex:0 0 auto!important;
   }
 }
+
+
+/* Keep the catalog filter UI off the homepage and Components overview.
+   Filters remain available inside individual product categories. */
+body.category-filters-hidden .product-toolbar-left #mobileFilterOpen,
+body.category-filters-hidden .catalog-layout > .catalog-filters{
+  display:none!important;
+}
+body.category-filters-hidden .catalog-layout{
+  grid-template-columns:minmax(0,1fr)!important;
+}
