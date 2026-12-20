@@ -1,6 +1,49 @@
 const $ = (id) => document.getElementById(id);
 const menuButton = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
+
+// Bind category controls immediately so a later, unrelated script error cannot
+// leave the mobile and desktop category triggers inactive.
+const categoryDrawer = $('categoryDrawer');
+const categoryOverlay = $('categoryOverlay');
+if (categoryDrawer) categoryDrawer.inert = true;
+function openCategoryMenu() {
+  if (!categoryDrawer) return;
+  categoryDrawer.inert = false;
+  categoryDrawer.classList.add('active');
+  categoryOverlay?.classList.add('active');
+  categoryDrawer.setAttribute('aria-hidden', 'false');
+  document.querySelectorAll('#openCategories, #openCategoriesMobile').forEach(button => button.setAttribute('aria-expanded', 'true'));
+  menuButton?.setAttribute('aria-expanded', 'true');
+  menuButton?.setAttribute('aria-label', 'Close categories');
+  $('categorySearch')?.focus();
+}
+function closeCategoryMenu() {
+  if (!categoryDrawer) return;
+  const wasOpen = categoryDrawer.classList.contains('active');
+  categoryDrawer.classList.remove('active');
+  categoryOverlay?.classList.remove('active');
+  categoryDrawer.setAttribute('aria-hidden', 'true');
+  categoryDrawer.inert = true;
+  document.querySelectorAll('#openCategories, #openCategoriesMobile').forEach(button => button.setAttribute('aria-expanded', 'false'));
+  menuButton?.setAttribute('aria-expanded', 'false');
+  menuButton?.setAttribute('aria-label', 'Open categories');
+  if (wasOpen) {
+    const mobileTrigger = $('openCategoriesMobile');
+    const desktopTrigger = $('openCategories');
+    const visibleTrigger = mobileTrigger?.getClientRects().length ? mobileTrigger : desktopTrigger;
+    visibleTrigger?.focus();
+  }
+}
+$('openCategories')?.addEventListener('click', openCategoryMenu);
+$('openCategoriesMobile')?.addEventListener('click', event => {
+  event.preventDefault();
+  event.stopPropagation();
+  if (categoryDrawer?.classList.contains('active')) closeCategoryMenu();
+  else openCategoryMenu();
+});
+$('closeCategories')?.addEventListener('click', closeCategoryMenu);
+categoryOverlay?.addEventListener('click', closeCategoryMenu);
 document.getElementById('mobileMenuOpen')?.addEventListener('click', () => menuButton?.click());
 
 function closeMainMenu() {
@@ -1152,46 +1195,6 @@ refreshDesktopCategoryDropdowns();
 
 // Keep Gadget and TV & Sound categories discoverable even when product labels vary.
 // Category drawer
-const categoryDrawer = $('categoryDrawer');
-const categoryOverlay = $('categoryOverlay');
-if (categoryDrawer) categoryDrawer.inert = true;
-function openCategoryMenu() {
-  if (!categoryDrawer) return;
-  categoryDrawer.inert = false;
-  categoryDrawer.classList.add('active');
-  categoryOverlay?.classList.add('active');
-  categoryDrawer.setAttribute('aria-hidden', 'false');
-  document.querySelectorAll('#openCategories, #openCategoriesMobile').forEach(button => button.setAttribute('aria-expanded', 'true'));
-  menuButton?.setAttribute('aria-expanded', 'true');
-  menuButton?.setAttribute('aria-label', 'Close categories');
-  $('categorySearch')?.focus();
-}
-function closeCategoryMenu() {
-  if (!categoryDrawer) return;
-  const wasOpen = categoryDrawer.classList.contains('active');
-  categoryDrawer.classList.remove('active');
-  categoryOverlay?.classList.remove('active');
-  categoryDrawer.setAttribute('aria-hidden', 'true');
-  categoryDrawer.inert = true;
-  document.querySelectorAll('#openCategories, #openCategoriesMobile').forEach(button => button.setAttribute('aria-expanded', 'false'));
-  menuButton?.setAttribute('aria-expanded', 'false');
-  menuButton?.setAttribute('aria-label', 'Open categories');
-  if (wasOpen) {
-    const mobileTrigger = $('openCategoriesMobile');
-    const desktopTrigger = $('openCategories');
-    const visibleTrigger = mobileTrigger?.getClientRects().length ? mobileTrigger : desktopTrigger;
-    visibleTrigger?.focus();
-  }
-}
-$('openCategories')?.addEventListener('click', openCategoryMenu);
-$('openCategoriesMobile')?.addEventListener('click', event => {
-  event.preventDefault();
-  event.stopPropagation();
-  if (categoryDrawer?.classList.contains('active')) closeCategoryMenu();
-  else openCategoryMenu();
-});
-$('closeCategories')?.addEventListener('click', closeCategoryMenu);
-categoryOverlay?.addEventListener('click', closeCategoryMenu);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     closeMainMenu();
