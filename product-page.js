@@ -166,13 +166,43 @@
       const breadcrumb = document.createElement('nav');
       breadcrumb.className = 'product-breadcrumb';
       breadcrumb.setAttribute('aria-label', 'Breadcrumb');
-      const crumbs = [{ label: 'Home', href: 'index.html' }];
-      const categoryLabel=String(product.category||'').trim();
+      const crumbs = [{ label: 'Home', href: 'index.html#home' }];
+      const storedCategory=String(product.category||'').trim();
       const subcategoryLabel=String(product.subcategory||'').trim();
       const brandLabel=String(product.brand||product.manufacturer||'').trim();
-      const categoryHref='index.html?category='+encodeURIComponent(categoryLabel)+'#products';
-      const subcategoryHref='index.html?category='+encodeURIComponent(categoryLabel)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'#products';
-      const brandHref=subcategoryHref+'&brand='+encodeURIComponent(brandLabel)+'#products';
+      // Resolve legacy/imported generic parent categories from the site's category tree.
+      // Keep the stored category for filtering URLs; only the visible parent label is normalized.
+      const categoryParents = {
+        'processor':'Components','cpu cooler':'Components','motherboard':'Components','graphics card':'Components',
+        'ram (desktop)':'Components','ram desktop':'Components','ram (laptop)':'Components','ram laptop':'Components',
+        'power supply':'Components','hard disk drive':'Components','portable hard disk drive':'Components','ssd':'Components',
+        'portable ssd':'Components','casing':'Components','casing cooler':'Components','optical disk drive':'Components',
+        'vertical gpu holder':'Components','water / liquid cooling':'Components',
+        'keyboard':'Accessories','mouse':'Accessories','keyboard & mouse combo':'Accessories','mouse pad':'Accessories',
+        'laptop charger':'Accessories','laptop battery':'Accessories','laptop bag':'Accessories','cooling pad':'Accessories',
+        'router':'Networking','wifi adapter':'Networking','lan cable':'Networking',
+        'printer':'Printer & Office','scanner':'Printer & Office','projector':'Printer & Office',
+        'ups':'Power & UPS','ips':'Power & UPS',
+        'gaming laptop':'Gaming','gaming desktop':'Gaming','gaming monitor':'Gaming','gaming keyboard':'Gaming',
+        'gaming mouse':'Gaming','gaming headset':'Gaming','gaming chair':'Gaming','game controller':'Gaming',
+        'operating system':'Software','antivirus':'Software','office software':'Software','utility software':'Software',
+        'ip camera':'CCTV & Security','cctv camera':'CCTV & Security','dvr':'CCTV & Security','nvr':'CCTV & Security','security accessories':'CCTV & Security',
+        'hdmi cable':'Cables & Converters','displayport cable':'Cables & Converters','vga cable':'Cables & Converters',
+        'usb cable':'Cables & Converters','type-c cable':'Cables & Converters','converter':'Cables & Converters','adapter':'Cables & Converters',
+        'smart tv':'TV & Sound','led tv':'TV & Sound','android tv':'TV & Sound','soundbar':'TV & Sound',
+        'home theater':'TV & Sound','bluetooth speaker':'TV & Sound','portable speaker':'TV & Sound',
+        'subwoofer':'TV & Sound','microphone':'TV & Sound','headphone':'TV & Sound','earbuds':'TV & Sound',
+        'smart watch':'Gadget','fitness band':'Gadget','power bank':'Gadget','mobile accessories':'Gadget',
+        'charger':'Gadget','wireless charger':'Gadget','usb hub':'Gadget','card reader':'Gadget',
+        'bluetooth adapter':'Gadget','webcam':'Gadget','gaming gadget':'Gadget','smart home':'Gadget'
+      };
+      const normalizeCrumbKey = value => String(value||'').toLowerCase().replace(/\\s+/g,' ').trim();
+      const inferredParent = categoryParents[normalizeCrumbKey(subcategoryLabel)] || '';
+      const genericCategory = !storedCategory || ['product','products','all products','uncategorized'].includes(normalizeCrumbKey(storedCategory));
+      const categoryLabel = genericCategory && inferredParent ? inferredParent : storedCategory;
+      const categoryHref = genericCategory ? 'index.html#products' : 'index.html?category='+encodeURIComponent(storedCategory)+'#products';
+      const subcategoryHref = 'index.html?category='+encodeURIComponent(storedCategory)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'#products';
+      const brandHref = subcategoryHref+'&brand='+encodeURIComponent(brandLabel)+'#products';
       if(categoryLabel)crumbs.push({label:categoryLabel,href:categoryHref});
       if(subcategoryLabel)crumbs.push({label:subcategoryLabel,href:subcategoryHref});
       if(brandLabel)crumbs.push({label:brandLabel,href:brandHref});
