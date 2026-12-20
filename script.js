@@ -1026,6 +1026,23 @@ function refreshDesktopCategoryDropdowns(){
     if(!wrapper){wrapper=document.createElement('div');wrapper.className='nav-category';link.parentNode.insertBefore(wrapper,link);wrapper.append(link);}
     let dropdown=wrapper.querySelector('.nav-category-dropdown');
     if(!dropdown){dropdown=document.createElement('div');dropdown.className='nav-category-dropdown';wrapper.append(dropdown);}
+    if(!link.dataset.categoryDropdownClickBound && normalizeCategoryText(label)!=='components'){
+      link.dataset.categoryDropdownClickBound='true';
+      link.setAttribute('aria-haspopup','true');
+      link.setAttribute('aria-expanded','false');
+      link.addEventListener('click',event=>{
+        event.preventDefault();
+        const opened=!wrapper.classList.contains('is-open');
+        nav.querySelectorAll('.nav-category.is-open').forEach(other=>{
+          if(other!==wrapper){
+            other.classList.remove('is-open');
+            other.querySelector(':scope > a')?.setAttribute('aria-expanded','false');
+          }
+        });
+        wrapper.classList.toggle('is-open',opened);
+        link.setAttribute('aria-expanded',String(opened));
+      });
+    }
     dropdown.replaceChildren();dropdown.setAttribute('aria-label',label+' subcategories');
     [...submenu.querySelectorAll(':scope > a, :scope > .category-nested-group')].forEach(item=>{
       if(item.classList.contains('category-nested-group')){
