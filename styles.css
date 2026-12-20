@@ -2982,3 +2982,33 @@ body.category-filters-hidden .catalog-layout{
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+
+/* Fit desktop category pages and navigation within laptop-width viewports. */
+@media (min-width: 761px) and (max-width: 1199px) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  .site-header, .main-nav, .main-nav .nav-inner { max-width: 100%; min-width: 0; }
+  .main-nav .nav-inner { flex-wrap: wrap !important; }
+  .main-nav .nav-links {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 2px 12px !important;
+  }
+  .main-nav .nav-links > .nav-category,
+  .main-nav .nav-links > a[data-nav-category] { max-width: 100%; }
+  .main-nav .nav-links > .nav-category > a,
+  .main-nav .nav-links > a[data-nav-category] { font-size: 11px !important; padding: 10px 2px !important; }
+  .products-section, .products-section > .container,
+  .category-landing, .catalog-layout, .catalog-layout .catalog-results {
+    width: 100%; max-width: 100%; min-width: 0;
+  }
+  .catalog-layout.has-category-context { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); }
+  .catalog-layout .catalog-results .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .catalog-layout.has-category-context { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); }
+  .catalog-layout .catalog-results { min-width: 0; }
+}
