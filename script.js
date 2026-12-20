@@ -796,7 +796,13 @@ function filterProducts(term) {
     const productType = normalizeCategoryText(product.subcategory || '');
     const productCategory = normalizeCategoryText(product.category || '');
     const ramDesktopFilter=['ram desktop','desktop ram'].includes(normalizedFilter),ramLaptopFilter=['ram laptop','laptop ram'].includes(normalizedFilter);
-     const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):productType===normalizedFilter));
+     const speakerSubcategoryAliases={
+      'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],
+      'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],
+      'speaker':['speaker','speakers','bluetooth speaker','portable speaker']
+    };
+    const allowedSpeakerTypes=speakerSubcategoryAliases[normalizedFilter]||[];
+    const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):(productType===normalizedFilter||(allowedSpeakerTypes.includes(productType))||((normalizedFilter==='bluetooth speaker'||normalizedFilter==='portable speaker')&&productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter))));
     const brandSearchable = normalizeCategoryText([product.brand, product.name].filter(Boolean).join(' '));
     const normalizedBrand = normalizeCategoryText(activeBrandTerm);
 
