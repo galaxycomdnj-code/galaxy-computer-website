@@ -524,7 +524,11 @@ function isDesktopRamProduct(product){const specs=productSpecMap(product);const 
 function categoryBaseProducts(){
  const selected=($('productCategoryFilter')?.value||'').trim().toLowerCase();
  return productsCache.filter(p=>{
-  const cat=(!selected||String(p.category||'').trim().toLowerCase()===selected)&&productMatchesParentCategory(p,activeCategoryParent);
+  const parentMatch=productMatchesParentCategory(p,activeCategoryParent);
+  const categoryMatches=!selected||String(p.category||'').trim().toLowerCase()===selected;
+  // Products classified as Gadget in the database can still belong to TV & Sound
+  // when their speaker identity is detected from subcategory/name/description.
+  const cat=parentMatch&&(categoryMatches||(normalizeCategoryText(activeCategoryParent)==='tv sound'&&productIsSpeaker(p)));
   const subKey=normalizeCategoryText(activeSubcategory);
   const actualSub=normalizeCategoryText(p.subcategory);
   const subAliases={
