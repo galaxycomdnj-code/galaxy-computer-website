@@ -2881,3 +2881,44 @@ body.category-filters-hidden .catalog-layout > .catalog-filters{
 body.category-filters-hidden .catalog-layout{
   grid-template-columns:minmax(0,1fr)!important;
 }
+
+
+/* Galaxy product image framing: show the complete source image without cropping. */
+.product-card .product-image-wrap,
+.product-main-link .product-image-wrap {
+  height: 180px !important;
+  min-height: 180px !important;
+  aspect-ratio: auto !important;
+  padding: 12px !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: hidden !important;
+  background: #fff !important;
+}
+.product-card .product-image-wrap img,
+.product-card img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  padding: 4px !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+@media (max-width: 760px) {
+  .product-card .product-image-wrap,
+  .product-main-link .product-image-wrap {
+    height: 165px !important;
+    min-height: 165px !important;
+    padding: 10px !important;
+  }
+}
+@media (max-width: 360px) {
+  .product-card .product-image-wrap,
+  .product-main-link .product-image-wrap {
+    height: 150px !important;
+    min-height: 150px !important;
+    padding: 8px !important;
+  }
+}
