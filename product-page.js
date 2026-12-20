@@ -196,7 +196,7 @@
         'charger':'Gadget','wireless charger':'Gadget','usb hub':'Gadget','card reader':'Gadget',
         'bluetooth adapter':'Gadget','webcam':'Gadget','gaming gadget':'Gadget','smart home':'Gadget'
       };
-      const normalizeCrumbKey = value => String(value||'').toLowerCase().replace(/\\s+/g,' ').trim();
+      const normalizeCrumbKey = value => String(value||'').toLowerCase().replace(/\s+/g,' ').trim();
       const inferredParent = categoryParents[normalizeCrumbKey(subcategoryLabel)] || '';
       const genericCategory = !storedCategory || ['product','products','all products','uncategorized'].includes(normalizeCrumbKey(storedCategory));
       const categoryLabel = genericCategory && inferredParent ? inferredParent : storedCategory;
