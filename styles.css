@@ -2965,3 +2965,20 @@ body.category-filters-hidden .catalog-layout{
     padding: 8px !important;
   }
 }
+
+
+/* Restore the original four-column homepage product rows on desktop. */
+@media (min-width: 761px) {
+  #flashSaleProductsGrid,
+  #featuredProductsGrid,
+  #latestProductsGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  #flashSaleProductsGrid,
+  #featuredProductsGrid,
+  #latestProductsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
