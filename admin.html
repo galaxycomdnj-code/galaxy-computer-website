@@ -83,7 +83,7 @@
 <p id="categoryAuditMessage" class="message" role="status"></p>
 </section>
 <section class="panel-card">
-<h2>Product catalogue</h2><div class="toolbar"><input id="productSearchAdmin" type="search" placeholder="Search products by name or category..." aria-label="Search products"></div>
+<h2>Product catalogue</h2><div class="toolbar"><input id="productSearchAdmin" type="search" placeholder="Search products by name or category..." aria-label="Search products"><button class="btn" id="publishAllDraftsButton" type="button">Publish all Draft products</button></div><p class="note">This action publishes every Draft product only. Product details, prices, categories and images are not changed.</p>
 <div id="productList" class="list" aria-live="polite"><div class="empty">Loading products…</div></div>
 </section>
 <section class="panel-card">
@@ -275,6 +275,19 @@ async function toggleProductPublication(p){
  if(error){message('productMessage','Publication update failed: '+error.message);return}
  message('productMessage',next?'Product is now Live.':'Product moved to Draft.');await loadProducts();
 }
+async function publishAllDraftProducts(){
+ const draftCount=products.filter(p=>p.is_published===false).length;
+ if(!draftCount){message('productMessage','There are no Draft products to publish.');return}
+ if(!confirm('Publish all '+draftCount+' Draft product(s)? Only is_published will change. Product details, prices, categories, images and other data will remain unchanged.'))return;
+ const button=$('publishAllDraftsButton');button.disabled=true;
+ try{
+  const {data,error}=await supabase.from('products').update({is_published:true}).eq('is_published',false).select('id');
+  if(error)throw error;
+  message('productMessage','Published '+(data||[]).length+' Draft product(s). No other product fields were changed.');
+  await loadProducts();
+ }catch(error){message('productMessage','Bulk publish failed: '+(error.message||'Unknown error')+'. No other product fields were requested to change.')}
+ finally{button.disabled=false}
+}
 function editProduct(p){
  $('productId').value=p.id;$('pname').value=p.name||'';$('pbrand').value=p.brand||'';$('pmodel').value=p.model||'';$('pplatform').value=p.platform||'';$('pspec').value=p.specifications||'';renderSpecificationFields(p.specifications_data||{});$('pdesc').value=p.description||'';$('price').value=p.price??'';$('stockStatus').value=p.stock_status||'available_on_order';$('productPublishStatus').value=p.is_published===false?'false':'true';$('isFeatured').checked=p.is_featured===true;$('featuredOrder').value=p.featured_order??'1';$('flashSaleEnabled').checked=p.flash_sale_enabled===true;$('flashSalePrice').value=p.flash_sale_price??'';$('flashSaleEndAt').value=p.flash_sale_end_at?(()=>{const d=new Date(p.flash_sale_end_at);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)})():'';$('flashSaleOrder').value=p.flash_sale_order??'1';$('category').value=p.category||'';syncSubcategorySuggestions();$('subcategory').value=p.subcategory||'';$('pimage').value=p.image_url||'';editingGalleryImages=Array.isArray(p.gallery_images)?p.gallery_images.filter(x=>typeof x==='string'&&safeImageUrl(x)):[];renderProductGalleryPreview();
  $('productFormTitle').textContent='Edit product';$('productSubmit').textContent='Save changes';$('cancelProductEdit').classList.remove('hidden');previewImage();
@@ -350,6 +363,7 @@ $('productForm').addEventListener('submit',async e=>{
  });
  $('cancelProductEdit').addEventListener('click',resetProductForm);
 $('productSearchAdmin').addEventListener('input',renderProducts);
+$('publishAllDraftsButton').addEventListener('click',publishAllDraftProducts);
 const bulkSample=[{name:'Intel Core i5-12400F',brand:'Intel',model:'Core i5-12400F',platform:'Intel',specifications:'Socket: LGA1700\\nCores: 6\\nThreads: 12',description:'Intel Core i5-12400F desktop processor.',price:14500,stock_status:'available_on_order',category:'Components',subcategory:'Processor',image_url:'https://example.com/product.jpg'}];
 $('bulkSampleButton').addEventListener('click',()=>{$('bulkProductJson').value=JSON.stringify(bulkSample,null,2);message('bulkImportMessage','Sample loaded. Replace the sample details with verified product information before importing.')});
 $('bulkImportButton').addEventListener('click',async()=>{
