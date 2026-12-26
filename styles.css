@@ -3582,3 +3582,29 @@ body.category-filters-hidden .catalog-layout{
     max-height: 38px !important;
   }
 }
+
+
+/* Similar Products cards keep their original compact text compare control. */
+.product-page .similar-products-section .detail-compare-item {
+  display: inline-flex !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 28px !important;
+  height: auto !important;
+  margin-top: 6px !important;
+  padding: 5px 9px !important;
+  border: 1px solid #FF8004 !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: #FF8004 !important;
+  font: 700 10px/1.2 var(--font-brand), sans-serif !important;
+  white-space: nowrap !important;
+  grid-column: auto !important;
+}
+.product-page .similar-products-section .detail-compare-item:hover,
+.product-page .similar-products-section .detail-compare-item.is-selected {
+  border-color: #FF8004 !important;
+  background: #FF8004 !important;
+  color: #111 !important;
+}
