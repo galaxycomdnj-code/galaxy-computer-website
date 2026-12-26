@@ -48,6 +48,7 @@
 <div class="field"><label for="pspec">Product Specifications</label><textarea id="pspec" maxlength="5000" placeholder="Brand: Golden Field&#10;Model: GF-KM605W&#10;Connection: 2.4GHz Wireless&#10;Warranty: 1 Year"></textarea><span class="note">প্রতিটি Specification আলাদা লাইনে লিখুন। যেমন: Processor, RAM, Storage, Display, Warranty।</span></div>
 <div class="field"><label>Filter Specifications (Category-specific)</label><div id="specificationFields" class="specification-fields"></div><button class="btn light" id="addSpecificationField" type="button">＋ Add Specification</button><span class="note">যেমন CPU Cooler-এর জন্য Socket: AM4, AM5; Cooler Type: Air Cooler; Fan Speed: 500–1800 RPM। এগুলো Product Filter-এ স্বয়ংক্রিয়ভাবে দেখাবে।</span></div>
 <div class="field"><label for="pdesc">Product Description</label><textarea id="pdesc" maxlength="3000" placeholder="Write a separate detailed description of this product..."></textarea></div>
+<div class="field"><label for="pkeyfeatures">Key Features (one per line)</label><textarea id="pkeyfeatures" maxlength="2000" placeholder="Feature 1\nFeature 2\nFeature 3"></textarea><span class="note">প্রতি লাইনে একটি যাচাই করা ফিচার লিখুন।</span></div>
 <div class="field"><label for="price">Price (BDT)</label><input id="price" type="number" min="0" step="0.01" placeholder="e.g. 65000"></div>
 <div class="field"><label for="stockStatus">Stock Status</label><select id="stockStatus"><option value="available_on_order">Available on Order</option><option value="out_of_stock">Out of Stock</option><option value="price_on_request">Price on Request</option></select><span class="note">ডিস্ট্রিবিউটরের স্টক অনুযায়ী এই অবস্থা পরিবর্তন করুন।</span></div>
 <div class="field"><label for="productPublishStatus">Publication Status</label><select id="productPublishStatus"><option value="false">Draft — hidden from customers</option><option value="true">Live — visible on website</option></select><span class="note">নতুন পণ্য নিরাপদে Draft হিসেবে সেভ হবে। যাচাই শেষে Live করুন।</span></div>
@@ -75,6 +76,15 @@
 <div class="bulk-controls"><label for="bulkPublishStatus">Import status</label><select id="bulkPublishStatus"><option value="true" selected>Live — publish on website</option><option value="false">Draft — keep hidden</option></select><button class="btn" id="bulkImportButton" type="button">Import Products</button><button class="btn light" id="bulkSampleButton" type="button">Load Sample</button></div>
 <span class="note">প্রতি পণ্যে name, category ও subcategory প্রয়োজন। স্থানীয় ছবি দিতে image_file-এ নির্বাচিত ফাইলের হুবহু নাম দিন; অথবা HTTPS image_url দিন। একবারে সর্বোচ্চ 100টি পণ্য। একই পণ্য থাকলে Update হবে, নতুন হলে Add হবে। নতুন ছবি না দিলে আগের ছবি থাকবে।</span>
 <p id="bulkImportMessage" class="message" role="status"></p>
+</section>
+<section class="panel-card bulk-import" id="bulkEnrichmentPanel">
+<h2>Safe Bulk Product Details Update</h2>
+<p class="muted">এই টুল শুধু Product ID দিয়ে বিদ্যমান পণ্যের Description, Key Features ও Specifications আপডেট করবে। ছবি, দাম, নাম, Category, Stock ও Publish Status পরিবর্তন করবে না।</p>
+<div class="bulk-controls"><button class="btn light" id="exportEnrichmentTemplateButton" type="button">Export Existing Product Template</button></div>
+<div class="field"><label for="bulkEnrichmentJson">Enrichment JSON</label><textarea id="bulkEnrichmentJson" spellcheck="false" placeholder='[{"id":123,"description":"...","key_features":["...","..."],"specifications":"...","specifications_data":{"Connection":"Bluetooth"}}]'></textarea></div>
+<div class="bulk-controls"><button class="btn" id="bulkEnrichmentButton" type="button">Validate &amp; Update Details</button></div>
+<span class="note">প্রথমে Export Existing Product Template দিয়ে বর্তমান পণ্যের ID ও মডেলসহ তালিকা নিন। তারপর একই ID-তে যাচাই করা তথ্য দিয়ে JSON আপলোড করুন। সর্বোচ্চ ১০০টি পণ্য একবারে।</span>
+<p id="bulkEnrichmentMessage" class="message" role="status"></p>
 </section>
 <section class="panel-card">
 <h2>Product Category Audit</h2>
@@ -289,7 +299,7 @@ async function publishAllDraftProducts(){
  finally{button.disabled=false}
 }
 function editProduct(p){
- $('productId').value=p.id;$('pname').value=p.name||'';$('pbrand').value=p.brand||'';$('pmodel').value=p.model||'';$('pplatform').value=p.platform||'';$('pspec').value=p.specifications||'';renderSpecificationFields(p.specifications_data||{});$('pdesc').value=p.description||'';$('price').value=p.price??'';$('stockStatus').value=p.stock_status||'available_on_order';$('productPublishStatus').value=p.is_published===false?'false':'true';$('isFeatured').checked=p.is_featured===true;$('featuredOrder').value=p.featured_order??'1';$('flashSaleEnabled').checked=p.flash_sale_enabled===true;$('flashSalePrice').value=p.flash_sale_price??'';$('flashSaleEndAt').value=p.flash_sale_end_at?(()=>{const d=new Date(p.flash_sale_end_at);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)})():'';$('flashSaleOrder').value=p.flash_sale_order??'1';$('category').value=p.category||'';syncSubcategorySuggestions();$('subcategory').value=p.subcategory||'';$('pimage').value=p.image_url||'';editingGalleryImages=Array.isArray(p.gallery_images)?p.gallery_images.filter(x=>typeof x==='string'&&safeImageUrl(x)):[];renderProductGalleryPreview();
+ $('productId').value=p.id;$('pname').value=p.name||'';$('pbrand').value=p.brand||'';$('pmodel').value=p.model||'';$('pplatform').value=p.platform||'';$('pspec').value=p.specifications||'';renderSpecificationFields(p.specifications_data||{});$('pdesc').value=p.description||'';$('pkeyfeatures').value=Array.isArray(p.key_features)?p.key_features.join('\n'):String(p.key_features||'');$('price').value=p.price??'';$('stockStatus').value=p.stock_status||'available_on_order';$('productPublishStatus').value=p.is_published===false?'false':'true';$('isFeatured').checked=p.is_featured===true;$('featuredOrder').value=p.featured_order??'1';$('flashSaleEnabled').checked=p.flash_sale_enabled===true;$('flashSalePrice').value=p.flash_sale_price??'';$('flashSaleEndAt').value=p.flash_sale_end_at?(()=>{const d=new Date(p.flash_sale_end_at);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)})():'';$('flashSaleOrder').value=p.flash_sale_order??'1';$('category').value=p.category||'';syncSubcategorySuggestions();$('subcategory').value=p.subcategory||'';$('pimage').value=p.image_url||'';editingGalleryImages=Array.isArray(p.gallery_images)?p.gallery_images.filter(x=>typeof x==='string'&&safeImageUrl(x)):[];renderProductGalleryPreview();
  $('productFormTitle').textContent='Edit product';$('productSubmit').textContent='Save changes';$('cancelProductEdit').classList.remove('hidden');previewImage();
  $('productForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -351,7 +361,7 @@ $('productForm').addEventListener('submit',async e=>{
    if(!Number.isInteger(flashSaleOrder)||flashSaleOrder<1)throw new Error('Flash Sale Display Order must be a whole number of 1 or higher.');
    if(flashSaleEnabled&&(!Number.isFinite(Number(priceText))||priceText===''||!Number.isFinite(flashSalePrice)||flashSalePrice<=0||flashSalePrice>=Number(priceText)))throw new Error('Flash Sale Price must be greater than 0 and lower than the regular product price.');
    const flashSaleEndText=$('flashSaleEndAt').value.trim(),flashSaleEndAt=flashSaleEndText?new Date(flashSaleEndText).toISOString():null;
-   const payload={name,brand:$('pbrand').value.trim(),model:$('pmodel').value.trim(),platform:chosenPlatform,specifications:$('pspec').value.trim(),specifications_data:readSpecificationFields(),description:$('pdesc').value.trim(),price:priceText===''?null:Number(priceText),stock_status:$('stockStatus').value,is_published:$('productPublishStatus').value==='true',is_featured:$('isFeatured').checked,featured_order:featuredOrder,flash_sale_enabled:flashSaleEnabled,flash_sale_price:flashSaleEnabled?flashSalePrice:null,flash_sale_end_at:flashSaleEnabled?flashSaleEndAt:null,flash_sale_order:flashSaleOrder,category:$('category').value.trim(),subcategory:$('subcategory').value.trim(),image_url:finalImageUrl,gallery_images:galleryImages};
+   const payload={name,brand:$('pbrand').value.trim(),model:$('pmodel').value.trim(),platform:chosenPlatform,specifications:$('pspec').value.trim(),specifications_data:readSpecificationFields(),description:$('pdesc').value.trim(),key_features:$('pkeyfeatures').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),price:priceText===''?null:Number(priceText),stock_status:$('stockStatus').value,is_published:$('productPublishStatus').value==='true',is_featured:$('isFeatured').checked,featured_order:featuredOrder,flash_sale_enabled:flashSaleEnabled,flash_sale_price:flashSaleEnabled?flashSalePrice:null,flash_sale_end_at:flashSaleEnabled?flashSaleEndAt:null,flash_sale_order:flashSaleOrder,category:$('category').value.trim(),subcategory:$('subcategory').value.trim(),image_url:finalImageUrl,gallery_images:galleryImages};
    const result=id?await supabase.from('products').update(payload).eq('id',id):await supabase.from('products').insert([payload]);
    if(result.error)throw result.error;
    message('productMessage',id?'Product updated successfully.':'Product added successfully.');
@@ -366,6 +376,43 @@ $('productSearchAdmin').addEventListener('input',renderProducts);
 $('publishAllDraftsButton').addEventListener('click',publishAllDraftProducts);
 const bulkSample=[{name:'Intel Core i5-12400F',brand:'Intel',model:'Core i5-12400F',platform:'Intel',specifications:'Socket: LGA1700\\nCores: 6\\nThreads: 12',description:'Intel Core i5-12400F desktop processor.',price:14500,stock_status:'available_on_order',category:'Components',subcategory:'Processor',image_url:'https://example.com/product.jpg'}];
 $('bulkSampleButton').addEventListener('click',()=>{$('bulkProductJson').value=JSON.stringify(bulkSample,null,2);message('bulkImportMessage','Sample loaded. Replace the sample details with verified product information before importing.')});
+
+$('exportEnrichmentTemplateButton').addEventListener('click',()=>{
+ const rows=products.map(p=>({id:p.id,name:p.name||'',brand:p.brand||'',model:p.model||'',category:p.category||'',subcategory:p.subcategory||'',description:p.description||'',key_features:Array.isArray(p.key_features)?p.key_features:[],specifications:p.specifications||'',specifications_data:p.specifications_data&&typeof p.specifications_data==='object'?p.specifications_data:{}}));
+ const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='galaxy-product-enrichment-template.json';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+ message('bulkEnrichmentMessage','Exported '+rows.length+' existing product record(s). Product data was not changed.');
+});
+$('bulkEnrichmentButton').addEventListener('click',async()=>{
+ const button=$('bulkEnrichmentButton');let rows;
+ try{rows=JSON.parse($('bulkEnrichmentJson').value)}catch(error){message('bulkEnrichmentMessage','Invalid JSON: '+error.message);return}
+ if(!Array.isArray(rows)||!rows.length||rows.length>100){message('bulkEnrichmentMessage','Provide a JSON array containing 1–100 products. No products changed.');return}
+ const seen=new Set(),prepared=[];
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i]||{},id=Number(row.id),existing=products.find(p=>String(p.id)===String(row.id));
+  if(!Number.isSafeInteger(id)||!existing){message('bulkEnrichmentMessage','Row '+(i+1)+': Product ID does not match an existing product. No products changed.');return}
+  if(seen.has(String(id))){message('bulkEnrichmentMessage','Duplicate Product ID '+id+'. No products changed.');return}seen.add(String(id));
+  if(typeof row.description!=='string'||row.description.trim().length<60||row.description.length>3000){message('bulkEnrichmentMessage','Row '+(i+1)+': description must be 60–3000 characters. No products changed.');return}
+  if(!Array.isArray(row.key_features)||row.key_features.length<3||row.key_features.length>8||row.key_features.some(x=>typeof x!=='string'||!x.trim()||x.length>240)){message('bulkEnrichmentMessage','Row '+(i+1)+': provide 3–8 valid key_features. No products changed.');return}
+  if(typeof row.specifications!=='string'||row.specifications.trim().length<30||row.specifications.length>5000){message('bulkEnrichmentMessage','Row '+(i+1)+': specifications must be 30–5000 characters. No products changed.');return}
+  if(!row.specifications_data||typeof row.specifications_data!=='object'||Array.isArray(row.specifications_data)||Object.keys(row.specifications_data).length<3){message('bulkEnrichmentMessage','Row '+(i+1)+': specifications_data must contain at least 3 structured specification fields. No products changed.');return}
+  prepared.push({id,patch:{description:row.description.trim(),key_features:row.key_features.map(x=>x.trim()),specifications:row.specifications.trim(),specifications_data:row.specifications_data}});
+ }
+ if(!confirm('Update description, key features and specifications for exactly '+prepared.length+' existing Product ID(s)? All other product fields will remain untouched.'))return;
+ button.disabled=true;let updated=0;
+ try{
+  for(const item of prepared){
+   const {error}=await supabase.from('products').update(item.patch).eq('id',item.id);
+   if(error)throw new Error('Stopped at Product ID '+item.id+' after '+updated+' successful update(s): '+error.message);
+   updated++;
+  }
+  $('bulkEnrichmentJson').value='';
+  message('bulkEnrichmentMessage','Successfully updated details for '+updated+' existing product(s). No image, price, name, category, stock or publication fields were sent for update.');
+  await loadProducts();
+ }catch(error){message('bulkEnrichmentMessage',(error.message||'Bulk update failed')+' Check the listed Product ID(s) before retrying.');await loadProducts()}
+ finally{button.disabled=false}
+});
 $('bulkImportButton').addEventListener('click',async()=>{
  const button=$('bulkImportButton');let rows;
  try{rows=JSON.parse($('bulkProductJson').value)}catch(error){message('bulkImportMessage','Invalid JSON: '+error.message);return}
