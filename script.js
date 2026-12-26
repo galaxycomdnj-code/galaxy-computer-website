@@ -1158,6 +1158,7 @@ function refreshDesktopCategoryDropdowns(){
         dropdown.append(nested);
       }else{const a=document.createElement('a');a.href='#products';a.textContent=item.textContent.trim();a.addEventListener('click',event=>{event.preventDefault();setCategoryLanding(normalizeCategoryText(label).replace(/\s+/g,''),label,label);activeCategoryTerms=[normalizeCategoryText(a.textContent)];activeCategoryLabel=a.textContent.trim();renderDynamicSpecFilters();filterProducts('');});dropdown.append(a);}
     });
+    dropdown.classList.toggle('has-many-items',dropdown.children.length>=8);
   });
 }
 function populateDynamicCategorySubmenus(){
