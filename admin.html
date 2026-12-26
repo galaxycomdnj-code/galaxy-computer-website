@@ -79,7 +79,7 @@
 </section>
 <section class="panel-card bulk-import" id="bulkEnrichmentPanel">
 <h2>Safe Bulk Product Details Update</h2>
-<p class="muted">এই টুল শুধু Product ID দিয়ে বিদ্যমান পণ্যের Description, Key Features ও Specifications আপডেট করবে। ছবি, দাম, নাম, Category, Stock ও Publish Status পরিবর্তন করবে না।</p>
+<p class="muted">এই টুল শুধু JSON-এ দেওয়া Description, Key Features অথবা Specifications ফিল্ডগুলো আপডেট করবে। কোনো ফিল্ড বাদ থাকলে সেটি অপরিবর্তিত থাকবে। ছবি, দাম, নাম, Category, Stock ও Publish Status পরিবর্তন হবে না।</p>
 <div class="bulk-controls"><button class="btn light" id="exportEnrichmentTemplateButton" type="button">Export Existing Product Template</button></div>
 <div class="field"><label for="bulkEnrichmentJson">Enrichment JSON</label><textarea id="bulkEnrichmentJson" spellcheck="false" placeholder='[{"id":123,"description":"...","key_features":["...","..."],"specifications":"...","specifications_data":{"Connection":"Bluetooth"}}]'></textarea></div>
 <div class="bulk-controls"><button class="btn" id="bulkEnrichmentButton" type="button">Validate &amp; Update Details</button></div>
@@ -393,13 +393,29 @@ $('bulkEnrichmentButton').addEventListener('click',async()=>{
   const row=rows[i]||{},id=Number(row.id),existing=products.find(p=>String(p.id)===String(row.id));
   if(!Number.isSafeInteger(id)||!existing){message('bulkEnrichmentMessage','Row '+(i+1)+': Product ID does not match an existing product. No products changed.');return}
   if(seen.has(String(id))){message('bulkEnrichmentMessage','Duplicate Product ID '+id+'. No products changed.');return}seen.add(String(id));
-  if(typeof row.description!=='string'||row.description.trim().length<60||row.description.length>3000){message('bulkEnrichmentMessage','Row '+(i+1)+': description must be 60–3000 characters. No products changed.');return}
-  if(!Array.isArray(row.key_features)||row.key_features.length<3||row.key_features.length>8||row.key_features.some(x=>typeof x!=='string'||!x.trim()||x.length>240)){message('bulkEnrichmentMessage','Row '+(i+1)+': provide 3–8 valid key_features. No products changed.');return}
-  if(typeof row.specifications!=='string'||row.specifications.trim().length<30||row.specifications.length>5000){message('bulkEnrichmentMessage','Row '+(i+1)+': specifications must be 30–5000 characters. No products changed.');return}
-  if(!row.specifications_data||typeof row.specifications_data!=='object'||Array.isArray(row.specifications_data)||Object.keys(row.specifications_data).length<3){message('bulkEnrichmentMessage','Row '+(i+1)+': specifications_data must contain at least 3 structured specification fields. No products changed.');return}
-  prepared.push({id,patch:{description:row.description.trim(),key_features:row.key_features.map(x=>x.trim()),specifications:row.specifications.trim(),specifications_data:row.specifications_data}});
+  const patch={};
+  if(Object.prototype.hasOwnProperty.call(row,'description')){
+   if(typeof row.description!=='string'||row.description.trim().length<60||row.description.length>3000){message('bulkEnrichmentMessage','Row '+(i+1)+': description must be 60–3000 characters. No products changed.');return}
+   patch.description=row.description.trim();
+  }
+  if(Object.prototype.hasOwnProperty.call(row,'key_features')){
+   if(!Array.isArray(row.key_features)||row.key_features.length<3||row.key_features.length>8||row.key_features.some(x=>typeof x!=='string'||!x.trim()||x.length>240)){message('bulkEnrichmentMessage','Row '+(i+1)+': provide 3–8 valid key_features. No products changed.');return}
+   patch.key_features=row.key_features.map(x=>x.trim());
+  }
+  if(Object.prototype.hasOwnProperty.call(row,'specifications')){
+   if(typeof row.specifications!=='string'||row.specifications.trim().length<30||row.specifications.length>5000){message('bulkEnrichmentMessage','Row '+(i+1)+': specifications must be 30–5000 characters. No products changed.');return}
+   patch.specifications=row.specifications.trim();
+  }
+  if(Object.prototype.hasOwnProperty.call(row,'specifications_data')){
+   if(!row.specifications_data||typeof row.specifications_data!=='object'||Array.isArray(row.specifications_data)||Object.keys(row.specifications_data).length<3){message('bulkEnrichmentMessage','Row '+(i+1)+': specifications_data must contain at least 3 structured specification fields. No products changed.');return}
+   patch.specifications_data=row.specifications_data;
+  }
+  if(!Object.keys(patch).length){message('bulkEnrichmentMessage','Row '+(i+1)+': include at least one supported field to update. No products changed.');return}
+  prepared.push({id,patch});
  }
- if(!confirm('Update description, key features and specifications for exactly '+prepared.length+' existing Product ID(s)? All other product fields will remain untouched.'))return;
+ const fields=[...new Set(prepared.flatMap(item=>Object.keys(item.patch)))];
+ const labels={description:'Description',key_features:'Key Features',specifications:'Specifications',specifications_data:'Structured Specifications'};
+ if(!confirm('Update only these supplied fields: '+fields.map(key=>labels[key]).join(', ')+' for exactly '+prepared.length+' existing Product ID(s)? Fields omitted from the JSON and all other product data will remain untouched.'))return;
  button.disabled=true;let updated=0;
  try{
   for(const item of prepared){
@@ -408,7 +424,7 @@ $('bulkEnrichmentButton').addEventListener('click',async()=>{
    updated++;
   }
   $('bulkEnrichmentJson').value='';
-  message('bulkEnrichmentMessage','Successfully updated details for '+updated+' existing product(s). No image, price, name, category, stock or publication fields were sent for update.');
+  message('bulkEnrichmentMessage','Successfully updated '+fields.map(key=>labels[key]).join(', ')+' for '+updated+' existing product(s). Fields omitted from the JSON were not changed.');
   await loadProducts();
  }catch(error){message('bulkEnrichmentMessage',(error.message||'Bulk update failed')+' Check the listed Product ID(s) before retrying.');await loadProducts()}
  finally{button.disabled=false}
