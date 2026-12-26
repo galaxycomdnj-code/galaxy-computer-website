@@ -3720,3 +3720,33 @@ body.category-filters-hidden .catalog-layout{
     border-radius: 6px !important;
   }
 }
+
+
+/* Hard override: no underline or underline-like borders on category navigation links. */
+@media (min-width: 761px) {
+  .site-header .main-nav .nav-links > a,
+  .site-header .main-nav .nav-links > a:hover,
+  .site-header .main-nav .nav-links > a:focus,
+  .site-header .main-nav .nav-links > a:active,
+  .site-header .main-nav .nav-links > a.active,
+  .site-header .main-nav .nav-links > .nav-category > a,
+  .site-header .main-nav .nav-links > .nav-category > a:hover,
+  .site-header .main-nav .nav-links > .nav-category > a:focus,
+  .site-header .main-nav .nav-links > .nav-category > a:active,
+  .site-header .main-nav .nav-links > .nav-category > a.active {
+    text-decoration-line: none !important;
+    text-decoration: none !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+  .site-header .main-nav .nav-links > a::before,
+  .site-header .main-nav .nav-links > a::after,
+  .site-header .main-nav .nav-links > .nav-category > a::before,
+  .site-header .main-nav .nav-links > .nav-category > a::after {
+    content: none !important;
+    display: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}
