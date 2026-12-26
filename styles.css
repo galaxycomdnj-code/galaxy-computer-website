@@ -3149,3 +3149,78 @@ body.category-filters-hidden .catalog-layout{
   .product-page-buy-group { grid-template-columns: minmax(0, 1fr) 43px; gap: 6px; }
   .product-page-compare-btn { width: 43px; min-width: 43px; min-height: 48px; border-radius: 10px; }
 }
+
+
+/* Product detail actions: equal-size WhatsApp and Buy Now buttons,
+   with Compare kept inline as a compact icon beside Buy Now. */
+.product-page-actions {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 42px !important;
+  align-items: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+}
+.product-page-actions > .product-page-contact {
+  grid-column: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  box-sizing: border-box !important;
+  padding: 0 10px !important;
+  white-space: nowrap !important;
+}
+.product-page-actions > .product-page-buy-group {
+  grid-column: 2 / 4 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 42px !important;
+  align-items: center !important;
+  gap: 7px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.product-page-actions .product-page-buy-group .product-page-buy-now {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  box-sizing: border-box !important;
+  padding: 0 8px !important;
+}
+.product-page-actions .product-page-compare-btn {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  box-sizing: border-box !important;
+  align-self: center !important;
+}
+@media (max-width: 700px) {
+  .product-page-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px !important;
+    gap: 6px !important;
+  }
+  .product-page-actions > .product-page-contact,
+  .product-page-actions .product-page-buy-group .product-page-buy-now {
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    font-size: 11px !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+  .product-page-actions > .product-page-buy-group {
+    grid-template-columns: minmax(0, 1fr) 38px !important;
+    gap: 5px !important;
+  }
+  .product-page-actions .product-page-compare-btn {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+  }
+}
