@@ -3608,3 +3608,46 @@ body.category-filters-hidden .catalog-layout{
   background: #FF8004 !important;
   color: #111 !important;
 }
+
+
+/* Similar product card: compact compare icon beside View Details. */
+.product-page .similar-product-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  margin-top: 7px !important;
+}
+.product-page .similar-product-actions .similar-product-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+.product-page .similar-product-actions .similar-compare-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 4px !important;
+  margin: 0 !important;
+  border: 1px solid #d7d7d7 !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: #555 !important;
+  cursor: pointer !important;
+}
+.product-page .similar-product-actions .similar-compare-icon svg {
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+.product-page .similar-product-actions .similar-compare-icon:hover,
+.product-page .similar-product-actions .similar-compare-icon.is-selected {
+  border-color: #FF8004 !important;
+  background: #FF8004 !important;
+  color: #111 !important;
+}
