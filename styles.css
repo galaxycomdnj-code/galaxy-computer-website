@@ -3651,3 +3651,18 @@ body.category-filters-hidden .catalog-layout{
   background: #FF8004 !important;
   color: #111 !important;
 }
+
+
+/* Align Similar Products actions to the right, directly below stock status. */
+.product-page .similar-products-section .similar-product-card .similar-product-actions {
+  grid-column: 2 !important;
+  justify-self: end !important;
+  align-self: center !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin-top: 5px !important;
+}
+.product-page .similar-products-section .similar-product-card .product-stock-status {
+  grid-column: 2 !important;
+  justify-self: start !important;
+}
