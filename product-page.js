@@ -55,7 +55,7 @@
     ensureDetailCompare();document.getElementById('detailCompareDock').hidden=!detailCompareItems.length;
     document.getElementById('detailCompareCount').textContent=detailCompareItems.length+'/4 selected';
     document.getElementById('detailCompareOpen').disabled=detailCompareItems.length<2;
-    document.querySelectorAll('.detail-compare-item').forEach(btn=>{const yes=detailCompareItems.some(x=>String(x.id)===String(btn.dataset.id));btn.classList.toggle('is-selected',yes);btn.textContent=yes?'✓ Added':'＋ Add to Compare';});
+    document.querySelectorAll('.detail-compare-item').forEach(btn=>{const yes=detailCompareItems.some(x=>String(x.id)===String(btn.dataset.id));btn.classList.toggle('is-selected',yes);btn.setAttribute('aria-label',yes?'Remove from compare':'Add to compare');btn.title=yes?'Remove from compare':'Add to compare';btn.innerHTML=yes?'✓':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';});
   }
   function toggleDetailCompare(item){
     const exists=detailCompareItems.some(x=>String(x.id)===String(item.id));
@@ -325,26 +325,18 @@
           alert('Buy Now চালু করা যাচ্ছে না। অনুগ্রহ করে WhatsApp-এ Order করুন।');
         }
       });
+      const purchaseGroup=document.createElement('div');
+      purchaseGroup.className='product-page-buy-group';
       const compareButton=document.createElement('button');
-      compareButton.type='button';compareButton.className='product-page-compare-btn';compareButton.textContent='＋ Add to Compare';
+      compareButton.type='button';
+      compareButton.className='product-page-compare-btn detail-compare-item';
+      compareButton.dataset.id=String(product.id||product.name);
+      compareButton.setAttribute('aria-label','Add to compare');
+      compareButton.title='Add to compare';
+      compareButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       compareButton.addEventListener('click',()=>toggleDetailCompare(product));
-      const copyLinkButton=document.createElement('button');
-      copyLinkButton.type='button';
-      copyLinkButton.className='product-page-copy-link';
-      copyLinkButton.textContent='Copy Product Link';
-      copyLinkButton.addEventListener('click',async()=>{
-        const shareUrl=window.location.href;
-        try{
-          if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(shareUrl);
-          else{
-            const field=document.createElement('textarea');field.value=shareUrl;field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
-            const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Copy unavailable');
-          }
-          copyLinkButton.textContent='Link Copied ✓';
-          setTimeout(()=>{copyLinkButton.textContent='Copy Product Link';},2200);
-        }catch(error){window.prompt('Copy this product link:',shareUrl);}
-      });
-      actions.append(contact,buyNow,compareButton,copyLinkButton);
+      purchaseGroup.append(buyNow,compareButton);
+      actions.append(contact,purchaseGroup);
       summary.append(actions);
       top.append(gallery,summary);
       root.append(top);
