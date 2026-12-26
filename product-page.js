@@ -102,9 +102,11 @@
       const name=document.createElement('h3');name.textContent=item.name||'Product';link.append(imageWrap,name);
       if(item.stock_status!=='price_on_request'&&item.price!==null&&item.price!==undefined&&item.price!==''){const price=document.createElement('div');price.className='product-price';price.textContent=money(item.price);link.append(price)}
       card.append(link);
-      const compare=document.createElement('button');compare.type='button';compare.className='detail-compare-item';compare.dataset.id=String(item.id);compare.textContent='＋ Add to Compare';compare.addEventListener('click',()=>toggleDetailCompare(item));card.append(compare);
       const status=document.createElement('span');status.className='product-stock-status '+(item.stock_status||'available_on_order');status.textContent=stockLabel(item.stock_status||'available_on_order');card.append(status);
-      const details=document.createElement('a');details.className='similar-product-link';details.href=link.href;details.textContent='View Details';card.append(details);
+      const actions=document.createElement('div');actions.className='similar-product-actions';
+      const details=document.createElement('a');details.className='similar-product-link';details.href=link.href;details.textContent='View Details';
+      const compare=document.createElement('button');compare.type='button';compare.className='similar-compare-icon detail-compare-item';compare.dataset.id=String(item.id);compare.setAttribute('aria-label','Add to compare');compare.title='Add to compare';compare.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';compare.addEventListener('click',()=>toggleDetailCompare(item));
+      actions.append(details,compare);card.append(actions);
       grid.append(card);
     });
     section.append(grid);container.append(section);updateDetailCompare();
