@@ -3676,3 +3676,16 @@ body.category-filters-hidden .catalog-layout{
     margin-right: auto !important;
   }
 }
+
+
+/* Fix desktop category flyouts: large menus must remain hidden until their own category is active. */
+@media (min-width: 761px) {
+  .site-header .main-nav .nav-links > .nav-category > .nav-category-dropdown.has-many-items {
+    display: none !important;
+  }
+  .site-header .main-nav .nav-links > .nav-category:hover > .nav-category-dropdown.has-many-items,
+  .site-header .main-nav .nav-links > .nav-category:focus-within > .nav-category-dropdown.has-many-items,
+  .site-header .main-nav .nav-links > .nav-category.is-open > .nav-category-dropdown.has-many-items {
+    display: grid !important;
+  }
+}
