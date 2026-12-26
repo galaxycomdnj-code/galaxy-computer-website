@@ -3224,3 +3224,62 @@ body.category-filters-hidden .catalog-layout{
     max-height: 38px !important;
   }
 }
+
+
+/* Desktop category dropdown: keep the full Gadget list inside the viewport. */
+@media (min-width: 761px) {
+  .main-nav,
+  .main-nav .nav-inner,
+  .main-nav .nav-links {
+    overflow: visible !important;
+  }
+  .nav-category {
+    position: relative;
+  }
+  .nav-category-dropdown {
+    top: 100% !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 230px !important;
+    min-width: 230px !important;
+    max-width: min(260px, calc(100vw - 24px)) !important;
+    max-height: calc(100vh - 190px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: #f2f2f2 !important;
+    border: 1px solid #dedede !important;
+    border-top: 3px solid #d5d5d5 !important;
+    color: #171717 !important;
+  }
+  .nav-category:last-child > .nav-category-dropdown,
+  .nav-category:nth-last-child(1) > .nav-category-dropdown {
+    left: auto !important;
+    right: 0 !important;
+  }
+  .nav-category-dropdown a,
+  .nav-category-dropdown .nav-category-type-link {
+    color: #171717 !important;
+    background: transparent !important;
+  }
+  .nav-category-dropdown a:hover,
+  .nav-category-dropdown a:focus,
+  .nav-category-dropdown .nav-category-type-link:hover,
+  .nav-category-nested:hover > .nav-category-type-link,
+  .nav-category-nested:focus-within > .nav-category-type-link {
+    background: #dedede !important;
+    color: #111 !important;
+  }
+  .nav-category-brand-dropdown {
+    max-height: calc(100vh - 210px) !important;
+    overflow-y: auto !important;
+    background: #f2f2f2 !important;
+    border-color: #dedede !important;
+  }
+  .nav-category:last-child .nav-category-brand-dropdown,
+  .nav-category:nth-last-child(1) .nav-category-brand-dropdown {
+    left: auto !important;
+    right: calc(100% + 3px) !important;
+  }
+}
