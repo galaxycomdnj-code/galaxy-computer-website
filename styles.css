@@ -3666,3 +3666,13 @@ body.category-filters-hidden .catalog-layout{
   grid-column: 2 !important;
   justify-self: start !important;
 }
+
+
+/* Desktop only: center Similar Products action buttons; preserve mobile alignment. */
+@media (min-width: 761px) {
+  .product-page .similar-products-section .similar-product-card .similar-product-actions {
+    justify-self: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
