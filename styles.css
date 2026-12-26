@@ -3012,3 +3012,140 @@ body.category-filters-hidden .catalog-layout{
   .catalog-layout.has-category-context { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); }
   .catalog-layout .catalog-results { min-width: 0; }
 }
+
+
+/* Refined desktop category flyouts and compact product purchase actions. */
+@media (min-width: 761px) {
+  .site-header .nav-category-dropdown {
+    min-width: 230px !important;
+    max-width: 270px !important;
+    max-height: min(62vh, 470px) !important;
+    overflow-y: auto !important;
+    overflow-x: visible !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c4cbd4 #f5f6f8;
+    border-radius: 0 0 10px 10px !important;
+    padding: 9px !important;
+  }
+  .site-header .nav-category-dropdown > a,
+  .site-header .nav-category-type-link {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 38px !important;
+    padding: 9px 11px !important;
+    border-bottom: 1px solid #edf0f3;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+  }
+  .site-header .nav-category-nested > .nav-category-type-link::after {
+    content: "›";
+    margin-left: 14px;
+    color: #8b95a3;
+    font-size: 19px;
+    line-height: 1;
+  }
+  .site-header .nav-category-brand-dropdown {
+    max-height: min(58vh, 430px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border-radius: 8px !important;
+  }
+  .site-header .nav-category-brand-dropdown a {
+    min-height: 34px !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+  }
+  .site-header .nav-category-dropdown a:last-child { border-bottom: 0; }
+}
+.product-page-actions {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 11px !important;
+}
+.product-page-actions .product-page-contact,
+.product-page-actions .product-page-buy-now {
+  min-height: 50px !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 13px !important;
+  font: 800 13px var(--font-brand), var(--font-bn), sans-serif !important;
+  box-shadow: 0 5px 14px #11111112;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.product-page-actions .product-page-contact {
+  background: #16a05a !important;
+  color: #fff !important;
+}
+.product-page-actions .product-page-contact::before {
+  content: "◉";
+  font-size: 17px;
+  line-height: 1;
+}
+.product-page-actions .product-page-buy-now {
+  background: #171717 !important;
+  color: #fff !important;
+  cursor: pointer;
+}
+.product-page-actions .product-page-buy-now::before {
+  content: "🛒";
+  font-size: 15px;
+}
+.product-page-actions .product-page-buy-now:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.product-page-actions .product-page-contact:hover,
+.product-page-actions .product-page-buy-now:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px #11111120;
+}
+.product-page-buy-group {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: 7px;
+}
+.product-page-buy-group .product-page-buy-now { width: 100%; min-width: 0; }
+.product-page-compare-btn {
+  width: 48px;
+  min-width: 48px;
+  min-height: 50px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #d8dee6;
+  border-radius: 11px;
+  background: #fff;
+  color: #303946;
+  box-shadow: 0 4px 12px #1111110d;
+  transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease;
+}
+.product-page-compare-btn svg { width: 21px; height: 21px; }
+.product-page-compare-btn:hover,
+.product-page-compare-btn.is-selected {
+  border-color: var(--orange);
+  background: #fff5e9;
+  color: #9b4800;
+}
+.product-page-compare-btn:focus-visible,
+.product-page-actions a:focus-visible,
+.product-page-actions button:focus-visible {
+  outline: 3px solid #ffb15c;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .product-page-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 8px !important; }
+  .product-page-actions .product-page-contact,
+  .product-page-actions .product-page-buy-now { min-height: 48px !important; padding: 10px 7px !important; font-size: 11px !important; }
+  .product-page-buy-group { grid-template-columns: minmax(0, 1fr) 43px; gap: 6px; }
+  .product-page-compare-btn { width: 43px; min-width: 43px; min-height: 48px; border-radius: 10px; }
+}
