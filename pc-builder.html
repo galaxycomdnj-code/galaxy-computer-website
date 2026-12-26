@@ -29,6 +29,41 @@
     margin-left:0!important;
   }
 }
+
+/* Match the homepage content width and keep balanced desktop side gutters. */
+@media screen and (min-width: 761px) {
+  .builder-page > .container {
+    width: min(1440px, 94%) !important;
+    max-width: 1440px !important;
+    margin-inline: auto !important;
+    min-width: 0 !important;
+  }
+  .builder-page {
+    padding: 28px 0 64px !important;
+  }
+  .builder-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 300px) !important;
+    gap: 18px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .builder-card, .builder-summary {
+    min-width: 0 !important;
+    padding: 18px !important;
+  }
+  .builder-list {
+    gap: 12px !important;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1000px) {
+  .builder-layout {
+    grid-template-columns: minmax(0, 1fr) 260px !important;
+    gap: 14px !important;
+  }
+  .builder-card, .builder-summary {
+    padding: 15px !important;
+  }
+}
 </style></head><body><header class="site-header"><div class="container header-main"><a class="brand home-page-logo-lockup" href="index.html" aria-label="Galaxy Computer home"><img class="brand-full-wordmark" src="galaxy-new-logo-dark.svg?v=20261129-dark-wordmark-1" alt="GALAXY COMPUTER &amp; TECHNOLOGY"></a><a class="desktop-feature-link" href="account.html">👤 Account</a><a class="desktop-feature-link" href="index.html">Home</a></div></header>
 <main class="builder-page"><div class="container"><span class="eyebrow">CUSTOM PC CONFIGURATION</span><h1 style="font:800 clamp(26px,4vw,36px) var(--font-brand);margin:8px 0">PC Builder</h1><p style="color:#667085;font-size:13px">Choose components from the products currently listed by Galaxy Computer. The total updates automatically.</p><div class="builder-layout"><section class="builder-card"><h2 style="font:700 18px var(--font-brand)">Select your components</h2><div class="builder-list" id="parts"><div class="builder-status">Loading live products…</div></div><div class="builder-actions"><button class="primary" id="saveBuild">Save configuration</button><button id="clearBuild">Clear</button></div><p class="builder-status" id="builderMessage" role="status">Only products with a listed price are included in the estimated total. Please confirm compatibility and stock with our team.</p></section><aside class="builder-summary"><h2 style="font:700 18px var(--font-brand);margin:0">Your Build</h2><div class="compatibility-box" id="compatibility" aria-live="polite"><h3>Compatibility Check</h3><div>Select components to check compatibility.</div></div><div class="builder-total" id="total">৳ 0</div><ul class="builder-lines" id="summary"><li>No components selected yet.</li></ul><div class="builder-actions"><button class="primary" id="whatsappBuild">Send to WhatsApp</button></div><p class="builder-status">Final price, availability and component compatibility are confirmed by Galaxy Computer before order confirmation.</p></aside></div></div></main>
 <script>
