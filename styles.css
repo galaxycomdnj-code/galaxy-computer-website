@@ -3689,3 +3689,34 @@ body.category-filters-hidden .catalog-layout{
     display: grid !important;
   }
 }
+
+
+/* Category bar: remove link underlines and keep vertical spacing close to the text. */
+@media (min-width: 761px) {
+  .site-header .main-nav .nav-inner {
+    min-height: 0 !important;
+    padding-block: 5px !important;
+    align-items: center !important;
+  }
+  .site-header .main-nav .nav-links {
+    min-height: 0 !important;
+    align-items: center !important;
+  }
+  .site-header .main-nav .nav-links a,
+  .site-header .main-nav .nav-links a:visited,
+  .site-header .main-nav .nav-links a:hover,
+  .site-header .main-nav .nav-links a:focus,
+  .site-header .main-nav .nav-links a.active {
+    text-decoration: none !important;
+    text-underline-offset: unset !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 1.35 !important;
+  }
+  .site-header .main-nav .category-open-btn {
+    align-self: center !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    border-radius: 6px !important;
+  }
+}
