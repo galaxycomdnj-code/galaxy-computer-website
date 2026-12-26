@@ -3457,3 +3457,128 @@ body.category-filters-hidden .catalog-layout{
     max-height: 38px !important;
   }
 }
+
+
+/* Specificity correction: override the older premium dark-header rules. */
+@media (min-width: 761px) {
+  .site-header .main-nav,
+  .site-header .main-nav .nav-inner {
+    background: #f1f1f1 !important;
+    color: #111 !important;
+  }
+  .site-header .main-nav .nav-links > .nav-category > a,
+  .site-header .main-nav .nav-links > a,
+  .site-header .main-nav .nav-links > .nav-category > a:visited,
+  .site-header .main-nav .nav-links > a:visited,
+  .site-header .main-nav .nav-links > .nav-category > a:hover,
+  .site-header .main-nav .nav-links > a:hover,
+  .site-header .main-nav .nav-links > .nav-category > a.active,
+  .site-header .main-nav .nav-links > a.active {
+    color: #111 !important;
+  }
+  .site-header .nav-category-dropdown {
+    background: #f1f1f1 !important;
+    color: #111 !important;
+    border-color: #d8d8d8 !important;
+  }
+  .site-header .nav-category-dropdown a,
+  .site-header .nav-category-dropdown .nav-category-type-link,
+  .site-header .nav-category-dropdown a:hover,
+  .site-header .nav-category-dropdown a:focus,
+  .site-header .nav-category-nested:hover > .nav-category-type-link {
+    color: #111 !important;
+  }
+  .site-header .nav-category-dropdown.has-many-items {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(145px, 1fr)) !important;
+    width: min(690px, calc(100vw - 32px)) !important;
+    min-width: min(520px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
+    max-height: min(68vh, 560px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    align-content: start !important;
+    gap: 3px 12px !important;
+  }
+  .site-header .nav-category-dropdown.has-many-items > .nav-category-nested,
+  .site-header .nav-category-dropdown.has-many-items > a {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (max-width: 760px) {
+  .site-header .main-nav,
+  .product-page .site-header .main-nav {
+    background: #f1f1f1 !important;
+    color: #111 !important;
+  }
+}
+
+/* Higher-specificity correction for the product page action row. */
+.product-page .product-page-actions {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) !important;
+  align-items: center !important;
+  gap: 9px !important;
+}
+.product-page .product-page-actions > .product-page-contact {
+  grid-column: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+}
+.product-page .product-page-actions > .product-page-buy-group {
+  grid-column: 2 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 38px !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+.product-page .product-page-actions .product-page-buy-group .product-page-buy-now {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+}
+.product-page .product-page-actions .product-page-compare-btn {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  margin: 0 !important;
+}
+@media (max-width: 700px) {
+  .product-page .product-page-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) !important;
+    gap: 6px !important;
+  }
+  .product-page .product-page-actions > .product-page-contact,
+  .product-page .product-page-actions .product-page-buy-group .product-page-buy-now {
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    font-size: 10px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+  .product-page .product-page-actions > .product-page-buy-group {
+    grid-template-columns: minmax(0, 1fr) 34px !important;
+    gap: 4px !important;
+  }
+  .product-page .product-page-actions .product-page-compare-btn {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+  }
+}
