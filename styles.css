@@ -3283,3 +3283,24 @@ body.category-filters-hidden .catalog-layout{
     right: calc(100% + 3px) !important;
   }
 }
+
+
+/* Requested neutral desktop category bar: soft grey-white with black labels. */
+@media (min-width: 761px) {
+  .main-nav {
+    background: #f1f1f1 !important;
+    color: #171717 !important;
+    border-top: 1px solid #e2e2e2 !important;
+    border-bottom: 1px solid #dcdcdc !important;
+  }
+  .main-nav .nav-links > .nav-category > a,
+  .main-nav .nav-links > a {
+    color: #171717 !important;
+  }
+  .main-nav .nav-links > .nav-category > a:hover,
+  .main-nav .nav-links > .nav-category > a.active,
+  .main-nav .nav-links > a:hover,
+  .main-nav .nav-links > a.active {
+    color: #555 !important;
+  }
+}
