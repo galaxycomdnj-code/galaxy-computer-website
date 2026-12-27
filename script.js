@@ -1231,14 +1231,14 @@ function refreshDesktopCategoryDropdowns(){
           if(brands.childElementCount)nested.append(brands);
         }
         dropdown.append(nested);
-      }else{const a=document.createElement('a');a.href='#products';a.textContent=item.textContent.trim();a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(a.textContent.trim(),label);closeCategoryMenu();});dropdown.append(a);}
+      }else{const value=item.textContent.trim();if(['blisbond','blissbond'].includes(normalizeCategoryText(value)))return;const a=document.createElement('a');a.href='#products';a.textContent=value;a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(a.textContent.trim(),label);closeCategoryMenu();});dropdown.append(a);}
     });
     dropdown.classList.toggle('has-many-items',dropdown.children.length>=8);
     dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands=>brands.classList.toggle('has-many-brands',brands.querySelectorAll('a').length>=8));
   });
 }
 const categoryBrandNames=new Set([
- 'blissbond','hikvision','value top','valutop','dahua','casaing','intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','golden field','kingston','adata','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','dell','hp','lenovo','apple','microsoft','huawei','acer','razer','logitech','a4tech','rapoo','fantech','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','cp plus','uniview'
+ 'blissbond','blisbond','hikvision','value top','valutop','dahua','casaing','intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','golden field','kingston','adata','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','dell','hp','lenovo','apple','microsoft','huawei','acer','razer','logitech','a4tech','rapoo','fantech','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','cp plus','uniview'
 ].map(value=>normalizeCategoryText(value)));
 function populateDynamicCategorySubmenus(){
   const list=$('categoryList');
@@ -1284,7 +1284,7 @@ function populateDynamicCategorySubmenus(){
           )
           .map(product=>String(product.brand).trim())
         )].sort((a,b)=>a.localeCompare(b));
-        if(isMonitorType)brands=[...new Set([...brands,'Samsung','LG','Dell','HP','ASUS','Acer','MSI','AOC','ViewSonic','BenQ','Philips','Gigabyte','Value-Top','Hikvision','Dahua','Aptech'])].sort((a,b)=>a.localeCompare(b));
+        if(isMonitorType)brands=[...new Set([...brands,'Samsung','LG','Dell','HP','ASUS','Acer','MSI','AOC','ViewSonic','BenQ','Philips','Gigabyte','Value-Top','Hikvision','Dahua','Aptech'])].filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))).sort((a,b)=>a.localeCompare(b));
         brandMenu.replaceChildren();
         brands.forEach(brand=>{
           if(isMotherboard){
@@ -1322,7 +1322,7 @@ function populateDynamicCategorySubmenus(){
         .filter(value=>{
           const valueKey=normalizeCategoryText(value);
           if(!value||knownTypes.has(valueKey)||categoryBrandNames.has(valueKey))return false;
-          if(['power','power and ups','power ups'].includes(key)&&['power supply','power bank','portable charger','blissbond'].includes(valueKey))return false;
+          if(['power','power and ups','power ups'].includes(key)&&['power supply','power bank','portable charger','blissbond','blisbond'].includes(valueKey))return false;
           return true;
         })
       )].sort((a,b)=>a.localeCompare(b));
@@ -1339,7 +1339,7 @@ function populateDynamicCategorySubmenus(){
       if(categoryBrandNames.has(valueKey))return false;
       if(key==='gadget')return !['speaker','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer','charger'].includes(valueKey);
       if(key==='tv sound'||key==='tv and sound')return ['speaker','speakers','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer'].includes(valueKey);
-      if(['power','power and ups','power ups'].includes(key))return !['power bank','powerbank','portable charger','power supply','blissbond'].includes(valueKey);
+      if(['power','power and ups','power ups'].includes(key))return !['power bank','powerbank','portable charger','power supply','blissbond','blisbond'].includes(valueKey);
       return true;
     };
     submenu.querySelectorAll(':scope > a').forEach(anchor=>{const value=anchor.textContent.trim();if(value&&allowedValue(value))values.set(normalizeCategoryText(value),value);});
