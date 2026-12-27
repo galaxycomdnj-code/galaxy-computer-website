@@ -4144,16 +4144,12 @@ body.category-filters-hidden .catalog-layout{
 }
 
 
-/* Pin desktop category dropdowns to the viewport and clamp their horizontal position. */
+
+/* Keep right-edge category menus inside the viewport without breaking hover. */
 @media (min-width: 761px) {
-  .site-header .main-nav .nav-category-dropdown.viewport-fit,
-  .product-page .site-header .main-nav .nav-category-dropdown.viewport-fit {
-    position: fixed !important;
-    right: auto !important;
-    margin-left: 0 !important;
-    transform: none !important;
-    max-width: calc(100vw - 16px) !important;
-    box-sizing: border-box !important;
-    z-index: 150 !important;
+  .site-header .main-nav .nav-category.menu-align-right > .nav-category-dropdown,
+  .product-page .site-header .main-nav .nav-category.menu-align-right > .nav-category-dropdown {
+    left: auto !important;
+    right: 0 !important;
   }
 }
