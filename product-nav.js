@@ -10,7 +10,8 @@
     const group = groups.find(item => {
       const name = item.querySelector(':scope > .category-item')?.childNodes[0]?.textContent?.trim() ||
         item.querySelector(':scope > .category-item')?.textContent?.replace(/[+−]/g, '').trim();
-      return normalize(name) === normalize(link.dataset.navCategory);
+      return normalize(name) === normalize(link.dataset.navCategory) ||
+        normalize(name) === normalize(link.textContent);
     });
     const sourceMenu = group?.querySelector(':scope > .category-submenu');
     if (!sourceMenu) return;
