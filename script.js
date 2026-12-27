@@ -545,7 +545,7 @@ function productMatchesParentCategory(product,parent){
  const allowed=aliases[key]||[key];
  if(allowed.includes(category))return true;
  const text=' '+sub+' '+name+' ';
- if(key==='printer'||key==='printer and office')return /\b(printer|scanner|projector|toner|ink cartridge|drum unit|pos terminal|barcode scanner|barcode printer|cash drawer|weight scale|inventory scanner|pos accessories|pos hardware accessories)\b/.test(text);
+ if(key==='printer'||key==='printer and office')return ['pos terminal','pos'].includes(category)||/\b(printer|scanner|projector|toner|ink cartridge|drum unit|pos terminal|barcode scanner|barcode printer|cash drawer|weight scale|inventory scanner|pos accessories|pos hardware accessories)\b/.test(text);
  if(key==='cables'||key==='cables and converters')return /\b(cable|converter|adapter|docking station|usb hub)\b/.test(text);
  return false;
 }
