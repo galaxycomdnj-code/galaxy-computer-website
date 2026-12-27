@@ -118,6 +118,71 @@
 })();
 
 
+  // Populate brand flyouts for simple subcategories from the published catalogue.
+  const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR';
+  fetch(SUPABASE_URL + '/rest/v1/products?select=category,subcategory,brand,name,description&is_published=eq.true&limit=5000', {
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+  }).then(response => response.ok ? response.json() : []).then(products => {
+    if (!Array.isArray(products)) return;
+    const parentAliases = {
+      networking:['networking','network'], 'printer and office':['printer and office','printer office','printer'],
+      'power and ups':['power and ups','power ups','power'], gaming:['gaming'],
+      'cctv and security':['cctv and security','cctv security','cctv'],
+      'cables and converters':['cables and converters','cables converter','cables'],
+      'tv and sound':['tv and sound','tv sound','tv'], gadget:['gadget']
+    };
+    const subAliases = {
+      'smart watch':['smart watch','smartwatch','watch'],
+      'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],
+      'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],
+      headphone:['headphone','headphones','headset'], earphone:['earphone','earphones'],
+      earbuds:['earbuds','earbud','airpods','airpod']
+    };
+    nav.querySelectorAll('.nav-category').forEach(wrapper => {
+      const link = wrapper.querySelector(':scope > a[data-nav-category]');
+      const dropdown = wrapper.querySelector(':scope > .nav-category-dropdown');
+      if (!link || !dropdown) return;
+      const parent = normalize(link.dataset.navCategory || link.textContent);
+      const acceptedParents = parentAliases[parent] || [parent];
+      [...dropdown.querySelectorAll(':scope > a')].forEach(option => {
+        const type = option.textContent.trim();
+        const typeKey = normalize(type);
+        const acceptedSubs = subAliases[typeKey] || [typeKey];
+        const brands = [...new Set(products.filter(product => {
+          const category = normalize(product.category);
+          const parentMatch = acceptedParents.includes(category);
+          const actualSub = normalize(product.subcategory);
+          const searchable = normalize([product.name, product.description].filter(Boolean).join(' '));
+          const subMatch = acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => searchable.includes(sub));
+          return parentMatch && subMatch && String(product.brand || '').trim();
+        }).map(product => String(product.brand).trim())].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
+        if (!brands.length) return;
+        const nested = document.createElement('div');
+        nested.className = 'nav-category-nested nav-category-dynamic-brands';
+        const typeLink = document.createElement('a');
+        typeLink.className = 'nav-category-type-link';
+        typeLink.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '#products';
+        typeLink.textContent = type + '  ›';
+        const brandMenu = document.createElement('div');
+        brandMenu.className = 'nav-category-brand-dropdown';
+        brandMenu.setAttribute('aria-label', type + ' brands');
+        brands.forEach(brand => {
+          const anchor = document.createElement('a');
+          anchor.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '&brand=' + encodeURIComponent(brand) + '#products';
+          anchor.textContent = brand;
+          brandMenu.append(anchor);
+        });
+        nested.append(typeLink, brandMenu);
+        option.replaceWith(nested);
+      });
+      dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => {
+        brands.classList.toggle('has-many-brands', brands.querySelectorAll(':scope > a').length >= 8);
+      });
+    });
+  }).catch(error => console.warn('Category brand menus could not be loaded:', error));
+
+
 /* Product page mobile category drawer and menu controls. */
 (() => {
   const source = document.querySelector('.product-category-source #categoryList');
