@@ -545,7 +545,7 @@ function productMatchesParentCategory(product,parent){
  const allowed=aliases[key]||[key];
  if(allowed.includes(category))return true;
  const text=' '+sub+' '+name+' ';
- if(key==='printer'||key==='printer and office')return /\b(printer|scanner|projector|toner|ink cartridge|drum unit)\b/.test(text);
+ if(key==='printer'||key==='printer and office')return /\b(printer|scanner|projector|toner|ink cartridge|drum unit|pos terminal|barcode scanner|barcode printer|cash drawer|weight scale|inventory scanner|pos accessories|pos hardware accessories)\b/.test(text);
  if(key==='cables'||key==='cables and converters')return /\b(cable|converter|adapter|docking station|usb hub)\b/.test(text);
  return false;
 }
@@ -661,7 +661,7 @@ function resetCategoryLanding(){
  renderDynamicSpecFilters();filterProducts('');
 }
 document.querySelectorAll('a[href="#home"]').forEach(link=>link.addEventListener('click',()=>resetCategoryLanding()));
-function setCategoryLanding(key,label,parentCategory){const categoryNames={laptop:'Laptop',desktop:'Desktop',monitor:'Monitor',components:'Components',ram:'RAM',storage:'Storage',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS','power ups':'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound',gadget:'Gadget','home appliances':'Home Appliances','pos terminal':'POS Terminal','phone and tab':'Phone & Tab'};const aliases={laptop:['laptop','notebook'],desktop:['desktop','pc'],monitor:['monitor'],processor:['processor','cpu'],ram:['ram','memory'],ssd:['ssd','solid state'],graphics:['graphics','gpu','vga'],accessories:['accessory','accessories','keyboard','mouse','headphone'],software:['software','operating system'],components:['components','motherboard','processor','graphics','ram','ssd','casing'],gaming:['gaming'],networking:['network','router','switch'],printer:['printer','scanner'],power:['ups','power supply'],'power ups':['ups','power supply'],cctv:['cctv','security'],cables:['cable','converter'],tv:['tv','sound'],gadget:['gadget','smart watch','earbuds'],'home appliances':['home appliances','appliances'],'pos terminal':['pos terminal','pos'],'phone and tab':['phone','phones','mobile','smartphone','tablet','tab']};setMobileFilterOpen(false);activeCategoryLabel=label||key;activeCategoryParent=parentCategory||categoryNames[key]||'';activeCategoryTerms=[];activeSubcategory='';activeBrandTerm='';selectedSpecificationFilters={};selectedBrandFilters=[];selectedRamGeneration='';if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth',block:'start'});}
+function setCategoryLanding(key,label,parentCategory){const categoryNames={laptop:'Laptop',desktop:'Desktop',monitor:'Monitor',components:'Components',ram:'RAM',storage:'Storage',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS','power ups':'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound',gadget:'Gadget','home appliances':'Home Appliances','phone and tab':'Phone & Tab'};const aliases={laptop:['laptop','notebook'],desktop:['desktop','pc'],monitor:['monitor'],processor:['processor','cpu'],ram:['ram','memory'],ssd:['ssd','solid state'],graphics:['graphics','gpu','vga'],accessories:['accessory','accessories','keyboard','mouse','headphone'],software:['software','operating system'],components:['components','motherboard','processor','graphics','ram','ssd','casing'],gaming:['gaming'],networking:['network','router','switch'],printer:['printer','scanner'],power:['ups','power supply'],'power ups':['ups','power supply'],cctv:['cctv','security'],cables:['cable','converter'],tv:['tv','sound'],gadget:['gadget','smart watch','earbuds'],'home appliances':['home appliances','appliances'],'printer':['printer','scanner','projector','pos terminal','pos','barcode scanner','barcode printer','cash drawer','weight scale','inventory scanner','pos accessories'],'phone and tab':['phone','phones','mobile','smartphone','tablet','tab']};setMobileFilterOpen(false);activeCategoryLabel=label||key;activeCategoryParent=parentCategory||categoryNames[key]||'';activeCategoryTerms=[];activeSubcategory='';activeBrandTerm='';selectedSpecificationFilters={};selectedBrandFilters=[];selectedRamGeneration='';if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth',block:'start'});}
 function selectSubcategory(term,parentCategory) {
   setMobileFilterOpen(false);
   activeSubcategory = String(term || '').trim();
@@ -1200,6 +1200,16 @@ function refreshDesktopCategoryDropdowns(){
         const nested=document.createElement('div');nested.className='nav-category-nested';
         const option=document.createElement('a');option.href='#products';option.className='nav-category-type-link';option.textContent=type;
         option.addEventListener('click',event=>{event.preventDefault();selectSubcategory(type,label);dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other=>other.classList.remove('is-open'));closeCategoryMenu();});
+        if(normalizeCategoryText(type)==='pos terminal'){
+          nested.classList.add('nav-category-pos-terminal');
+          const items=document.createElement('div');items.className='nav-category-brand-dropdown';
+          [...(brandMenu?.querySelectorAll(':scope > a')||[])].forEach(child=>{
+            const a=document.createElement('a');a.href='#products';a.textContent=child.textContent.trim();
+            a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(a.textContent.trim(),label);closeCategoryMenu();});
+            items.append(a);
+          });
+          nested.append(option,items);dropdown.append(nested);return;
+        }
         if(normalizeCategoryText(type)==='laptop accessories'){
           nested.classList.add('nav-category-laptop-accessories');
           const items=document.createElement('div');items.className='nav-category-brand-dropdown';
@@ -1239,7 +1249,7 @@ function populateDynamicCategorySubmenus(){
     const label=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
     return [normalizeCategoryText(label),group];
   }));
-  const hiddenLegacyCategories=new Set(['ram','storage']);
+  const hiddenLegacyCategories=new Set(['ram','storage','pos terminal','pos']);
   [...new Set(allProductsCache.map(product=>String(product.category||'').trim()).filter(Boolean))]
     .sort((a,b)=>a.localeCompare(b)).forEach(label=>{
       const key=normalizeCategoryText(label);
