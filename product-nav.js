@@ -155,8 +155,11 @@
           const parentMatch = acceptedParents.includes(category) || tvSoundProduct;
           const actualSub = normalize(product.subcategory);
           const searchable = normalize([product.name, product.description].filter(Boolean).join(' '));
-          const subMatch = acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => searchable.includes(sub));
-          return parentMatch && subMatch && String(product.brand || '').trim();
+          const speakerText = actualSub + ' ' + searchable;
+          const speakerType = /home theater|home theatre/.test(speakerText) ? 'hometheater' : /soundbar/.test(speakerText) ? 'soundbar' : /subwoofer/.test(speakerText) ? 'subwoofer' : /portable speaker|portable/.test(speakerText) ? 'portablespeaker' : /speaker/.test(speakerText) ? 'bluetoothspeaker' : '';
+          const speakerCategory = ['bluetoothspeaker','portablespeaker','subwoofer','soundbar','hometheater'].includes(typeKey);
+          const subMatch = speakerCategory ? speakerType === typeKey : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => searchable.includes(sub));
+          return parentMatch && subMatch && String(product.brand || '').trim() && !['blisbond','blissbond'].includes(normalize(product.brand));
         }).map(product => String(product.brand).trim())].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
         if (!brands.length) return;
         const nested = document.createElement('div');
