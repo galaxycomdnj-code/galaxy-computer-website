@@ -540,6 +540,15 @@ function productMatchesParentCategory(product,parent){
 }
 function categoryDisplayName(){const value=activeSubcategory||activeCategoryLabel||activeCategoryTerms.join(' / ')||($('productCategoryFilter')?.value||'');return normalizeCategoryText(value)==='monitors'||normalizeCategoryText(value)==='monitor display'?'Monitor':value;}
 function productSpecMap(product){const out={};const data=product.specifications_data&&typeof product.specifications_data==='object'?product.specifications_data:{};Object.entries(data).forEach(([k,v])=>out[normalizeCategoryText(k)]=String(Array.isArray(v)?v.join(', '):v??''));String(product.specifications||'').split(/\\r?\\n/).forEach(line=>{const i=line.indexOf(':');if(i>0){const key=normalizeCategoryText(line.slice(0,i));if(!out[key])out[key]=line.slice(i+1).trim();}});return out;}
+function productMotherboardPlatform(product){
+ const raw=String(product.platform||'').trim().toLowerCase();
+ if(raw.includes('intel'))return 'Intel';
+ if(raw.includes('amd'))return 'AMD';
+ const details=normalizeCategoryText([product.name,product.description,product.subcategory,JSON.stringify(product.specifications_data||{}),product.specifications||''].join(' '));
+ if(/\\b(am4|am5|a320|a520|b350|b450|b550|x370|x470|x570|x670|b650|x870|amd)\\b/.test(details))return 'AMD';
+ if(/\\b(lga ?(1150|1151|1155|1200|1700|1851)|h110|h310|h410|h510|h610|b150|b250|b360|b365|b460|b560|b660|b760|z170|z270|z370|z390|z490|z590|z690|z790|intel)\\b/.test(details))return 'Intel';
+ return '';
+}
 function productRamGeneration(product){const specs=productSpecMap(product);const value=Object.entries(specs).filter(([key])=>['ram type','memory type','memory technology','ram technology'].includes(key)).map(([,v])=>v).join(' ');const text=[product.name,product.description,product.specifications,value].filter(Boolean).join(' ');const match=text.match(/\bDDR\\s*[- ]?([345])\b/i);return match?'DDR'+match[1]:'';}
 function isDesktopRamProduct(product){const specs=productSpecMap(product);const form=Object.entries(specs).filter(([key])=>['form factor','memory form factor'].includes(key)).map(([,v])=>v).join(' ');const text=normalizeCategoryText([product.name,product.description,product.specifications,form].filter(Boolean).join(' '));if(/\b(sodimm|so dimm|laptop|notebook)\b/.test(text))return false;return /\b(desktop|dimm|udimm|rdimm)\b/.test(text)||normalizeCategoryText(product.subcategory)==='ram desktop';}
 function categoryBaseProducts(){
@@ -681,7 +690,7 @@ function renderDynamicSpecFilters(){
  }else if(brandHost&&isMotherboard){
   brands.forEach(brand=>{
    const brandProducts=base.filter(product=>normalizeCategoryText(product.brand)===normalizeCategoryText(brand));
-   const platforms=[...new Set(brandProducts.map(product=>String(product.platform||'').trim()).filter(value=>['Intel','AMD'].includes(value)))].sort();
+   const platforms=[...new Set(brandProducts.map(productMotherboardPlatform).filter(Boolean))].sort();
    if(!platforms.length)return;
    const nested=document.createElement('details');nested.className='filter-group platform-brand-group';
    const summary=document.createElement('summary');summary.textContent=brand;nested.append(summary);
@@ -835,13 +844,14 @@ function filterProducts(term) {
     };
     const allowedTypes=subcategoryAliases[normalizedFilter]||[normalizedFilter];
     const productText=' '+normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '))+' ';
-    const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):(allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' '))||((normalizedFilter==='bluetooth speaker'||normalizedFilter==='portable speaker')&&productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter))));
+    const isAudioAccessoryFilter=['headphone','earphone','earbuds','headset'].includes(normalizedFilter);
+    const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):(allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' '))||(isAudioAccessoryFilter&&productIsHeadphoneAccessory(product))||((normalizedFilter==='bluetooth speaker'||normalizedFilter==='portable speaker')&&productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter))));
     const brandSearchable = normalizeCategoryText([product.brand, product.name].filter(Boolean).join(' '));
     const normalizedBrand = normalizeCategoryText(activeBrandTerm);
 
     const matchesBrand = (!activeBrandTerm || normalizeCategoryText(product.brand) === normalizedBrand) && (!selectedBrandFilters.length || selectedBrandFilters.some(brand => normalizeCategoryText(product.brand) === normalizeCategoryText(brand)));
-    const productPlatform=String(product.platform||(['Intel','AMD'].includes(String(product.brand||''))?product.brand:'')).trim();
-    const matchesPlatform=!selectedPlatformFilters.length||selectedPlatformFilters.some(value=>{const [brand,platform]=value.includes('|')?value.split('|'):['',value];return (!brand||normalizeCategoryText(product.brand)===normalizeCategoryText(brand))&&productPlatform.toLowerCase()===platform.toLowerCase();});const matchesRamGeneration=!selectedRamGeneration||productRamGeneration(product)===selectedRamGeneration;
+    const productPlatform=normalizeCategoryText(productMotherboardPlatform(product)||(['Intel','AMD'].includes(String(product.brand||''))?product.brand:''));
+    const matchesPlatform=!selectedPlatformFilters.length||selectedPlatformFilters.some(value=>{const [brand,platform]=value.includes('|')?value.split('|'):['',value];return (!brand||normalizeCategoryText(product.brand)===normalizeCategoryText(brand))&&productPlatform===normalizeCategoryText(platform);});const matchesRamGeneration=!selectedRamGeneration||productRamGeneration(product)===selectedRamGeneration;
     const price=product.price===null||product.price===undefined||product.price===''?null:Number(product.price);
     const minText=$('filterMinPrice')?.value.trim()||'',maxText=$('filterMaxPrice')?.value.trim()||'';
     const matchesMin=!minText||(price!==null&&Number.isFinite(price)&&price>=Number(minText));
@@ -1171,8 +1181,11 @@ function refreshDesktopCategoryDropdowns(){
         const typeButton=item.querySelector(':scope > .category-item'),brandMenu=item.querySelector(':scope > .category-submenu');
         const type=(typeButton?.childNodes[0]?.textContent||typeButton?.textContent||'').replace(/[+−]/g,'').trim();if(!type)return;
         const nested=document.createElement('div');nested.className='nav-category-nested';
-        const option=document.createElement('a');option.href='#products';option.className='nav-category-type-link';option.textContent=type+'  ›';
-        option.addEventListener('click',event=>{event.preventDefault();const opened=nested.classList.toggle('is-open');dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other=>{if(other!==nested)other.classList.remove('is-open');});option.setAttribute('aria-expanded',String(opened));});nested.append(option);
+        const option=document.createElement('a');option.href='#products';option.className='nav-category-type-link';option.textContent=type;
+        option.addEventListener('click',event=>{event.preventDefault();selectSubcategory(type,label);dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other=>other.classList.remove('is-open'));closeCategoryMenu();});
+        const brandToggle=document.createElement('button');brandToggle.type='button';brandToggle.className='nav-category-brand-toggle';brandToggle.textContent='Brands +';brandToggle.setAttribute('aria-label','Show '+type+' brands');
+        brandToggle.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const opened=nested.classList.toggle('is-open');brandToggle.textContent=opened?'Brands −':'Brands +';brandToggle.setAttribute('aria-expanded',String(opened));dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other=>{if(other!==nested){other.classList.remove('is-open');other.querySelector('.nav-category-brand-toggle')?.setAttribute('aria-expanded','false');}});});
+        nested.append(option,brandToggle);
         if(brandMenu){
           const brands=document.createElement('div');brands.className='nav-category-brand-dropdown';brands.setAttribute('aria-label',type+' brands');
           const isBoard=normalizeCategoryText(type)==='motherboard';
@@ -1282,7 +1295,7 @@ function populateDynamicCategorySubmenus(){
     const allowedValue=value=>{
       const valueKey=normalizeCategoryText(value);
       if(categoryBrandNames.has(valueKey))return false;
-      if(key==='gadget')return !['speaker','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer'].includes(valueKey);
+      if(key==='gadget')return !['speaker','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer','charger'].includes(valueKey);
       if(key==='tv sound'||key==='tv and sound')return ['speaker','speakers','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer'].includes(valueKey);
       if(key==='power'||key==='power and ups')return !['power bank','powerbank','portable charger','power supply'].includes(valueKey);
       return true;
@@ -1310,6 +1323,15 @@ function populateDynamicCategorySubmenus(){
   refreshDesktopCategoryDropdowns();
 }
 refreshDesktopCategoryDropdowns();
+
+document.addEventListener('click',event=>{
+ const nav=document.querySelector('.main-nav .nav-links');
+ if(!nav||nav.contains(event.target))return;
+ nav.querySelectorAll('.nav-category.is-open').forEach(wrapper=>{
+  wrapper.classList.remove('is-open');
+  wrapper.querySelector(':scope > a')?.setAttribute('aria-expanded','false');
+ });
+});
 
 // Keep Gadget and TV & Sound categories discoverable even when product labels vary.
 // Category drawer
@@ -1339,6 +1361,12 @@ categoryDrawer?.addEventListener('click',event=>{
   if(button&&categoryDrawer.contains(button)){
     const target=button.nextElementSibling;
     if(target?.classList.contains('category-submenu')){
+      if(button.classList.contains('category-nested-item')){
+        const nestedGroup=button.closest('.category-nested-group');
+        const type=(button.childNodes[0]?.textContent||button.textContent||'').replace(/[+−]/g,'').trim();
+        const parent=nestedGroup?.closest('.category-group')?.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim();
+        if(type&&parent)selectSubcategory(type,parent);
+      }
       const opened=target.classList.toggle('open');
       button.setAttribute('aria-expanded',String(opened));
       const symbol=button.querySelector('span');if(symbol)symbol.textContent=opened?'−':'+';
