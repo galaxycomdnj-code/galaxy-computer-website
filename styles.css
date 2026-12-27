@@ -3765,3 +3765,49 @@ body.category-filters-hidden .catalog-layout{
   .nav-category-brand-toggle:hover,
   .nav-category-brand-toggle[aria-expanded="true"] { background: #e8e8e8; border-color: #bdbdbd; }
 }
+
+/* Final compact desktop category menu typography — Tech Land inspired. */
+@media (min-width: 761px) {
+  .site-header .nav-category-dropdown,
+  .product-page .site-header .nav-category-dropdown {
+    min-width: 205px !important;
+    max-width: 245px !important;
+    padding: 7px !important;
+    gap: 2px !important;
+    border-radius: 0 0 7px 7px !important;
+  }
+  .site-header .nav-category-dropdown > a,
+  .site-header .nav-category-dropdown .nav-category-type-link,
+  .product-page .site-header .nav-category-dropdown > a,
+  .product-page .site-header .nav-category-dropdown .nav-category-type-link {
+    min-height: 29px !important;
+    padding: 6px 9px !important;
+    border-radius: 4px !important;
+    font-family: Arial, 'Sora', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    letter-spacing: 0 !important;
+  }
+  .site-header .nav-category-brand-dropdown,
+  .product-page .site-header .nav-category-brand-dropdown {
+    min-width: 175px !important;
+    max-width: 220px !important;
+    padding: 7px !important;
+    gap: 2px !important;
+    border-radius: 6px !important;
+  }
+  .site-header .nav-category-brand-dropdown a,
+  .product-page .site-header .nav-category-brand-dropdown a {
+    min-height: 27px !important;
+    padding: 5px 8px !important;
+    font-family: Arial, 'Sora', sans-serif !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+  }
+  .site-header .nav-category-nested > .nav-category-type-link::after {
+    font-size: 15px !important;
+    margin-left: 9px !important;
+  }
+}
