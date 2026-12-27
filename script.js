@@ -1234,6 +1234,7 @@ function refreshDesktopCategoryDropdowns(){
       }else{const a=document.createElement('a');a.href='#products';a.textContent=item.textContent.trim();a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(a.textContent.trim(),label);closeCategoryMenu();});dropdown.append(a);}
     });
     dropdown.classList.toggle('has-many-items',dropdown.children.length>=8);
+    dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands=>brands.classList.toggle('has-many-brands',brands.querySelectorAll('a').length>=8));
   });
 }
 const categoryBrandNames=new Set([
