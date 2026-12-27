@@ -525,7 +525,7 @@ function productMatchesParentCategory(product,parent){
  if(key==='gadget')return category!=='gaming'&&!isSpeaker&&!isGamingHeadset&&!isCasing&&(isHeadphone||isPowerBank||category==='gadget'||/\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(productText));
  if(key==='gaming')return category==='gaming'||isGamingHeadset;
  if(key==='components')return category==='components'||isCasing||['ram','storage'].includes(category);
- if(key==='power'||key==='power and ups')return !isPowerBank&&!isCasing&&!isBlissbond&&(category==='power'||category==='power and ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(productText));
+ if(['power','power and ups','power ups'].includes(key))return !isPowerBank&&!isCasing&&!isBlissbond&&(category==='power'||category==='power and ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(productText));
  if(key==='accessories')return (category==='accessories'||subcategory==='accessories'||category==='accessory')&&!isCable&&!/\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(productText);
  if(['phone and tab','phone tab','phone & tab'].includes(key))return ['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab'].includes(category)||/\b(used phone|pre owned phone|pre-owned phone|new phone|feature phone|smartphone|tablet)\b/.test(productText);
  if(key==='laptop')return ['laptop','notebook'].includes(category)||/\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(productText);
@@ -538,8 +538,8 @@ function productMatchesParentCategory(product,parent){
   components:['components','ram','storage'],
   'printer and office':['printer','printer office','printer and office','office'],
   printer:['printer','printer office','printer and office','office'],
-  'cables and converters':['cables and converters','cables converter','cable','converter','accessories'],
-  cables:['cables and converters','cables converter','cable','converter','accessories']
+  'cables and converters':['cables and converters','cables converter','cable','converter'],
+  cables:['cables and converters','cables converter','cable','converter']
  };
  const allowed=aliases[key]||[key];
  if(allowed.includes(category))return true;
@@ -660,7 +660,7 @@ function resetCategoryLanding(){
  renderDynamicSpecFilters();filterProducts('');
 }
 document.querySelectorAll('a[href="#home"]').forEach(link=>link.addEventListener('click',()=>resetCategoryLanding()));
-function setCategoryLanding(key,label,parentCategory){const categoryNames={laptop:'Laptop',desktop:'Desktop',monitor:'Monitor',components:'Components',ram:'RAM',storage:'Storage',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound',gadget:'Gadget','home appliances':'Home Appliances','pos terminal':'POS Terminal','phone and tab':'Phone & Tab'};const aliases={laptop:['laptop','notebook'],desktop:['desktop','pc'],monitor:['monitor'],processor:['processor','cpu'],ram:['ram','memory'],ssd:['ssd','solid state'],graphics:['graphics','gpu','vga'],accessories:['accessory','accessories','keyboard','mouse','headphone'],software:['software','operating system'],components:['components','motherboard','processor','graphics','ram','ssd','casing'],gaming:['gaming'],networking:['network','router','switch'],printer:['printer','scanner'],power:['ups','power supply'],cctv:['cctv','security'],cables:['cable','converter'],tv:['tv','sound'],gadget:['gadget','smart watch','earbuds'],'home appliances':['home appliances','appliances'],'pos terminal':['pos terminal','pos'],'phone and tab':['phone','phones','mobile','smartphone','tablet','tab']};setMobileFilterOpen(false);activeCategoryLabel=label||key;activeCategoryParent=parentCategory||categoryNames[key]||'';activeCategoryTerms=[];activeSubcategory='';activeBrandTerm='';selectedSpecificationFilters={};selectedBrandFilters=[];selectedRamGeneration='';if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth',block:'start'});}
+function setCategoryLanding(key,label,parentCategory){const categoryNames={laptop:'Laptop',desktop:'Desktop',monitor:'Monitor',components:'Components',ram:'RAM',storage:'Storage',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS','power ups':'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound',gadget:'Gadget','home appliances':'Home Appliances','pos terminal':'POS Terminal','phone and tab':'Phone & Tab'};const aliases={laptop:['laptop','notebook'],desktop:['desktop','pc'],monitor:['monitor'],processor:['processor','cpu'],ram:['ram','memory'],ssd:['ssd','solid state'],graphics:['graphics','gpu','vga'],accessories:['accessory','accessories','keyboard','mouse','headphone'],software:['software','operating system'],components:['components','motherboard','processor','graphics','ram','ssd','casing'],gaming:['gaming'],networking:['network','router','switch'],printer:['printer','scanner'],power:['ups','power supply'],'power ups':['ups','power supply'],cctv:['cctv','security'],cables:['cable','converter'],tv:['tv','sound'],gadget:['gadget','smart watch','earbuds'],'home appliances':['home appliances','appliances'],'pos terminal':['pos terminal','pos'],'phone and tab':['phone','phones','mobile','smartphone','tablet','tab']};setMobileFilterOpen(false);activeCategoryLabel=label||key;activeCategoryParent=parentCategory||categoryNames[key]||'';activeCategoryTerms=[];activeSubcategory='';activeBrandTerm='';selectedSpecificationFilters={};selectedBrandFilters=[];selectedRamGeneration='';if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth',block:'start'});}
 function selectSubcategory(term,parentCategory) {
   setMobileFilterOpen(false);
   activeSubcategory = String(term || '').trim();
@@ -1312,7 +1312,7 @@ function populateDynamicCategorySubmenus(){
         .filter(value=>{
           const valueKey=normalizeCategoryText(value);
           if(!value||knownTypes.has(valueKey)||categoryBrandNames.has(valueKey))return false;
-          if((key==='power'||key==='power and ups')&&['power supply','power bank','portable charger'].includes(valueKey))return false;
+          if(['power','power and ups','power ups'].includes(key)&&['power supply','power bank','portable charger','blissbond'].includes(valueKey))return false;
           return true;
         })
       )].sort((a,b)=>a.localeCompare(b));
@@ -1329,7 +1329,7 @@ function populateDynamicCategorySubmenus(){
       if(categoryBrandNames.has(valueKey))return false;
       if(key==='gadget')return !['speaker','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer','charger'].includes(valueKey);
       if(key==='tv sound'||key==='tv and sound')return ['speaker','speakers','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer'].includes(valueKey);
-      if(key==='power'||key==='power and ups')return !['power bank','powerbank','portable charger','power supply'].includes(valueKey);
+      if(['power','power and ups','power ups'].includes(key))return !['power bank','powerbank','portable charger','power supply','blissbond'].includes(valueKey);
       return true;
     };
     submenu.querySelectorAll(':scope > a').forEach(anchor=>{const value=anchor.textContent.trim();if(value&&allowedValue(value))values.set(normalizeCategoryText(value),value);});
