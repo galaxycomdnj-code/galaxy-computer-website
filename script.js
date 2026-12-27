@@ -735,7 +735,7 @@ function renderDynamicSpecFilters(){
   }
  }else if(brandHost&&brands.length){
   const group=document.createElement('details');group.className='filter-group';group.open=true;
-  const heading=document.createElement('summary');heading.textContent='Brand';group.append(heading);
+  const heading=document.createElement('summary');heading.textContent='Brands';group.append(heading);
   brands.forEach(brand=>{
    const label=document.createElement('label'),input=document.createElement('input');
    input.type='checkbox';input.value=brand;input.checked=selectedBrandFilters.includes(brand);
@@ -1467,3 +1467,18 @@ if (new URLSearchParams(window.location.search).get('buyNow') === '1') {
   cleanUrl.searchParams.delete('buyNow');
   window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
 }
+
+
+function clearCatalogSidebarFilters(){
+  ['filterMinPrice','filterMaxPrice'].forEach(id=>{const input=$(id);if(input)input.value='';});
+  const minRange=$('filterMinRange'),maxRange=$('filterMaxRange');
+  if(minRange&&maxRange){minRange.value=minRange.min;maxRange.value=maxRange.max;}
+  document.querySelectorAll('.stock-filter').forEach(input=>input.checked=false);
+  selectedBrandFilters=[];selectedPlatformFilters=[];selectedSpecificationFilters={};selectedRamGeneration='';
+  activeBrandTerm='';
+  if($('filterMinRangeValue')&&minRange)$('filterMinRangeValue').textContent='৳ '+Number(minRange.value).toLocaleString('en-BD');
+  if($('filterMaxRangeValue')&&maxRange)$('filterMaxRangeValue').textContent='৳ '+Number(maxRange.value).toLocaleString('en-BD');
+  renderDynamicSpecFilters();
+  filterProducts($('productSearch')?.value||'');
+}
+['filterClearAll','filterClearAllBottom'].forEach(id=>$(id)?.addEventListener('click',clearCatalogSidebarFilters));
