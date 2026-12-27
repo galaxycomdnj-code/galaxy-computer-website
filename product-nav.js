@@ -59,6 +59,7 @@
       }
     });
     wrapper.append(dropdown);
+    dropdown.classList.toggle('has-many-items', dropdown.children.length >= 8);
   });
 })();
 
