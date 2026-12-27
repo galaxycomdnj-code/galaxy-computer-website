@@ -74,7 +74,25 @@
     });
     wrapper.append(dropdown);
     dropdown.classList.toggle('has-many-items', dropdown.children.length >= 8);
-    dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => brands.classList.toggle('has-many-brands', brands.querySelectorAll('a').length >= 8));
+    dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => {
+      const nested = brands.closest('.nav-category-nested');
+      const type = normalize(nested?.querySelector(':scope > .nav-category-type-link')?.textContent || '');
+      if (type === 'monitor') brands.querySelectorAll('a').forEach(a => { if (normalize(a.textContent) === 'valutio') a.remove(); });
+      brands.classList.toggle('has-many-brands', brands.querySelectorAll('a').length >= 8);
+    });
+    dropdown.querySelectorAll('.nav-category-nested').forEach(nested => {
+      const placeFlyout = () => {
+        const flyout = nested.querySelector(':scope > .nav-category-brand-dropdown');
+        if (!flyout) return;
+        requestAnimationFrame(() => {
+          const parentRect = nested.getBoundingClientRect();
+          const flyoutWidth = flyout.getBoundingClientRect().width || flyout.offsetWidth || 220;
+          flyout.classList.toggle('opens-left', parentRect.right + flyoutWidth + 8 > window.innerWidth);
+        });
+      };
+      nested.addEventListener('mouseenter', placeFlyout);
+      nested.addEventListener('focusin', placeFlyout);
+    });
   });
 })();
 
