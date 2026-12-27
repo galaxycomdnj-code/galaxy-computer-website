@@ -126,11 +126,10 @@
   }).then(response => response.ok ? response.json() : []).then(products => {
     if (!Array.isArray(products)) return;
     const parentAliases = {
-      networking:['networking','network'], 'printer and office':['printer and office','printer office','printer'],
-      'power and ups':['power and ups','power ups','power'], gaming:['gaming'],
-      'cctv and security':['cctv and security','cctv security','cctv'],
-      'cables and converters':['cables and converters','cables converter','cables'],
-      'tv and sound':['tv and sound','tv sound','tv'], gadget:['gadget']
+      networking:['networking','network'], printer:['printer','printeroffice','printerandoffice'],
+      power:['power','powerups','powerandups'], gaming:['gaming'],
+      cctv:['cctv','cctvsecurity','cctvandsecurity'], cables:['cables','cablesandconverters','cablesconverter'],
+      tv:['tv','tvsound','tvandsound'], gadget:['gadget']
     };
     const subAliases = {
       'smart watch':['smart watch','smartwatch','watch'],
