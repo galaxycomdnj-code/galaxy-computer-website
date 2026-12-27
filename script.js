@@ -1231,7 +1231,50 @@ function refreshDesktopCategoryDropdowns(){
           if(brands.childElementCount)nested.append(brands);
         }
         dropdown.append(nested);
-      }else{const value=item.textContent.trim();if(['blisbond','blissbond'].includes(normalizeCategoryText(value)))return;const a=document.createElement('a');a.href='#products';a.textContent=value;a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(a.textContent.trim(),label);closeCategoryMenu();});dropdown.append(a);}
+      }else{
+        const value=item.textContent.trim();
+        if(['blisbond','blissbond'].includes(normalizeCategoryText(value)))return;
+        const typeKey=normalizeCategoryText(value),parentKey=normalizeCategoryText(label);
+        const parentAliases={
+          networking:['networking','network'], 'printer and office':['printer and office','printer office','printer'],
+          'power and ups':['power and ups','power ups','power'], gaming:['gaming'],
+          'cctv and security':['cctv and security','cctv security','cctv'],
+          'cables and converters':['cables and converters','cables converter','cables'],
+          'tv and sound':['tv and sound','tv sound','tv'], gadget:['gadget']
+        };
+        const acceptedParents=parentAliases[parentKey]||[parentKey];
+        const subAliases={'smart watch':['smart watch','smartwatch','watch'],'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],'headphone':['headphone','headphones','headset'],'earphone':['earphone','earphones'],'earbuds':['earbuds','earbud','airpods','airpod']};
+        const acceptedSubs=subAliases[typeKey]||[typeKey];
+        const matchingProducts=productsCache.filter(product=>{
+          const categoryKey=normalizeCategoryText(product.category);
+          const parentMatch=productMatchesParentCategory(product,label)||acceptedParents.includes(categoryKey);
+          const actualSub=normalizeCategoryText(product.subcategory);
+          const nameKey=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
+          const subMatch=acceptedSubs.includes(actualSub)||acceptedSubs.some(sub=>nameKey.includes(sub));
+          return parentMatch&&subMatch&&String(product.brand||'').trim();
+        });
+        const brands=[...new Set(matchingProducts.map(product=>String(product.brand).trim()))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+        if(!brands.length){
+          const a=document.createElement('a');a.href='#products';a.textContent=value;
+          a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(value,label);closeCategoryMenu();});
+          dropdown.append(a);return;
+        }
+        const nested=document.createElement('div');nested.className='nav-category-nested nav-category-dynamic-brands';
+        const option=document.createElement('a');option.href='#products';option.className='nav-category-type-link';option.textContent=value;
+        option.addEventListener('click',event=>{event.preventDefault();selectSubcategory(value,label);closeCategoryMenu();});
+        const brandMenu=document.createElement('div');brandMenu.className='nav-category-brand-dropdown';brandMenu.setAttribute('aria-label',value+' brands');
+        brands.forEach(brand=>{
+          const a=document.createElement('a');a.href='#products';a.textContent=brand;
+          a.addEventListener('click',event=>{
+            event.preventDefault();activeSubcategory=value;activeCategoryParent=label;activeCategoryLabel=value;activeBrandTerm=brand;
+            selectedPlatformFilters=[];selectedRamGeneration='';selectedSpecificationFilters={};activeCategoryTerms=[];
+            if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';
+            renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});closeCategoryMenu();
+          });
+          brandMenu.append(a);
+        });
+        nested.append(option,brandMenu);dropdown.append(nested);
+      }
     });
     dropdown.classList.toggle('has-many-items',dropdown.children.length>=8);
     dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands=>{
