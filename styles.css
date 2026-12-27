@@ -4142,3 +4142,18 @@ body.category-filters-hidden .catalog-layout{
     border-radius: 6px 0 0 6px !important;
   }
 }
+
+
+/* Pin desktop category dropdowns to the viewport and clamp their horizontal position. */
+@media (min-width: 761px) {
+  .site-header .main-nav .nav-category-dropdown.viewport-fit,
+  .product-page .site-header .main-nav .nav-category-dropdown.viewport-fit {
+    position: fixed !important;
+    right: auto !important;
+    margin-left: 0 !important;
+    transform: none !important;
+    max-width: calc(100vw - 16px) !important;
+    box-sizing: border-box !important;
+    z-index: 150 !important;
+  }
+}
