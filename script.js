@@ -1138,18 +1138,7 @@ function refreshDesktopCategoryDropdowns(){
     if(!label||!submenu)return;
     const link=[...nav.querySelectorAll('a[data-nav-category]')].find(a=>normalizeCategoryText(a.dataset.navCategory)===normalizeCategoryText(label)||normalizeCategoryText(a.textContent)===normalizeCategoryText(label));
     if(!link)return;
-    if(normalizeCategoryText(label)==='components'&&!link.dataset.componentsLandingBound){
-      link.dataset.componentsLandingBound='true';
-      link.addEventListener('click',event=>{
-        event.preventDefault();
-        setCategoryLanding('components','Components');
-      });
-    }
-    let wrapper=link.closest('.nav-category');
-    if(!wrapper){wrapper=document.createElement('div');wrapper.className='nav-category';link.parentNode.insertBefore(wrapper,link);wrapper.append(link);}
-    let dropdown=wrapper.querySelector('.nav-category-dropdown');
-    if(!dropdown){dropdown=document.createElement('div');dropdown.className='nav-category-dropdown';wrapper.append(dropdown);}
-    if(!link.dataset.categoryDropdownClickBound && normalizeCategoryText(label)!=='components'){
+    if(!link.dataset.categoryDropdownClickBound){
       link.dataset.categoryDropdownClickBound='true';
       link.setAttribute('aria-haspopup','true');
       link.setAttribute('aria-expanded','false');
@@ -1166,6 +1155,11 @@ function refreshDesktopCategoryDropdowns(){
         link.setAttribute('aria-expanded',String(opened));
       });
     }
+    let wrapper=link.closest('.nav-category');
+    if(!wrapper){wrapper=document.createElement('div');wrapper.className='nav-category';link.parentNode.insertBefore(wrapper,link);wrapper.append(link);}
+    let dropdown=wrapper.querySelector('.nav-category-dropdown');
+    if(!dropdown){dropdown=document.createElement('div');dropdown.className='nav-category-dropdown';wrapper.append(dropdown);}
+
     dropdown.replaceChildren();dropdown.setAttribute('aria-label',label+' subcategories');
     [...submenu.querySelectorAll(':scope > a, :scope > .category-nested-group')].forEach(item=>{
       if(item.classList.contains('category-nested-group')){
@@ -1189,6 +1183,9 @@ function refreshDesktopCategoryDropdowns(){
     dropdown.classList.toggle('has-many-items',dropdown.children.length>=8);
   });
 }
+const categoryBrandNames=new Set([
+ 'blissbond','hikvision','value top','valutop','dahua','casaing','casing','intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','golden field','kingston','adata','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','dell','hp','lenovo','apple','microsoft','huawei','acer','razer','logitech','a4tech','rapoo','fantech','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','cp plus','uniview'
+].map(value=>normalizeCategoryText(value)));
 function populateDynamicCategorySubmenus(){
   const list=$('categoryList');
   if(!list) return;
@@ -1222,7 +1219,7 @@ function populateDynamicCategorySubmenus(){
         const isMotherboard=normalizeCategoryText(type)==='motherboard';
         const brands=isProcessor?['Intel','AMD']:[...new Set(allProductsCache
           .filter(product=>
-            normalizeCategoryText(product.category)===key &&
+            productMatchesParentCategory(product,group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||key) &&
             normalizeCategoryText(product.subcategory)===normalizeCategoryText(type) &&
             String(product.brand||'').trim()
           )
@@ -1260,9 +1257,14 @@ function populateDynamicCategorySubmenus(){
       }));
       const parentLabel=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
       const extraTypes=[...new Set(allProductsCache
-        .filter(product=>normalizeCategoryText(product.category)===key)
+        .filter(product=>productMatchesParentCategory(product,parentLabel))
         .map(product=>String(product.subcategory||'').trim())
-        .filter(value=>value&&!knownTypes.has(normalizeCategoryText(value)))
+        .filter(value=>{
+          const valueKey=normalizeCategoryText(value);
+          if(!value||knownTypes.has(valueKey)||categoryBrandNames.has(valueKey))return false;
+          if((key==='power'||key==='power and ups')&&['power supply','power bank','portable charger'].includes(valueKey))return false;
+          return true;
+        })
       )].sort((a,b)=>a.localeCompare(b));
       extraTypes.forEach(value=>{
         const anchor=document.createElement('a');anchor.href='#products';anchor.className='category-dynamic-subcategory';anchor.textContent=value;
@@ -1274,9 +1276,10 @@ function populateDynamicCategorySubmenus(){
     const values=new Map();
     const allowedValue=value=>{
       const valueKey=normalizeCategoryText(value);
+      if(categoryBrandNames.has(valueKey))return false;
       if(key==='gadget')return !['speaker','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer'].includes(valueKey);
       if(key==='tv sound'||key==='tv and sound')return ['speaker','speakers','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer'].includes(valueKey);
-      if(key==='power'||key==='power and ups')return !['power bank','powerbank','portable charger'].includes(valueKey);
+      if(key==='power'||key==='power and ups')return !['power bank','powerbank','portable charger','power supply'].includes(valueKey);
       return true;
     };
     submenu.querySelectorAll(':scope > a').forEach(anchor=>{const value=anchor.textContent.trim();if(value&&allowedValue(value))values.set(normalizeCategoryText(value),value);});
