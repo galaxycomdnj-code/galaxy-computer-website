@@ -1264,6 +1264,26 @@ function refreshDesktopCategoryDropdowns(){
       nested.addEventListener('mouseenter',placeFlyout);
       nested.addEventListener('focusin',placeFlyout);
     });
+    const placeCategoryDropdown=()=>{
+      requestAnimationFrame(()=>{
+        const rect=wrapper.getBoundingClientRect();
+        const oldDisplay=dropdown.style.display,oldVisibility=dropdown.style.visibility;
+        if(getComputedStyle(dropdown).display==='none'){
+          dropdown.style.visibility='hidden';
+          dropdown.style.display='flex';
+        }
+        const measured=dropdown.getBoundingClientRect();
+        const width=Math.min(Math.max(measured.width,dropdown.offsetWidth,dropdown.scrollWidth,230),document.documentElement.clientWidth-16);
+        const left=Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-width-8));
+        dropdown.style.display=oldDisplay;
+        dropdown.style.visibility=oldVisibility;
+        dropdown.style.left=left+'px';
+        dropdown.style.top=rect.bottom+'px';
+        dropdown.classList.add('viewport-fit');
+      });
+    };
+    wrapper.addEventListener('mouseenter',placeCategoryDropdown);
+    wrapper.addEventListener('focusin',placeCategoryDropdown);
   });
 }
 const categoryBrandNames=new Set([
@@ -1368,6 +1388,7 @@ function populateDynamicCategorySubmenus(){
       if(categoryBrandNames.has(valueKey))return false;
       if(key==='gadget')return !['speaker','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer','charger'].includes(valueKey);
       if(key==='tv sound'||key==='tv and sound')return ['speaker','speakers','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer'].includes(valueKey);
+      if(key.includes('cables')&&key.includes('converters'))return !['power supply','power supplies'].includes(valueKey);
       if(['power','power and ups','power ups'].includes(key))return !['power bank','powerbank','portable charger','power supply','blissbond','blisbond'].includes(valueKey);
       return true;
     };
