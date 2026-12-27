@@ -545,8 +545,8 @@ function productMotherboardPlatform(product){
  if(raw.includes('intel'))return 'Intel';
  if(raw.includes('amd'))return 'AMD';
  const details=normalizeCategoryText([product.name,product.description,product.subcategory,JSON.stringify(product.specifications_data||{}),product.specifications||''].join(' '));
- if(/\\b(am4|am5|a320|a520|b350|b450|b550|x370|x470|x570|x670|b650|x870|amd)\\b/.test(details))return 'AMD';
- if(/\\b(lga ?(1150|1151|1155|1200|1700|1851)|h110|h310|h410|h510|h610|b150|b250|b360|b365|b460|b560|b660|b760|z170|z270|z370|z390|z490|z590|z690|z790|intel)\\b/.test(details))return 'Intel';
+ if(/\b(am4|am5|a320|a520|b350|b450|b550|x370|x470|x570|x670|b650|x870|amd)\b/.test(details))return 'AMD';
+ if(/\b(lga ?(1150|1151|1155|1200|1700|1851)|h110|h310|h410|h510|h610|b150|b250|b360|b365|b460|b560|b660|b760|z170|z270|z370|z390|z490|z590|z690|z790|intel)\b/.test(details))return 'Intel';
  return '';
 }
 function productRamGeneration(product){const specs=productSpecMap(product);const value=Object.entries(specs).filter(([key])=>['ram type','memory type','memory technology','ram technology'].includes(key)).map(([,v])=>v).join(' ');const text=[product.name,product.description,product.specifications,value].filter(Boolean).join(' ');const match=text.match(/\bDDR\\s*[- ]?([345])\b/i);return match?'DDR'+match[1]:'';}
@@ -648,7 +648,7 @@ function resetCategoryLanding(){
  renderDynamicSpecFilters();filterProducts('');
 }
 document.querySelectorAll('a[href="#home"]').forEach(link=>link.addEventListener('click',()=>resetCategoryLanding()));
-function setCategoryLanding(key,label,parentCategory){const categoryNames={laptop:'Laptop',desktop:'Desktop',monitor:'Monitor',components:'Components',ram:'RAM',storage:'Storage',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound'};const aliases={laptop:['laptop','notebook'],desktop:['desktop','pc'],monitor:['monitor'],processor:['processor','cpu'],ram:['ram','memory'],ssd:['ssd','solid state'],graphics:['graphics','gpu','vga'],accessories:['accessory','accessories','keyboard','mouse','headphone'],software:['software','operating system'],components:['components','motherboard','processor','graphics','ram','ssd','casing'],gaming:['gaming'],networking:['network','router','switch'],printer:['printer','scanner'],power:['ups','power supply'],cctv:['cctv','security'],cables:['cable','converter'],tv:['tv','sound'],gadget:['gadget','smart watch','earbuds']};setMobileFilterOpen(false);activeCategoryLabel=label||key;activeCategoryParent=parentCategory||categoryNames[key]||'';activeCategoryTerms=[];activeSubcategory='';activeBrandTerm='';selectedSpecificationFilters={};selectedBrandFilters=[];selectedRamGeneration='';if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth',block:'start'});}
+function setCategoryLanding(key,label,parentCategory){const categoryNames={laptop:'Laptop',desktop:'Desktop',monitor:'Monitor',components:'Components',ram:'RAM',storage:'Storage',accessories:'Accessories',networking:'Networking',printer:'Printer & Office',power:'Power & UPS',gaming:'Gaming',software:'Software',cctv:'CCTV & Security',cables:'Cables & Converters',tv:'TV & Sound',gadget:'Gadget','home appliances':'Home Appliances','pos terminal':'POS Terminal'};const aliases={laptop:['laptop','notebook'],desktop:['desktop','pc'],monitor:['monitor'],processor:['processor','cpu'],ram:['ram','memory'],ssd:['ssd','solid state'],graphics:['graphics','gpu','vga'],accessories:['accessory','accessories','keyboard','mouse','headphone'],software:['software','operating system'],components:['components','motherboard','processor','graphics','ram','ssd','casing'],gaming:['gaming'],networking:['network','router','switch'],printer:['printer','scanner'],power:['ups','power supply'],cctv:['cctv','security'],cables:['cable','converter'],tv:['tv','sound'],gadget:['gadget','smart watch','earbuds'],'home appliances':['home appliances','appliances'],'pos terminal':['pos terminal','pos']};setMobileFilterOpen(false);activeCategoryLabel=label||key;activeCategoryParent=parentCategory||categoryNames[key]||'';activeCategoryTerms=[];activeSubcategory='';activeBrandTerm='';selectedSpecificationFilters={};selectedBrandFilters=[];selectedRamGeneration='';if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth',block:'start'});}
 function selectSubcategory(term,parentCategory) {
   setMobileFilterOpen(false);
   activeSubcategory = String(term || '').trim();
@@ -1159,6 +1159,10 @@ function refreshDesktopCategoryDropdowns(){
       link.setAttribute('aria-expanded','false');
       link.addEventListener('click',event=>{
         event.preventDefault();
+        if(!wrapper.querySelector(':scope > .nav-category-dropdown')?.children.length){
+          setCategoryLanding(normalizeCategoryText(label),label);
+          return;
+        }
         const opened=!wrapper.classList.contains('is-open');
         nav.querySelectorAll('.nav-category.is-open').forEach(other=>{
           if(other!==wrapper){
@@ -1326,7 +1330,7 @@ refreshDesktopCategoryDropdowns();
 
 document.addEventListener('click',event=>{
  const nav=document.querySelector('.main-nav .nav-links');
- if(!nav||nav.contains(event.target))return;
+ if(!nav||event.target.closest('.nav-category'))return;
  nav.querySelectorAll('.nav-category.is-open').forEach(wrapper=>{
   wrapper.classList.remove('is-open');
   wrapper.querySelector(':scope > a')?.setAttribute('aria-expanded','false');
@@ -1361,6 +1365,8 @@ categoryDrawer?.addEventListener('click',event=>{
   if(button&&categoryDrawer.contains(button)){
     const target=button.nextElementSibling;
     if(target?.classList.contains('category-submenu')){
+      const parentLabel=button.textContent.replace(/[+−]/g,'').trim();
+      if(['home appliances','pos terminal'].includes(normalizeCategoryText(parentLabel)))setCategoryLanding(normalizeCategoryText(parentLabel),parentLabel);
       if(button.classList.contains('category-nested-item')){
         const nestedGroup=button.closest('.category-nested-group');
         const type=(button.childNodes[0]?.textContent||button.textContent||'').replace(/[+−]/g,'').trim();
