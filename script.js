@@ -575,9 +575,6 @@ function categoryBaseProducts(){
   const audioAccessoryAliases=['headphone','headphones','headset','earphone','earphones','earbud','earbuds','airpod','airpods','neckband'];
   const subAliases={
    'smart watch':['smart watch','smartwatch','watch'],
-   'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],
-   'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],
-   'speaker':['speaker','speakers','bluetooth speaker','portable speaker'],
    'headphone':audioAccessoryAliases,'earphone':audioAccessoryAliases,'earbuds':audioAccessoryAliases,'headset':audioAccessoryAliases
   };
   const allowedSubs=subAliases[subKey]||[subKey];
@@ -587,9 +584,11 @@ function categoryBaseProducts(){
     sub=actualSub==='ram'&&isDesktopRamProduct(p);
    }else if(['ram laptop','laptop ram'].includes(subKey)){
     sub=actualSub==='ram'&&!isDesktopRamProduct(p);
+   }else if(subKey==='bluetooth speaker'||subKey==='portable speaker'||subKey==='subwoofer'||subKey==='soundbar'||subKey==='home theater'){
+    sub=productIsSpeaker(p)&&normalizeCategoryText(productSpeakerSubcategory(p))===subKey;
    }else{
     const searchableName=' '+normalizeCategoryText([p.name,p.description].filter(Boolean).join(' '))+' ';
-    sub=allowedSubs.includes(actualSub)||allowedSubs.some(term=>searchableName.includes(' '+term+' '))||((subKey==='bluetooth speaker'||subKey==='portable speaker')&&productIsSpeaker(p)&&(subKey===normalizeCategoryText(productSpeakerSubcategory(p))));
+    sub=allowedSubs.includes(actualSub)||allowedSubs.some(term=>searchableName.includes(' '+term+' '));
    }
   }
   const classification=normalizeCategoryText([p.category,p.subcategory,p.name,p.description].filter(Boolean).join(' '));
@@ -1253,7 +1252,7 @@ function refreshDesktopCategoryDropdowns(){
           const subMatch=acceptedSubs.includes(actualSub)||acceptedSubs.some(sub=>nameKey.includes(sub));
           return parentMatch&&subMatch&&String(product.brand||'').trim();
         });
-        const brands=[...new Set(matchingProducts.map(product=>String(product.brand).trim()))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+        const brands=[...new Set(matchingProducts.map(product=>String(product.brand).trim()).filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
         if(!brands.length){
           const a=document.createElement('a');a.href='#products';a.textContent=value;
           a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(value,label);closeCategoryMenu();});
