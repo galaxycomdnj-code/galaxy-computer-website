@@ -3683,8 +3683,6 @@ body.category-filters-hidden .catalog-layout{
   .site-header .main-nav .nav-links > .nav-category > .nav-category-dropdown.has-many-items {
     display: none !important;
   }
-  .site-header .main-nav .nav-links > .nav-category:hover > .nav-category-dropdown.has-many-items,
-  .site-header .main-nav .nav-links > .nav-category:focus-within > .nav-category-dropdown.has-many-items,
   .site-header .main-nav .nav-links > .nav-category.is-open > .nav-category-dropdown.has-many-items {
     display: grid !important;
   }
