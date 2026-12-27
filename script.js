@@ -1246,8 +1246,19 @@ function refreshDesktopCategoryDropdowns(){
         if(!flyout)return;
         requestAnimationFrame(()=>{
           const parentRect=nested.getBoundingClientRect();
-          const flyoutWidth=flyout.getBoundingClientRect().width||flyout.offsetWidth||220;
-          flyout.classList.toggle('opens-left',parentRect.right+flyoutWidth+8>window.innerWidth);
+          const oldDisplay=flyout.style.display;
+          const oldVisibility=flyout.style.visibility;
+          if(getComputedStyle(flyout).display==='none'){
+            flyout.style.visibility='hidden';
+            flyout.style.display=flyout.classList.contains('has-many-brands')?'grid':'flex';
+          }
+          const flyoutRect=flyout.getBoundingClientRect();
+          const cssWidth=parseFloat(getComputedStyle(flyout).width)||0;
+          const flyoutWidth=Math.max(flyoutRect.width,flyout.offsetWidth,flyout.scrollWidth,cssWidth,220);
+          flyout.style.display=oldDisplay;
+          flyout.style.visibility=oldVisibility;
+          const openLeft=parentRect.right+flyoutWidth+12>document.documentElement.clientWidth;
+          flyout.classList.toggle('opens-left',openLeft);
         });
       };
       nested.addEventListener('mouseenter',placeFlyout);
