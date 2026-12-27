@@ -513,9 +513,14 @@ function productMatchesParentCategory(product,parent){
  const isSpeaker=productIsSpeaker(product);
  const isHeadphone=productIsHeadphoneAccessory(product);
  const isPowerBank=productIsPowerBank(product);
- // Explicit category ownership overrides stale/legacy database category labels.
- if(key==='gadget')return !isSpeaker&&(isHeadphone||isPowerBank||category==='gadget'||/\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(' '+sub+' '+name+' '));
- if(key==='power'||key==='power and ups')return !isPowerBank&&(category==='power'||category==='power and ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(' '+sub+' '+name+' '));
+ const productText=' '+sub+' '+name+' ';
+ const isGamingHeadset=/\b(gaming headset|gaming headphone|gaming headphones)\b/.test(productText);
+ const isCasing=/\b(casing|pc case|computer case)\b/.test(productText);
+ // Each subcategory has one parent: gaming headsets belong to Gaming; casing belongs to Components.
+ if(key==='gadget')return !isSpeaker&&!isGamingHeadset&&!isCasing&&(isHeadphone||isPowerBank||category==='gadget'||/\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(productText));
+ if(key==='gaming')return category==='gaming'||isGamingHeadset;
+ if(key==='components')return category==='components'||isCasing||['ram','storage'].includes(category);
+ if(key==='power'||key==='power and ups')return !isPowerBank&&(category==='power'||category==='power and ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(productText));
  if(key==='tv sound'||key==='tv and sound')return isSpeaker;
  const aliases={
   desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],
