@@ -3820,8 +3820,8 @@ body.category-filters-hidden .catalog-layout{
     display: none !important;
     grid-template-columns: repeat(2, minmax(180px, 1fr)) !important;
     align-content: start !important;
-    width: min(560px, calc(100vw - 32px)) !important;
-    min-width: min(430px, calc(100vw - 32px)) !important;
+    width: min(520px, calc(100vw - 32px)) !important;
+    min-width: min(400px, calc(100vw - 32px)) !important;
     max-width: calc(100vw - 32px) !important;
     max-height: none !important;
     height: auto !important;
