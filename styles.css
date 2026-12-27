@@ -4127,3 +4127,16 @@ body.category-filters-hidden .catalog-layout{
     box-sizing: border-box !important;
   }
 }
+
+
+/* Keep nested brand flyouts inside the viewport on right-side categories. */
+@media (min-width: 761px) {
+  .site-header .main-nav .nav-category-brand-dropdown.opens-left,
+  .product-page .site-header .main-nav .nav-category-brand-dropdown.opens-left {
+    left: auto !important;
+    right: calc(100% + 4px) !important;
+    border-left: 1px solid #d8d8d8 !important;
+    border-right: 3px solid var(--orange) !important;
+    border-radius: 6px 0 0 6px !important;
+  }
+}
