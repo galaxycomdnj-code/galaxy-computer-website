@@ -150,7 +150,9 @@
         const acceptedSubs = subAliases[typeKey] || [typeKey];
         const brands = [...new Set(products.filter(product => {
           const category = normalize(product.category);
-          const parentMatch = acceptedParents.includes(category);
+          const isTvSound = parent === 'tv';
+          const tvSoundProduct = isTvSound && category === 'gadget' && /speaker|soundbar|home theater|home theatre|subwoofer|microphone/.test(normalize([product.subcategory, product.name, product.description].join(' ')));
+          const parentMatch = acceptedParents.includes(category) || tvSoundProduct;
           const actualSub = normalize(product.subcategory);
           const searchable = normalize([product.name, product.description].filter(Boolean).join(' '));
           const subMatch = acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => searchable.includes(sub));
