@@ -500,21 +500,28 @@ function productMatchesParentCategory(product,parent){
  const sub=normalizeCategoryText(product.subcategory||'');
  const name=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
  const isSpeaker=productIsSpeaker(product);
- if(key==='gadget'&&isSpeaker)return false;
- if(key==='tv sound'&&isSpeaker)return true;
  const aliases={
   desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],
   laptop:['laptop','notebook','new laptop','used laptop','gaming laptop'],
-  components:['components'],
+  components:['components','ram','storage'],
+  'power and ups':['power','power ups','power and ups','power supply','ups'],
   power:['power','power ups','power and ups','power supply','ups'],
-  printer:['printer','printer office','office'],
+  'printer and office':['printer','printer office','printer and office','office'],
+  printer:['printer','printer office','printer and office','office'],
+  'tv and sound':['tv sound','tv and sound','tv','sound'],
   'tv sound':['tv sound','tv and sound','tv','sound'],
+  'cables and converters':['cables and converters','cables converter','cable','converter','accessories'],
+  cables:['cables and converters','cables converter','cable','converter','accessories'],
   gadget:['gadget','gadgets','accessory','accessories','mobile accessories']
  };
  const allowed=aliases[key]||[key];
  if(allowed.includes(category))return true;
- if(key==='tv sound')return /\b(soundbar|subwoofer|microphone|headphone|earbuds)\b/.test(' '+sub+' '+name+' ');
- if(key==='gadget')return /\b(smart watch|smartwatch|fitness band|power bank|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home)\b/.test(' '+sub+' '+name+' ');
+ const text=' '+sub+' '+name+' ';
+ if(key==='tv sound'||key==='tv and sound')return isSpeaker||/\\b(soundbar|subwoofer|microphone|headphone|headset|earphone|earphones|earbuds|home theater|smart tv|android tv|google tv|led tv|oled tv|qled tv)\\b/.test(text);
+ if(key==='gadget')return !isSpeaker&&/\\b(smart watch|smartwatch|fitness band|power bank|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\\b/.test(text);
+ if(key==='power'||key==='power and ups')return /\\b(ups|ips|power supply|power bank|voltage stabilizer|avr)\\b/.test(text);
+ if(key==='printer'||key==='printer and office')return /\\b(printer|scanner|projector|toner|ink cartridge|drum unit)\\b/.test(text);
+ if(key==='cables'||key==='cables and converters')return /\\b(cable|converter|adapter|docking station|usb hub)\\b/.test(text);
  return false;
 }
 function categoryDisplayName(){const value=activeSubcategory||activeCategoryLabel||activeCategoryTerms.join(' / ')||($('productCategoryFilter')?.value||'');return normalizeCategoryText(value)==='monitors'||normalizeCategoryText(value)==='monitor display'?'Monitor':value;}
@@ -802,7 +809,19 @@ function filterProducts(term) {
       'speaker':['speaker','speakers','bluetooth speaker','portable speaker']
     };
     const allowedSpeakerTypes=speakerSubcategoryAliases[normalizedFilter]||[];
-    const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):(productType===normalizedFilter||(allowedSpeakerTypes.includes(productType))||((normalizedFilter==='bluetooth speaker'||normalizedFilter==='portable speaker')&&productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter))));
+    const subcategoryAliases={
+      'smart watch':['smart watch','smartwatch','watch'],
+      'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],
+      'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],
+      'speaker':['speaker','speakers','bluetooth speaker','portable speaker'],
+      'headphone':['headphone','headphones','headset','earphone','earphones','earbuds'],
+      'earphone':['earphone','earphones','headphone','headphones','headset','earbuds'],
+      'earbuds':['earbuds','earphone','earphones','headphone','headset'],
+      'headset':['headset','headphone','headphones','earphone','earphones','earbuds']
+    };
+    const allowedTypes=subcategoryAliases[normalizedFilter]||[normalizedFilter];
+    const productText=' '+normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '))+' ';
+    const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):(allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' '))||((normalizedFilter==='bluetooth speaker'||normalizedFilter==='portable speaker')&&productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter))));
     const brandSearchable = normalizeCategoryText([product.brand, product.name].filter(Boolean).join(' '));
     const normalizedBrand = normalizeCategoryText(activeBrandTerm);
 
@@ -1156,7 +1175,7 @@ function refreshDesktopCategoryDropdowns(){
           if(brands.childElementCount)nested.append(brands);
         }
         dropdown.append(nested);
-      }else{const a=document.createElement('a');a.href='#products';a.textContent=item.textContent.trim();a.addEventListener('click',event=>{event.preventDefault();setCategoryLanding(normalizeCategoryText(label).replace(/\s+/g,''),label,label);activeCategoryTerms=[normalizeCategoryText(a.textContent)];activeCategoryLabel=a.textContent.trim();renderDynamicSpecFilters();filterProducts('');});dropdown.append(a);}
+      }else{const a=document.createElement('a');a.href='#products';a.textContent=item.textContent.trim();a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(a.textContent.trim(),label);closeCategoryMenu();});dropdown.append(a);}
     });
     dropdown.classList.toggle('has-many-items',dropdown.children.length>=8);
   });
