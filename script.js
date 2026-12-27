@@ -541,7 +541,7 @@ function productMatchesParentCategory(product,parent){
   'cables and converters':['cables and converters','cables converter','cable','converter'],
   cables:['cables and converters','cables converter','cable','converter']
  };
- const allowed=aliases[key]||[key];
+ if(['cables','cables and converters'].includes(key)&&/\\b(casing|pc case|computer case|mouse|wired earphone|wired earphones|wired headphone|wired headphones|wired headset)\\b/.test(' '+sub+' '+name+' '))return false;\n const allowed=aliases[key]||[key];
  if(allowed.includes(category))return true;
  const text=' '+sub+' '+name+' ';
  if(key==='printer'||key==='printer and office')return /\b(printer|scanner|projector|toner|ink cartridge|drum unit)\b/.test(text);
