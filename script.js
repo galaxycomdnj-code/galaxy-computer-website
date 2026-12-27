@@ -1251,7 +1251,7 @@ function populateDynamicCategorySubmenus(){
     submenu.querySelectorAll(':scope > a').forEach(anchor=>{const value=anchor.textContent.trim();if(value)values.set(normalizeCategoryText(value),value);});
     allProductsCache.forEach(product=>{
       if(key==='gadget'&&productIsSpeaker(product))return;
-      if(key==='tv sound'&&productIsSpeaker(product)){
+      if((key==='tv sound'||key==='tv and sound')&&productIsSpeaker(product)){
         const value=productSpeakerSubcategory(product);
         if(!values.has(normalizeCategoryText(value)))values.set(normalizeCategoryText(value),value);
         return;
