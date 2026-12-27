@@ -1245,6 +1245,21 @@ function populateDynamicCategorySubmenus(){
           }
         });
       });
+      const knownTypes=new Set(nestedGroups.map(nested=>{
+        const button=nested.querySelector(':scope > .category-item');
+        return normalizeCategoryText((button?.childNodes[0]?.textContent||button?.textContent||'').replace(/[+−]/g,'').trim());
+      }));
+      const parentLabel=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
+      const extraTypes=[...new Set(allProductsCache
+        .filter(product=>normalizeCategoryText(product.category)===key)
+        .map(product=>String(product.subcategory||'').trim())
+        .filter(value=>value&&!knownTypes.has(normalizeCategoryText(value)))
+      )].sort((a,b)=>a.localeCompare(b));
+      extraTypes.forEach(value=>{
+        const anchor=document.createElement('a');anchor.href='#products';anchor.className='category-dynamic-subcategory';anchor.textContent=value;
+        anchor.addEventListener('click',event=>{event.preventDefault();selectSubcategory(value,parentLabel);closeCategoryMenu();});
+        submenu.append(anchor);
+      });
       return;
     }
     const values=new Map();
