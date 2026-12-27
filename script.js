@@ -1249,7 +1249,7 @@ function populateDynamicCategorySubmenus(){
         const isProcessor=normalizeCategoryText(type)==='processor';
         const isMotherboard=normalizeCategoryText(type)==='motherboard';
         const isMonitorType=normalizeCategoryText(type)==='monitor';
-        const brands=isProcessor?['Intel','AMD']:[...new Set(allProductsCache
+        let brands=isProcessor?['Intel','AMD']:[...new Set(allProductsCache
           .filter(product=>
             productMatchesParentCategory(product,group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||key) &&
             (isMonitorType
@@ -1259,6 +1259,7 @@ function populateDynamicCategorySubmenus(){
           )
           .map(product=>String(product.brand).trim())
         )].sort((a,b)=>a.localeCompare(b));
+        if(isMonitorType)brands=[...new Set([...brands,'Samsung','LG','Dell','HP','ASUS','Acer','MSI','AOC','ViewSonic','BenQ','Philips','Gigabyte','Value-Top','Hikvision','Dahua','Aptech'])].sort((a,b)=>a.localeCompare(b));
         brandMenu.replaceChildren();
         brands.forEach(brand=>{
           if(isMotherboard){
