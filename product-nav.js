@@ -69,6 +69,8 @@
         const option = document.createElement('a');
         option.href = 'index.html#products';
         option.textContent = item.textContent.trim();
+        const navKey = normalize(link.dataset.navCategory || link.textContent);
+        if (navKey.includes('cables') && navKey.includes('converters') && ['power supply','power supplies'].includes(normalize(option.textContent))) return;
         dropdown.append(option);
       }
     });
@@ -104,6 +106,27 @@
       nested.addEventListener('mouseenter', placeFlyout);
       nested.addEventListener('focusin', placeFlyout);
     });
+    const placeCategoryDropdown = () => {
+      requestAnimationFrame(() => {
+        const rect = wrapper.getBoundingClientRect();
+        const oldDisplay = dropdown.style.display;
+        const oldVisibility = dropdown.style.visibility;
+        if (getComputedStyle(dropdown).display === 'none') {
+          dropdown.style.visibility = 'hidden';
+          dropdown.style.display = 'flex';
+        }
+        const measured = dropdown.getBoundingClientRect();
+        const width = Math.min(Math.max(measured.width, dropdown.offsetWidth, dropdown.scrollWidth, 230), document.documentElement.clientWidth - 16);
+        const left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - width - 8));
+        dropdown.style.display = oldDisplay;
+        dropdown.style.visibility = oldVisibility;
+        dropdown.style.left = left + 'px';
+        dropdown.style.top = rect.bottom + 'px';
+        dropdown.classList.add('viewport-fit');
+      });
+    };
+    wrapper.addEventListener('mouseenter', placeCategoryDropdown);
+    wrapper.addEventListener('focusin', placeCategoryDropdown);
   });
 })();
 
