@@ -3750,3 +3750,17 @@ body.category-filters-hidden .catalog-layout{
     box-shadow: none !important;
   }
 }
+
+
+/* Desktop category subcategory selection and optional brand toggle. */
+@media (min-width: 761px) {
+  .nav-category-nested { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .nav-category-nested > .nav-category-type-link { flex: 1 1 auto; min-width: 0; }
+  .nav-category-brand-toggle {
+    flex: 0 0 auto; border: 1px solid #d8d8d8; border-radius: 5px;
+    background: #fff; color: #333; padding: 4px 6px; font: 600 10px/1.2 inherit;
+    cursor: pointer; white-space: nowrap;
+  }
+  .nav-category-brand-toggle:hover,
+  .nav-category-brand-toggle[aria-expanded="true"] { background: #e8e8e8; border-color: #bdbdbd; }
+}
