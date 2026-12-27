@@ -3,16 +3,28 @@
   const source = document.querySelector('.product-category-source #categoryList');
   if (!nav || !source) return;
 
-  const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+  const categoryAliases = {
+    printer: ['printer', 'printeroffice'],
+    power: ['power', 'powerups'],
+    cctv: ['cctv', 'cctvsecurity'],
+    cables: ['cables', 'cablesconverters'],
+    tv: ['tv', 'tvsound'],
+    'phone and tab': ['phoneandtab']
+  };
   const groups = [...source.querySelectorAll(':scope > .category-group')];
+  const getGroupName = group => {
+    const button = group.querySelector(':scope > .category-item');
+    return button?.textContent?.replace(/[+−›]/g, '').trim() || '';
+  };
 
   nav.querySelectorAll('a[data-nav-category]').forEach(link => {
-    const group = groups.find(item => {
-      const name = item.querySelector(':scope > .category-item')?.childNodes[0]?.textContent?.trim() ||
-        item.querySelector(':scope > .category-item')?.textContent?.replace(/[+−]/g, '').trim();
-      return normalize(name) === normalize(link.dataset.navCategory) ||
-        normalize(name) === normalize(link.textContent);
-    });
+    const linkKeys = new Set([
+      normalize(link.dataset.navCategory),
+      normalize(link.textContent),
+      ...(categoryAliases[link.dataset.navCategory] || []).map(normalize)
+    ]);
+    const group = groups.find(item => linkKeys.has(normalize(getGroupName(item))));
     const sourceMenu = group?.querySelector(':scope > .category-submenu');
     if (!sourceMenu) return;
 
