@@ -41,7 +41,7 @@
       if (item.classList.contains('category-nested-group')) {
         const sourceButton = item.querySelector(':scope > .category-item');
         const type = (sourceButton?.childNodes[0]?.textContent || sourceButton?.textContent || '').replace(/[+−]/g, '').trim();
-        if (!type) return;
+        if (!type || ['blisbond','blissbond'].includes(normalize(type))) return;
         const nested = document.createElement('div');
         nested.className = 'nav-category-nested';
         const typeLink = document.createElement('a');
@@ -59,6 +59,7 @@
             const brand = document.createElement('a');
             brand.href = 'index.html#products';
             brand.textContent = sourceBrand.textContent.trim();
+            if (['blisbond','blissbond'].includes(normalize(brand.textContent))) return;
             brands.append(brand);
           });
           if (brands.childElementCount) nested.append(brands);
