@@ -1264,26 +1264,14 @@ function refreshDesktopCategoryDropdowns(){
       nested.addEventListener('mouseenter',placeFlyout);
       nested.addEventListener('focusin',placeFlyout);
     });
-    const placeCategoryDropdown=()=>{
-      requestAnimationFrame(()=>{
-        const rect=wrapper.getBoundingClientRect();
-        const oldDisplay=dropdown.style.display,oldVisibility=dropdown.style.visibility;
-        if(getComputedStyle(dropdown).display==='none'){
-          dropdown.style.visibility='hidden';
-          dropdown.style.display='flex';
-        }
-        const measured=dropdown.getBoundingClientRect();
-        const width=Math.min(Math.max(measured.width,dropdown.offsetWidth,dropdown.scrollWidth,230),document.documentElement.clientWidth-16);
-        const left=Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-width-8));
-        dropdown.style.display=oldDisplay;
-        dropdown.style.visibility=oldVisibility;
-        dropdown.style.left=left+'px';
-        dropdown.style.top=rect.bottom+'px';
-        dropdown.classList.add('viewport-fit');
-      });
+    const alignCategoryDropdown=()=>{
+      const rect=wrapper.getBoundingClientRect();
+      const viewportWidth=document.documentElement.clientWidth;
+      const menuWidth=Math.min(Math.max(dropdown.offsetWidth,dropdown.scrollWidth,260),viewportWidth-16);
+      wrapper.classList.toggle('menu-align-right',rect.left+menuWidth>viewportWidth-8);
     };
-    wrapper.addEventListener('mouseenter',placeCategoryDropdown);
-    wrapper.addEventListener('focusin',placeCategoryDropdown);
+    wrapper.addEventListener('mouseenter',alignCategoryDropdown);
+    wrapper.addEventListener('focusin',alignCategoryDropdown);
   });
 }
 const categoryBrandNames=new Set([
