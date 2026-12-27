@@ -517,11 +517,11 @@ function productMatchesParentCategory(product,parent){
  const allowed=aliases[key]||[key];
  if(allowed.includes(category))return true;
  const text=' '+sub+' '+name+' ';
- if(key==='tv sound'||key==='tv and sound')return isSpeaker||/\\b(soundbar|subwoofer|microphone|headphone|headset|earphone|earphones|earbuds|home theater|smart tv|android tv|google tv|led tv|oled tv|qled tv)\\b/.test(text);
- if(key==='gadget')return !isSpeaker&&/\\b(smart watch|smartwatch|fitness band|power bank|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\\b/.test(text);
- if(key==='power'||key==='power and ups')return /\\b(ups|ips|power supply|power bank|voltage stabilizer|avr)\\b/.test(text);
- if(key==='printer'||key==='printer and office')return /\\b(printer|scanner|projector|toner|ink cartridge|drum unit)\\b/.test(text);
- if(key==='cables'||key==='cables and converters')return /\\b(cable|converter|adapter|docking station|usb hub)\\b/.test(text);
+ if(key==='tv sound'||key==='tv and sound')return isSpeaker||/\b(soundbar|subwoofer|microphone|headphone|headset|earphone|earphones|earbuds|home theater|smart tv|android tv|google tv|led tv|oled tv|qled tv)\b/.test(text);
+ if(key==='gadget')return !isSpeaker&&/\b(smart watch|smartwatch|fitness band|power bank|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(text);
+ if(key==='power'||key==='power and ups')return /\b(ups|ips|power supply|power bank|voltage stabilizer|avr)\b/.test(text);
+ if(key==='printer'||key==='printer and office')return /\b(printer|scanner|projector|toner|ink cartridge|drum unit)\b/.test(text);
+ if(key==='cables'||key==='cables and converters')return /\b(cable|converter|adapter|docking station|usb hub)\b/.test(text);
  return false;
 }
 function categoryDisplayName(){const value=activeSubcategory||activeCategoryLabel||activeCategoryTerms.join(' / ')||($('productCategoryFilter')?.value||'');return normalizeCategoryText(value)==='monitors'||normalizeCategoryText(value)==='monitor display'?'Monitor':value;}
