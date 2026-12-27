@@ -73,6 +73,7 @@
     });
     wrapper.append(dropdown);
     dropdown.classList.toggle('has-many-items', dropdown.children.length >= 8);
+    dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => brands.classList.toggle('has-many-brands', brands.querySelectorAll('a').length >= 8));
   });
 })();
 
