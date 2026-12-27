@@ -204,15 +204,9 @@
       const categoryLabel = genericCategory && inferredParent ? inferredParent : storedCategory;
       const categoryHref = genericCategory ? 'index.html#products' : 'index.html?category='+encodeURIComponent(storedCategory)+'#products';
       const subcategoryHref = 'index.html?category='+encodeURIComponent(storedCategory)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'#products';
-      const brandHref = subcategoryHref+'&brand='+encodeURIComponent(brandLabel)+'#products';
       if(categoryLabel)crumbs.push({label:categoryLabel,href:categoryHref});
       if(subcategoryLabel)crumbs.push({label:subcategoryLabel,href:subcategoryHref});
-      if(brandLabel)crumbs.push({label:brandLabel,href:brandHref});
-      const breadcrumbSpecs=detailSpecs(product);
-      const specEntry=Object.entries(breadcrumbSpecs).find(([key])=>['ram type','memory type','memory technology','ram technology'].includes(key.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
-      const ramGeneration=String(specEntry?.[1]||'').match(/\\bDDR\\s*[- ]?([345])\\b/i);
-      if(ramGeneration){const generation='DDR'+ramGeneration[1];crumbs.splice(crumbs.length-1,0,{label:generation,href:'index.html?category='+encodeURIComponent(categoryLabel)+'&subcategory='+encodeURIComponent(subcategoryLabel)+'&brand='+encodeURIComponent(brandLabel)+'&generation='+encodeURIComponent(generation)+'#products'});}
-      if(String(product.subcategory||'').toLowerCase().includes('motherboard')&&product.platform&&brandLabel)crumbs[crumbs.length-1]={label:brandLabel+' ('+product.platform+')',href:brandHref};
+      // Breadcrumbs show only the actual category hierarchy; brands/spec facets are not categories.
       if(product.name)crumbs.push({label:product.name,href:'#product-current'});
       crumbs.forEach((crumb, index) => {
         if (index) {
