@@ -4135,6 +4135,8 @@ body.category-filters-hidden .catalog-layout{
   .product-page .site-header .main-nav .nav-category-brand-dropdown.opens-left {
     left: auto !important;
     right: calc(100% + 4px) !important;
+    margin-left: 0 !important;
+    transform: none !important;
     border-left: 1px solid #d8d8d8 !important;
     border-right: 3px solid var(--orange) !important;
     border-radius: 6px 0 0 6px !important;
