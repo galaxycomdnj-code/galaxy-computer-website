@@ -516,11 +516,18 @@ function productMatchesParentCategory(product,parent){
  const productText=' '+sub+' '+name+' ';
  const isGamingHeadset=/\b(gaming headset|gaming headphone|gaming headphones)\b/.test(productText);
  const isCasing=/\b(casing|pc case|computer case)\b/.test(productText);
+ const isCable=/\b(hdmi cable|displayport cable|vga cable|usb cable|type c cable|type-c cable|lan cable|ethernet cable|cable|converter|adapter)\b/.test(productText);
+ const brand=normalizeCategoryText(product.brand||'');
+ const subcategory=normalizeCategoryText(product.subcategory||'');
+ const isBlissbond=brand==='blissbond'||subcategory==='blissbond'||/\bblissbond\b/.test(productText);
+ const isMonitor=category==='monitor'||category==='monitors'||subcategory==='monitor'||subcategory==='monitors';
  // Each subcategory has one parent: gaming headsets belong to Gaming; casing belongs to Components.
  if(key==='gadget')return category!=='gaming'&&!isSpeaker&&!isGamingHeadset&&!isCasing&&(isHeadphone||isPowerBank||category==='gadget'||/\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(productText));
  if(key==='gaming')return category==='gaming'||isGamingHeadset;
  if(key==='components')return category==='components'||isCasing||['ram','storage'].includes(category);
- if(key==='power'||key==='power and ups')return !isPowerBank&&(category==='power'||category==='power and ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(productText));
+ if(key==='power'||key==='power and ups')return !isPowerBank&&!isCasing&&!isBlissbond&&(category==='power'||category==='power and ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(productText));
+ if(key==='accessories')return (category==='accessories'||subcategory==='accessories'||category==='accessory')&&!isCable;
+ if(key==='monitor'||key==='monitors')return isMonitor;
  if(key==='tv sound'||key==='tv and sound')return isSpeaker;
  const aliases={
   desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],
@@ -1241,10 +1248,13 @@ function populateDynamicCategorySubmenus(){
         if(!brandMenu||!type)return;
         const isProcessor=normalizeCategoryText(type)==='processor';
         const isMotherboard=normalizeCategoryText(type)==='motherboard';
+        const isMonitorType=normalizeCategoryText(type)==='monitor';
         const brands=isProcessor?['Intel','AMD']:[...new Set(allProductsCache
           .filter(product=>
             productMatchesParentCategory(product,group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||key) &&
-            normalizeCategoryText(product.subcategory)===normalizeCategoryText(type) &&
+            (isMonitorType
+              ? (['monitor','monitors'].includes(normalizeCategoryText(product.category))||['monitor','monitors'].includes(normalizeCategoryText(product.subcategory)))
+              : normalizeCategoryText(product.subcategory)===normalizeCategoryText(type)) &&
             String(product.brand||'').trim()
           )
           .map(product=>String(product.brand).trim())
