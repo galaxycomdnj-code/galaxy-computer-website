@@ -3758,7 +3758,8 @@ body.category-filters-hidden .catalog-layout{
   .nav-category-nested > .nav-category-type-link { flex: 1 1 auto; min-width: 0; }
   .nav-category-brand-toggle {
     flex: 0 0 auto; border: 1px solid #d8d8d8; border-radius: 5px;
-    background: #fff; color: #333; padding: 4px 6px; font: 600 10px/1.2 inherit;
+    background: #fff; color: #333; padding: 4px 6px;
+    font-family: inherit; font-size: 10px; font-weight: 600; line-height: 1.2;
     cursor: pointer; white-space: nowrap;
   }
   .nav-category-brand-toggle:hover,
