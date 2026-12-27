@@ -488,22 +488,22 @@ let selectedRamGeneration = '';
 const normalizeCategoryText = value => String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 function productIsSpeaker(product){
  const text=' '+normalizeCategoryText([product.category,product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
- return /\\b(speaker|speakers|bluetooth speaker|portable speaker|soundbar|subwoofer|home theater|home theatre)\\b/.test(text);
+ return /\b(speaker|speakers|bluetooth speaker|portable speaker|soundbar|subwoofer|home theater|home theatre)\b/.test(text);
 }
 function productSpeakerSubcategory(product){
  const text=normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '));
- if(/\\b(home theater|home theatre)\\b/.test(text))return 'Home Theater';
- if(/\\b(soundbar)\\b/.test(text))return 'Soundbar';
- if(/\\b(subwoofer)\\b/.test(text))return 'Subwoofer';
- return /\\b(portable speaker|portable)\\b/.test(text)?'Portable Speaker':'Bluetooth Speaker';
+ if(/\b(home theater|home theatre)\b/.test(text))return 'Home Theater';
+ if(/\b(soundbar)\b/.test(text))return 'Soundbar';
+ if(/\b(subwoofer)\b/.test(text))return 'Subwoofer';
+ return /\b(portable speaker|portable)\b/.test(text)?'Portable Speaker':'Bluetooth Speaker';
 }
 function productIsHeadphoneAccessory(product){
  const text=' '+normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
- return /\\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\\b/.test(text);
+ return /\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(text);
 }
 function productIsPowerBank(product){
  const text=' '+normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
- return /\\b(power bank|powerbank|portable charger)\\b/.test(text);
+ return /\b(power bank|powerbank|portable charger)\b/.test(text);
 }
 function productMatchesParentCategory(product,parent){
  const key=normalizeCategoryText(parent);if(!key)return true;
@@ -514,8 +514,8 @@ function productMatchesParentCategory(product,parent){
  const isHeadphone=productIsHeadphoneAccessory(product);
  const isPowerBank=productIsPowerBank(product);
  // Explicit category ownership overrides stale/legacy database category labels.
- if(key==='gadget')return !isSpeaker&&(isHeadphone||isPowerBank||category==='gadget'||/\\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\\b/.test(' '+sub+' '+name+' '));
- if(key==='power'||key==='power and ups')return !isPowerBank&&(category==='power'||category==='power and ups'||/\\b(ups|ips|power supply|voltage stabilizer|avr)\\b/.test(' '+sub+' '+name+' '));
+ if(key==='gadget')return !isSpeaker&&(isHeadphone||isPowerBank||category==='gadget'||/\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(' '+sub+' '+name+' '));
+ if(key==='power'||key==='power and ups')return !isPowerBank&&(category==='power'||category==='power and ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(' '+sub+' '+name+' '));
  if(key==='tv sound'||key==='tv and sound')return isSpeaker;
  const aliases={
   desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],
@@ -529,8 +529,8 @@ function productMatchesParentCategory(product,parent){
  const allowed=aliases[key]||[key];
  if(allowed.includes(category))return true;
  const text=' '+sub+' '+name+' ';
- if(key==='printer'||key==='printer and office')return /\\b(printer|scanner|projector|toner|ink cartridge|drum unit)\\b/.test(text);
- if(key==='cables'||key==='cables and converters')return /\\b(cable|converter|adapter|docking station|usb hub)\\b/.test(text);
+ if(key==='printer'||key==='printer and office')return /\b(printer|scanner|projector|toner|ink cartridge|drum unit)\b/.test(text);
+ if(key==='cables'||key==='cables and converters')return /\b(cable|converter|adapter|docking station|usb hub)\b/.test(text);
  return false;
 }
 function categoryDisplayName(){const value=activeSubcategory||activeCategoryLabel||activeCategoryTerms.join(' / ')||($('productCategoryFilter')?.value||'');return normalizeCategoryText(value)==='monitors'||normalizeCategoryText(value)==='monitor display'?'Monitor':value;}
