@@ -169,12 +169,19 @@ const subcategoryMap={
  'tv & sound':['Smart TV','LED TV','Android TV','Google TV','4K TV','OLED TV','QLED TV','TV Wall Mount','Soundbar','Home Theater','Bluetooth Speaker','Portable Speaker','Party Speaker','Subwoofer','Studio Monitor Speaker','Microphone','Wireless Microphone','Headphone','Earphone','Earbuds','JBL','Sony','Samsung','Xiaomi','Edifier','F&D','Anker'],
  'gadget':['Smart Watch','Fitness Band','Power Bank','Mobile Accessories','Charger','Fast Charger','Wireless Charger','USB Hub','Card Reader','Bluetooth Adapter','Webcam','Smart Home','Smart Plug','Smart Bulb','Streaming Device','TV Box','Gaming Gadget','Portable SSD','Mini Projector','Action Camera','Tripod','Gimbal','Baseus','UGREEN','Anker','Awei','Havit','Xiaomi','JBL']
 };
+const knownBrandSuggestions=new Set([
+ 'intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','value top','golden field',
+ 'kingston','adata','adata xpg','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','hikvision','dell','hp','lenovo','apple','microsoft','huawei','acer','razer',
+ 'logitech','a4tech','rapoo','fantech','havit','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','royal kludge','keychron','akko','genius','glorious',
+ 'tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','dahua','cp plus','uniview'
+]);
 function syncSubcategorySuggestions(){
  const category=$('category').value.trim().toLowerCase();
  const options=new Set(subcategoryMap[category]||[]);
  products.filter(p=>(p.category||'').trim().toLowerCase()===category&&p.subcategory).forEach(p=>options.add(p.subcategory.trim()));
  const datalist=$('subcategorySuggestions');datalist.replaceChildren();
- [...options].sort((a,b)=>a.localeCompare(b)).forEach(value=>{const option=document.createElement('option');option.value=value;datalist.append(option)});
+ [...options].filter(value=>!knownBrandSuggestions.has(value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()))
+  .sort((a,b)=>a.localeCompare(b)).forEach(value=>{const option=document.createElement('option');option.value=value;datalist.append(option)});
  $('subcategory').placeholder=category?'Choose or type a subcategory...':'Choose a category first...';
 }
 $('category').addEventListener('input',syncSubcategorySuggestions);
