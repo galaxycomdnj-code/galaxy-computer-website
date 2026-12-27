@@ -1348,7 +1348,7 @@ function populateDynamicCategorySubmenus(){
     submenu.replaceChildren();
     [...values.values()].sort((a,b)=>a.localeCompare(b)).forEach(value=>{
       const anchor=document.createElement('a');anchor.href='#products';anchor.textContent=value;
-      anchor.addEventListener('click',event=>{event.preventDefault();selectSubcategory(value,key==='tv sound'?'TV & Sound':key==='tv and sound'?'TV & Sound':key==='power'?'Power':key==='power and ups'?'Power & UPS':key==='gadget'?'Gadget':undefined);closeCategoryMenu();});
+      anchor.addEventListener('click',event=>{event.preventDefault();selectSubcategory(value,key==='tv sound'?'TV & Sound':key==='tv and sound'?'TV & Sound':key==='power'?'Power':['power and ups','power ups'].includes(key)?'Power & UPS':key==='gadget'?'Gadget':undefined);closeCategoryMenu();});
       submenu.append(anchor);
     });
   });
