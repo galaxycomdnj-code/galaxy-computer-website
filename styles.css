@@ -4049,3 +4049,36 @@ body.category-filters-hidden .catalog-layout{
   .filter-clear-all-bottom { display: block; width: 100%; margin-top: 10px; padding: 9px; border: 0; border-radius: 6px; background: #244b83; color: #fff; font-weight: 600; }
   .catalog-filter-heading h3 { font-size: 14px; }
 }
+
+
+/* Fix category landing grid: keep products beside the desktop filter sidebar. */
+@media (min-width: 761px) {
+  body.category-page-mode .catalog-layout.has-category-context {
+    display: grid !important;
+    grid-template-columns: 210px minmax(0, 1fr) !important;
+    align-items: start !important;
+  }
+  body.category-page-mode .catalog-layout.has-category-context > .catalog-filters {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+  }
+  body.category-page-mode .catalog-layout.has-category-context > .catalog-results {
+    display: block !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  body.category-page-mode .catalog-layout.has-category-context > .catalog-results > .product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  body.category-page-mode .catalog-layout.has-category-context > .catalog-results > .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
