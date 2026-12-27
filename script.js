@@ -1220,9 +1220,7 @@ function refreshDesktopCategoryDropdowns(){
           });
           nested.append(option,items);dropdown.append(nested);return;
         }
-        const brandToggle=document.createElement('button');brandToggle.type='button';brandToggle.className='nav-category-brand-toggle';brandToggle.textContent='Brands +';brandToggle.setAttribute('aria-label','Show '+type+' brands');
-        brandToggle.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const opened=nested.classList.toggle('is-open');brandToggle.textContent=opened?'Brands −':'Brands +';brandToggle.setAttribute('aria-expanded',String(opened));dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other=>{if(other!==nested){other.classList.remove('is-open');other.querySelector('.nav-category-brand-toggle')?.setAttribute('aria-expanded','false');}});});
-        nested.append(option,brandToggle);
+        nested.append(option);
         if(brandMenu){
           const brands=document.createElement('div');brands.className='nav-category-brand-dropdown';brands.setAttribute('aria-label',type+' brands');
           const isBoard=normalizeCategoryText(type)==='motherboard';
