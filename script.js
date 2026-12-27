@@ -544,7 +544,7 @@ function productMotherboardPlatform(product){
  const raw=String(product.platform||'').trim().toLowerCase();
  if(raw.includes('intel'))return 'Intel';
  if(raw.includes('amd'))return 'AMD';
- const details=normalizeCategoryText([product.name,product.description,product.subcategory,JSON.stringify(product.specifications_data||{}),product.specifications||''].join(' '));
+ const details=normalizeCategoryText([product.platform,product.name,product.description,product.subcategory,JSON.stringify(product.specifications_data||{}),product.specifications||''].join(' '));
  if(/\b(am4|am5|a320|a520|b350|b450|b550|x370|x470|x570|x670|b650|x870|amd)\b/.test(details))return 'AMD';
  if(/\b(lga ?(1150|1151|1155|1200|1700|1851)|h110|h310|h410|h510|h610|b150|b250|b360|b365|b460|b560|b660|b760|z170|z270|z370|z390|z490|z590|z690|z790|intel)\b/.test(details))return 'Intel';
  return '';
@@ -561,11 +561,13 @@ function categoryBaseProducts(){
   const cat=parentMatch&&(categoryMatches||(normalizeCategoryText(activeCategoryParent)==='tv sound'&&productIsSpeaker(p)));
   const subKey=normalizeCategoryText(activeSubcategory);
   const actualSub=normalizeCategoryText(p.subcategory);
+  const audioAccessoryAliases=['headphone','headphones','headset','earphone','earphones','earbud','earbuds','airpod','airpods','neckband'];
   const subAliases={
    'smart watch':['smart watch','smartwatch','watch'],
    'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],
    'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],
-   'speaker':['speaker','speakers','bluetooth speaker','portable speaker']
+   'speaker':['speaker','speakers','bluetooth speaker','portable speaker'],
+   'headphone':audioAccessoryAliases,'earphone':audioAccessoryAliases,'earbuds':audioAccessoryAliases,'headset':audioAccessoryAliases
   };
   const allowedSubs=subAliases[subKey]||[subKey];
   let sub=true;
