@@ -10,8 +10,51 @@
 .builder-actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}.builder-actions button{border:0;border-radius:4px;background:#16864b;color:#fff;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;width:100%}.builder-actions .primary{background:#e87500;color:#fff}.builder-status{font-size:11px;color:#687080;line-height:1.55;padding:0 14px 12px;margin:0}
 @media print{.site-header,.builder-toolbar,.builder-actions,.builder-status{display:none!important}.builder-page{background:#fff!important;padding:0!important}.builder-layout{display:block!important}.builder-card,.builder-summary{border:0!important;position:static!important}}
 @media(max-width:760px){.builder-page{padding:14px 0 40px}.builder-toolbar{justify-content:flex-start;flex-wrap:wrap}.builder-heading h1{font-size:22px}.builder-total-strip{padding:10px 12px}.builder-layout{grid-template-columns:1fr}.builder-summary{position:static}.builder-group{grid-template-columns:1fr;gap:7px;padding:10px 12px}.builder-add{grid-column:1}.builder-card>h2,.builder-summary>h2{padding:11px 12px}}
-</style></head><body><header class="site-header"><div class="container header-main"><a class="brand home-page-logo-lockup" href="index.html" aria-label="Galaxy Computer home"><img class="brand-full-wordmark" src="galaxy-new-logo-dark.svg?v=20261129-dark-wordmark-1" alt="GALAXY COMPUTER &amp; TECHNOLOGY"></a><a class="desktop-feature-link" href="account.html">👤 Account</a><a class="desktop-feature-link" href="index.html">Home</a></div></header>
-<main class="builder-page"><div class="container">
+</style></head><body><header class="site-header">
+    <div class="container header-main">
+      <a class="brand home-page-logo-lockup" href="index.html#home" aria-label="Galaxy Computer home">
+        <img class="brand-full-wordmark" src="galaxy-new-logo-dark.svg?v=20261129-dark-wordmark-1" alt="GALAXY COMPUTER &amp; TECHNOLOGY">
+      </a>
+      <form class="search-form" action="index.html" method="get" role="search">
+        <button class="mobile-category-icon" type="button" aria-label="Browse categories" onclick="window.location.href='index.html#products'">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+        <input id="productSearch" type="search" name="q" placeholder="পণ্য খুঁজুন..." aria-label="Search products">
+        <button class="search-submit" type="submit" aria-label="Search">⌕</button>
+      </form>
+      <div class="header-actions">
+        <a class="cart-trigger" href="index.html#cart" aria-label="Cart"><span aria-hidden="true">🛒</span><span data-bn="কার্ট" data-en="Cart">কার্ট</span></a>
+        <a class="desktop-feature-link" href="pc-builder.html">🖥️ <span>PC Builder</span></a>
+        <a class="desktop-feature-link" href="account.html">👤 <span>Account</span></a>
+        <a class="header-contact" href="tel:01621422327"><span class="action-icon">☎</span><span><small>Call us</small><b>01621422327</b></span></a>
+      </div>
+      <button class="menu-toggle" type="button" aria-label="Open menu" onclick="window.location.href='index.html#products'">☰</button>
+    </div>
+    <nav class="main-nav" id="primaryNav">
+      <div class="container nav-inner">
+        <a class="category-open-btn" href="index.html#products">☰ <span data-bn="সব ক্যাটাগরি" data-en="All Categories">সব ক্যাটাগরি</span> <b>⌄</b></a>
+        <div class="nav-links">
+          <a href="index.html#home">Home</a>
+          <a href="index.html#products">Laptop</a>
+          <a href="index.html#products">Desktop</a>
+          <a href="index.html#products">Components</a>
+          <a href="index.html#products">Monitor</a>
+          <a href="index.html#products">Accessories</a>
+          <a href="index.html#products">Networking</a>
+          <a href="index.html#products">Printer &amp; Office</a>
+          <a href="index.html#products">Power &amp; UPS</a>
+          <a href="index.html#products">Gaming</a>
+          <a href="index.html#products">Software</a>
+          <a href="index.html#products">CCTV &amp; Security</a>
+          <a href="index.html#products">Cables &amp; Converters</a>
+          <a href="index.html#products">TV &amp; Sound</a>
+          <a href="index.html#products">Gadget</a>
+          <a href="index.html#products">Phone &amp; Tab</a>
+          <a href="index.html#products">Home Appliances</a>
+        </div>
+      </div>
+    </nav>
+  </header><main class="builder-page"><div class="container">
 <div class="builder-toolbar"><button type="button" id="addBuildToCart" title="Add selected components to your website cart">🛒 Add to Cart</button><button type="button" id="screenshotBuild" title="Download a screenshot of this build">▣ Screenshot</button><button type="button" id="printBuild" title="Print this build">▤ Print</button><button type="button" id="shareBuild" title="Share selected components">↗ Share Build</button><button type="button" id="clearBuild" title="Clear selected components">✕ Clear</button></div>
 <div class="builder-heading"><h1>PC Builder</h1><p>Choose your components and build your own PC.</p></div>
 <div class="builder-total-strip"><div><div style="font-size:11px;color:#687080">Estimated Total</div><div class="builder-total" id="total">৳ 0</div></div><div class="builder-wattage" id="wattage">Estimated wattage: Not available<small>Includes estimated values when product power data is missing; actual draw may vary.</small></div></div>
