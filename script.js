@@ -1457,19 +1457,35 @@ function populateDynamicCategorySubmenus(){
 }
 refreshDesktopCategoryDropdowns();
 
-// After a shopper selects a subcategory or brand, close the entire desktop category popup.
-// This runs after the menu item's own filter handler has updated the product list.
+// Close the full desktop category popup after selecting a subcategory or brand.
+// Keep it closed until the pointer leaves the menu's original footprint. A mouseleave
+// handler on the wrapper is unreliable here because hiding the flyout itself fires mouseleave.
 document.addEventListener('click',event=>{
  const selectedLink=event.target.closest('.nav-category-dropdown a');
  if(!selectedLink)return;
  const wrapper=selectedLink.closest('.nav-category');
  if(!wrapper)return;
+ const wrapperRect=wrapper.getBoundingClientRect();
+ const dropdownRect=wrapper.querySelector(':scope > .nav-category-dropdown')?.getBoundingClientRect();
+ const bounds={
+  left:Math.min(wrapperRect.left,dropdownRect?.left??wrapperRect.left),
+  right:Math.max(wrapperRect.right,dropdownRect?.right??wrapperRect.right),
+  top:Math.min(wrapperRect.top,dropdownRect?.top??wrapperRect.top),
+  bottom:Math.max(wrapperRect.bottom,dropdownRect?.bottom??wrapperRect.bottom)
+ };
  wrapper.classList.add('selection-complete');
- wrapper.addEventListener('mouseleave',()=>wrapper.classList.remove('selection-complete'),{once:true});
  wrapper.classList.remove('is-open');
  wrapper.querySelectorAll('.nav-category-nested.is-open').forEach(item=>item.classList.remove('is-open'));
  wrapper.querySelector(':scope > a')?.setAttribute('aria-expanded','false');
  closeCategoryMenu();
+ const clearAfterPointerLeaves=moveEvent=>{
+  const {clientX:x,clientY:y}=moveEvent;
+  if(x>=bounds.left&&x<=bounds.right&&y>=bounds.top&&y<=bounds.bottom)return;
+  wrapper.classList.remove('selection-complete');
+  document.removeEventListener('pointermove',clearAfterPointerLeaves,true);
+ };
+ document.removeEventListener('pointermove',clearAfterPointerLeaves,true);
+ document.addEventListener('pointermove',clearAfterPointerLeaves,true);
 });
 
 document.addEventListener('click',event=>{
