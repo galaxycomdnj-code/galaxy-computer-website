@@ -92,7 +92,9 @@
     return 'index.html?' + query.toString() + '#products';
   };
 
+  let catalogueProducts = [];
   const build = products => {
+    catalogueProducts = products;
     let groups = [...source.querySelectorAll(':scope > .category-group')];
     const byKey = new Map(groups.map(group => [normalize(getGroupName(group)), group]));
     const hidden = new Set(['ram','storage','pos','posterminal']);
@@ -208,8 +210,27 @@
           dropdown.append(nested);
         } else {
           const value = item.textContent.trim(); if (!value) return;
-          const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value);
-          a.textContent = value; dropdown.append(a);
+          const matches = catalogueProducts.filter(product =>
+            matchesParent(product, link.dataset.navCategory || link.textContent) &&
+            matchesSubcategory(product, value, link.dataset.navCategory || link.textContent) &&
+            cleanBrand(product.brand)
+          );
+          const brands = uniqueSorted(matches.map(product => String(product.brand).trim()));
+          if (!brands.length) {
+            const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value);
+            a.textContent = value; dropdown.append(a); return;
+          }
+          const nested = document.createElement('div'); nested.className = 'nav-category-nested nav-category-dynamic-brands';
+          const option = document.createElement('a'); option.className = 'nav-category-type-link';
+          option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value); option.textContent = value + '  ›';
+          const brandMenu = document.createElement('div'); brandMenu.className = 'nav-category-brand-dropdown';
+          brandMenu.setAttribute('aria-label', value + ' brands');
+          brands.forEach(brand => {
+            const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value, brand);
+            a.textContent = brand; brandMenu.append(a);
+          });
+          brandMenu.classList.toggle('has-many-brands', brands.length >= 8);
+          nested.append(option, brandMenu); dropdown.append(nested);
         }
       });
       dropdown.classList.toggle('has-many-items', dropdown.children.length >= 8);
