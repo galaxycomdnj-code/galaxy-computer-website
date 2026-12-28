@@ -10,6 +10,9 @@
 .builder-actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}.builder-actions button{border:0;border-radius:4px;background:#16864b;color:#fff;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;width:100%}.builder-actions .primary{background:#e87500;color:#fff}.builder-status{font-size:11px;color:#687080;line-height:1.55;padding:0 14px 12px;margin:0}
 @media print{.site-header,.builder-toolbar,.builder-actions,.builder-status{display:none!important}.builder-page{background:#fff!important;padding:0!important}.builder-layout{display:block!important}.builder-card,.builder-summary{border:0!important;position:static!important}}
 @media(max-width:760px){.builder-page{padding:14px 0 40px}.builder-toolbar{justify-content:flex-start;flex-wrap:wrap}.builder-heading h1{font-size:22px}.builder-total-strip{padding:10px 12px}.builder-layout{grid-template-columns:1fr}.builder-summary{position:static}.builder-group{grid-template-columns:1fr;gap:7px;padding:10px 12px}.builder-add{grid-column:1}.builder-card>h2,.builder-summary>h2{padding:11px 12px}}
+
+/* PC Builder category navigation: keep the category entry visible on desktop. */
+@media(min-width:761px){.site-header .category-open-btn{display:flex!important;align-items:center}.category-drawer,.category-overlay{display:block!important}}
 </style></head><body><header class="site-header">
     <div class="container header-main">
       <a class="brand home-page-logo-lockup" href="index.html#home" aria-label="Galaxy Computer home">
