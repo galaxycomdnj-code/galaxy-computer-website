@@ -174,7 +174,7 @@
   const renderDesktop = () => {
     nav.querySelectorAll('.nav-category').forEach(wrapper => {
       const link = wrapper.querySelector(':scope > a[data-nav-category]');
-      if (link) { const dropdown = wrapper.querySelector(':scope > .nav-category-dropdown'); if (dropdown) dropdown.remove(); wrapper.remove(); }
+      if (link) { const dropdown = wrapper.querySelector(':scope > .nav-category-dropdown'); if (dropdown) dropdown.remove(); wrapper.parentNode.insertBefore(link, wrapper); wrapper.remove(); }
     });
     nav.querySelectorAll('a[data-nav-category]').forEach(link => {
       const group = [...source.querySelectorAll(':scope > .category-group')].find(item =>
