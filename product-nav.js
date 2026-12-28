@@ -30,82 +30,12 @@
     earbuds:['earbud','earbuds','airpod','airpods'], headset:['headset','headsets','gaming headset'],
     neckband:['neckband','neckbands']
   };
-  const audioType = product => {
-    const checks = [['neckband',/\bneckbands?\b/],['headset',/\bheadsets?\b/],
-      ['headphone',/\bheadphones?\b/],['earphone',/\bearphones?\b/],
-      ['earbuds',/\b(earbuds?|airpods?)\b/]];
-    const sub = ' ' + words(product.subcategory) + ' ';
-    const name = ' ' + words(product.name) + ' ';
-    for (const [type, pattern] of checks) if (pattern.test(name)) return type;
-    for (const [type, pattern] of checks) if (pattern.test(sub)) return type;
-    return '';
-  };
-  const speakerType = product => {
-    const sub = ' ' + words(product.subcategory) + ' ';
-    const name = ' ' + words(product.name) + ' ';
-    const identity = sub + ' ' + name;
-    if (audioType(product)) return '';
-    if (/\b(home theater|home theatre)\b/.test(sub)) return 'home theater';
-    if (/\bsoundbar\b/.test(sub)) return 'soundbar';
-    if (/\bsubwoofer\b/.test(sub)) return 'subwoofer';
-    if (/\bportable speaker\b/.test(sub) || (/\bportable\b/.test(name) && /\bspeakers?\b/.test(name))) return 'portable speaker';
-    if (/\bbluetooth speaker\b/.test(sub) || /\bspeakers?\b/.test(identity)) return 'bluetooth speaker';
-    return '';
-  };
+  const categoryRules = window.GalaxyCategoryRules;
+  const audioType = product => categoryRules.productAudioAccessoryType(product);
+  const speakerType = product => categoryRules.productSpeakerSubcategory(product).toLowerCase();
   const isSpeakerType = value => ['bluetoothspeaker','portablespeaker','soundbar','subwoofer','hometheater'].includes(normalize(value));
-  const isPowerBankProduct = product => /\b(power bank|powerbank|portable charger)\b/.test(
-    ' ' + words([product.subcategory, product.name, product.description].filter(Boolean).join(' ')) + ' '
-  );
-  // Keep the Product Page parent matching rules identical to script.js on Home.
-  const matchesParent = (product, parent) => {
-    const key = words(parent);
-    const category = words(product.category);
-    const sub = words(product.subcategory);
-    const name = words([product.name, product.description].filter(Boolean).join(' '));
-    const isSpeaker = Boolean(speakerType(product));
-    const isHeadphone = Boolean(audioType(product));
-    const combined = ' ' + sub + ' ' + name + ' ';
-    const isPowerBank = /\b(power bank|powerbank|portable charger)\b/.test(combined);
-    const isGamingHeadset = /\b(gaming headset|gaming headphone|gaming headphones)\b/.test(combined);
-    const isCasing = /\b(casing|pc case|computer case)\b/.test(combined);
-    const isCable = /\b(hdmi cable|displayport cable|vga cable|usb cable|type c cable|type-c cable|lan cable|ethernet cable|cable|converter|adapter)\b/.test(combined);
-    const brand = words(product.brand);
-    const isBlissbond = brand === 'blissbond' || sub === 'blissbond' || /\bblissbond\b/.test(combined);
-    const isMonitor = ['monitor','monitors'].includes(category) || ['monitor','monitors'].includes(sub);
-    if (key === 'gadget') return category !== 'gaming' && !isSpeaker && !isGamingHeadset && !isCasing &&
-      (isHeadphone || isPowerBank || category === 'gadget' ||
-       /\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(combined));
-    if (key === 'gaming') return category === 'gaming' || isGamingHeadset;
-    if (key === 'components') return category === 'components' || isCasing || ['ram','storage'].includes(category);
-    if (['power','power and ups','power ups'].includes(key)) return !isPowerBank && !isCasing && !isBlissbond &&
-      (['power','power and ups','power ups'].includes(category) || /\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(combined));
-    if (key === 'accessories') return (['accessories','accessory'].includes(category) || sub === 'accessories') && !isCable &&
-      !/\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(combined);
-    if (['phone and tab','phone tab'].includes(key)) return ['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab'].includes(category) ||
-      /\b(used phone|pre owned phone|pre-owned phone|new phone|feature phone|smartphone|tablet)\b/.test(combined);
-    if (key === 'laptop') return ['laptop','notebook'].includes(category) ||
-      /\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(combined);
-    if (['monitor','monitors'].includes(key)) return isMonitor;
-    if (['tv sound','tv and sound'].includes(key)) return isSpeaker;
-    const aliases = {
-      desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],
-      laptop:['laptop','notebook','new laptop','used laptop','gaming laptop','laptop accessories','laptop bag','laptop charger','laptop battery','laptop keyboard','laptop display','laptop stand','laptop speaker','laptop cooler','cooling pad'],
-      'phone and tab':['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab','used phone','pre owned phone','new phone','feature phone'],
-      components:['components','ram','storage'],
-      'printer and office':['printer','printer office','printer and office','office'],
-      printer:['printer','printer office','printer and office','office'],
-      'cables and converters':['cables and converters','cables converter','cable','converter'],
-      cables:['cables and converters','cables converter','cable','converter']
-    };
-    if (['cables','cables and converters'].includes(key) &&
-      /\b(casing|pc case|computer case|mouse|wired earphone|wired earphones|wired headphone|wired headphones|wired headset)\b/.test(combined)) return false;
-    const accepted = aliases[key] || [key];
-    if (accepted.includes(category)) return true;
-    if (['printer','printer and office'].includes(key)) return ['pos terminal','pos'].includes(category) ||
-      /\b(printer|scanner|projector|toner|ink cartridge|drum unit|pos terminal|barcode scanner|barcode printer|cash drawer|weight scale|inventory scanner|pos accessories|pos hardware accessories)\b/.test(combined);
-    if (['cables','cables and converters'].includes(key)) return isCable || /\b(docking station|usb hub)\b/.test(combined);
-    return false;
-  };
+  const isPowerBankProduct = product => categoryRules.productIsPowerBank(product);
+  const matchesParent = (product, parent) => categoryRules.productMatchesParentCategory(product, parent);
   const matchesSubcategory = (product, type, parent) => {
     const key = normalize(type);
     if (key === 'tv' || key === 'monitor') return normalize(product.subcategory) === key;
@@ -137,7 +67,7 @@
   };
 
   let catalogueProducts = [];
-const brandNames = new Set(['blissbond','blisbond','hikvision','value top','valutop','dahua','casaing','intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','golden field','kingston','adata','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','dell','hp','lenovo','apple','microsoft','huawei','acer','razer','logitech','a4tech','rapoo','fantech','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','cp plus','uniview'].map(normalize));
+const brandNames = categoryRules.categoryBrandNames;
   const build = products => {
     catalogueProducts = products;
     let groups = [...source.querySelectorAll(':scope > .category-group')];
