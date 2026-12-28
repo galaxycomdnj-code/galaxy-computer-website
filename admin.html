@@ -88,8 +88,8 @@
 </section>
 <section class="panel-card">
 <h2>Product Category Audit</h2>
-<p class="note">Checks high-confidence product-name and category conflicts. Only clear mismatches are changed; all other products remain untouched.</p>
-<button class="btn" id="auditFixCategoriesButton" type="button">Audit &amp; Fix Category Errors</button>
+<p class="note">শুধু সম্ভাব্য Category / Subcategory ভুল শনাক্ত করে রিপোর্ট দেখাবে। এই Audit কোনো পণ্যের তথ্য পরিবর্তন করবে না।</p>
+<button class="btn" id="auditFixCategoriesButton" type="button">Run Category Audit (Report Only)</button>
 <p id="categoryAuditMessage" class="message" role="status"></p>
 </section>
 <section class="panel-card">
@@ -199,26 +199,19 @@ function categoryCorrectionForProduct(product){
  return null;
 }
 async function runProductCategoryAudit(){
- const button=$('auditFixCategoriesButton');button.disabled=true;message('categoryAuditMessage','Checking the product catalogue…');
- try{
-  const {data,error}=await supabase.from('products').select('id,name,category,subcategory');
-  if(error)throw error;
-  const issues=(data||[]).map(product=>({product,correction:categoryCorrectionForProduct(product)})).filter(item=>item.correction);
-  if(!issues.length){message('categoryAuditMessage','Audit complete. No high-confidence category errors found.');return}
-  const preview=issues.map(({product,correction})=>'• '+product.name+' — '+product.category+' / '+product.subcategory+' → '+correction.category+' / '+correction.subcategory).join('\n');
-  if(!confirm('Found '+issues.length+' likely category error(s):\n\n'+preview+'\n\nApply only these category corrections?')){message('categoryAuditMessage','Audit complete. No changes made.');return}
-  let fixed=0;
-  for(const {product,correction} of issues){
-   const {error:updateError}=await supabase.from('products').update({category:correction.category,subcategory:correction.subcategory}).eq('id',product.id);
-   if(updateError)throw new Error('Could not update '+product.name+': '+updateError.message);
-   fixed++;
-  }
-  message('categoryAuditMessage','Audit complete. Corrected '+fixed+' product(s).');
-  await loadProducts();
- }catch(error){message('categoryAuditMessage','Audit failed: '+(error.message||'Unknown error'))}
- finally{button.disabled=false}
-}
-$('auditFixCategoriesButton').addEventListener('click',runProductCategoryAudit);
+  const button=$('auditFixCategoriesButton');button.disabled=true;message('categoryAuditMessage','Checking the product catalogue…');
+  try{
+   const {data,error}=await supabase.from('products').select('id,name,category,subcategory');
+   if(error)throw error;
+   const issues=(data||[]).map(product=>({product,correction:categoryCorrectionForProduct(product)})).filter(item=>item.correction);
+   if(!issues.length){message('categoryAuditMessage','Audit complete. No high-confidence category conflicts found. No data changed.');return}
+   const preview=issues.map(({product,correction},index)=>(index+1)+'. '+product.name+' — '+(product.category||'Uncategorised')+' / '+(product.subcategory||'No subcategory')+' → '+correction.category+' / '+correction.subcategory+'\n   Reason: '+correction.reason).join('\n\n');
+   alert('Category Audit Report — '+issues.length+' possible issue(s)\n\n'+preview+'\n\nReport only: no product data was changed.');
+   message('categoryAuditMessage','Audit complete: '+issues.length+' possible category issue(s) found. Report shown; no product data changed.');
+  }catch(error){message('categoryAuditMessage','Audit failed: '+(error.message||'Unknown error'))}
+  finally{button.disabled=false}
+ }
+ 
 
 function message(id,text){$(id).textContent=text||''}
 function safeImageUrl(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}}
