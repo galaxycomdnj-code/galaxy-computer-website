@@ -4183,3 +4183,11 @@ body.category-filters-hidden .catalog-layout{
   overflow-wrap:anywhere;
   padding:9px 8px;
 }
+
+
+/* Home Appliances: expandable section headings inside the category drawer. */
+#categoryDrawer .category-section-group{display:block;width:100%;flex:0 0 100%;}
+#categoryDrawer .category-section-toggle{display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:space-between;padding:11px 10px;background:#fff;text-align:left;color:#222;border-bottom:1px solid #e9e9e9;font-size:13px;font-weight:700;}
+#categoryDrawer .category-section-submenu{display:none;flex-direction:column;gap:0;padding:4px 0 8px 12px;}
+#categoryDrawer .category-section-submenu.open{display:flex;}
+#categoryDrawer .category-section-submenu>.home-appliance-subcategory-group{width:100%;flex:0 0 100%;}
