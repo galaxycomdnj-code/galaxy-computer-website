@@ -217,6 +217,7 @@ const brandNames = categoryRules.categoryBrandNames;
         (parentAliases[normalize(link.dataset.navCategory)] || []).includes(normalize(getGroupName(item))));
       const menu = group?.querySelector(':scope > .category-submenu');
       if (!menu) return;
+      const parentLabel = getGroupName(group) || link.dataset.navCategory || link.textContent.trim();
       const wrapper = document.createElement('div'); wrapper.className = 'nav-category';
       link.parentNode.insertBefore(wrapper, link); wrapper.append(link);
       link.setAttribute('aria-haspopup','true'); link.setAttribute('aria-expanded','false');
@@ -227,7 +228,7 @@ const brandNames = categoryRules.categoryBrandNames;
           const type = getTypeName(item); if (!type) return;
           const nested = document.createElement('div'); nested.className = 'nav-category-nested';
           const option = document.createElement('a'); option.className = 'nav-category-type-link';
-          option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type); option.textContent = type;
+          option.href = makeAnchor(link.textContent.trim(), parentLabel, type); option.textContent = type;
           nested.append(option);
           const sourceBrands = item.querySelector(':scope > .category-submenu');
           if (sourceBrands) {
@@ -243,7 +244,7 @@ const brandNames = categoryRules.categoryBrandNames;
                   const hasPlatform = [...entry.querySelectorAll('a[data-platform]')].some(a => a.dataset.platform === platform);
                   if (!name || !hasPlatform) return;
                   const a = document.createElement('a');
-                  a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type, name, platform);
+                  a.href = makeAnchor(link.textContent.trim(), parentLabel, type, name, platform);
                   a.textContent = name; list.append(a);
                 });
                 if (list.childElementCount) { group.append(list); brands.append(group); }
@@ -251,7 +252,7 @@ const brandNames = categoryRules.categoryBrandNames;
             } else {
               [...sourceBrands.querySelectorAll(':scope > a')].forEach(sourceBrand => {
                 const name = sourceBrand.textContent.trim(); if (!name) return;
-                const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type, name);
+                const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), parentLabel, type, name);
                 a.textContent = name; brands.append(a);
               });
             }
@@ -261,23 +262,23 @@ const brandNames = categoryRules.categoryBrandNames;
         } else {
           const value = item.textContent.trim(); if (!value) return;
           const matches = catalogueProducts.filter(product =>
-            matchesParent(product, link.dataset.navCategory || link.textContent) &&
-            matchesSubcategory(product, value, link.dataset.navCategory || link.textContent) &&
+            matchesParent(product, parentLabel) &&
+            matchesSubcategory(product, value, parentLabel) &&
             cleanBrand(product.brand)
           );
           const brands = [...new Set(matches.map(product => String(product.brand).trim()).filter(Boolean))]
             .sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
           if (!brands.length) {
-            const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value);
+            const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), parentLabel, value);
             a.textContent = value; dropdown.append(a); return;
           }
           const nested = document.createElement('div'); nested.className = 'nav-category-nested nav-category-dynamic-brands';
           const option = document.createElement('a'); option.className = 'nav-category-type-link';
-          option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value); option.textContent = value;
+          option.href = makeAnchor(link.textContent.trim(), parentLabel, value); option.textContent = value;
           const brandMenu = document.createElement('div'); brandMenu.className = 'nav-category-brand-dropdown';
           brandMenu.setAttribute('aria-label', value + ' brands');
           brands.forEach(brand => {
-            const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value, brand);
+            const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), parentLabel, value, brand);
             a.textContent = brand; brandMenu.append(a);
           });
           brandMenu.classList.toggle('has-many-brands', brands.length >= 8);
@@ -382,7 +383,7 @@ const brandNames = categoryRules.categoryBrandNames;
 
   const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR';
-  fetch(SUPABASE_URL + '/rest/v1/products?select=category,subcategory,brand,name,description&is_published=eq.true&limit=5000', {
+  fetch(SUPABASE_URL + '/rest/v1/products?select=id,name,brand,model,platform,description,price,image_url,category,subcategory,stock_status,created_at,is_featured,featured_order,specifications_data,flash_sale_enabled,flash_sale_price,flash_sale_end_at,flash_sale_order,is_published&is_published=eq.true&order=created_at.desc', {
     headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
   }).then(response => response.ok ? response.json() : [])
     .then(products => {
