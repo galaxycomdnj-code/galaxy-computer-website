@@ -498,10 +498,24 @@ function productSpeakerSubcategory(product){
  return '';
 }
 function productIsSpeaker(product){return Boolean(productSpeakerSubcategory(product));}
-function productIsHeadphoneAccessory(product){
- const text=' '+normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
- return /\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(text);
+function audioAccessoryCanonicalType(requested){
+ const key=normalizeCategoryText(requested);
+ const aliases={headphone:['headphone','headphones'],earphone:['earphone','earphones'],earbuds:['earbud','earbuds','airpod','airpods'],headset:['headset','headsets','gaming headset'],neckband:['neckband','neckbands']};
+ return Object.keys(aliases).find(type=>aliases[type].some(alias=>normalizeCategoryText(alias)===key))||'';
 }
+function productAudioAccessoryType(product){
+ const sub=' '+normalizeCategoryText(product.subcategory)+' ';
+ const name=' '+normalizeCategoryText(product.name)+' ';
+ const checks=[['neckband',/\bneckbands?\b/],['headset',/\bheadsets?\b/],['headphone',/\bheadphones?\b/],['earphone',/\bearphones?\b/],['earbuds',/\b(earbuds?|airpods?)\b/]];
+ for(const [type,pattern] of checks){if(pattern.test(name))return type;}
+ for(const [type,pattern] of checks){if(pattern.test(sub))return type;}
+ return '';
+}
+function productMatchesAudioSubcategory(product,requested){
+ const canonical=audioAccessoryCanonicalType(requested);
+ return Boolean(canonical)&&productAudioAccessoryType(product)===canonical;
+}
+function productIsHeadphoneAccessory(product){return Boolean(productAudioAccessoryType(product));}
 function productIsPowerBank(product){
  const text=' '+normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
  return /\b(power bank|powerbank|portable charger)\b/.test(text);
@@ -573,11 +587,7 @@ function categoryBaseProducts(){
   const cat=parentMatch&&(categoryMatches||(normalizeCategoryText(activeCategoryParent)==='tv sound'&&productIsSpeaker(p)));
   const subKey=normalizeCategoryText(activeSubcategory);
   const actualSub=normalizeCategoryText(p.subcategory);
-  const audioAccessoryAliases=['headphone','headphones','headset','earphone','earphones','earbud','earbuds','airpod','airpods','neckband'];
-  const subAliases={
-   'smart watch':['smart watch','smartwatch','watch'],
-   'headphone':audioAccessoryAliases,'earphone':audioAccessoryAliases,'earbuds':audioAccessoryAliases,'headset':audioAccessoryAliases
-  };
+  const subAliases={'smart watch':['smart watch','smartwatch','watch']};
   const allowedSubs=subAliases[subKey]||[subKey];
   let sub=true;
   if(activeSubcategory){
@@ -585,6 +595,8 @@ function categoryBaseProducts(){
     sub=actualSub==='ram'&&isDesktopRamProduct(p);
    }else if(['ram laptop','laptop ram'].includes(subKey)){
     sub=actualSub==='ram'&&!isDesktopRamProduct(p);
+   }else if(audioAccessoryCanonicalType(subKey)){
+    sub=productMatchesAudioSubcategory(p,subKey);
    }else if(subKey==='bluetooth speaker'||subKey==='portable speaker'||subKey==='subwoofer'||subKey==='soundbar'||subKey==='home theater'){
     sub=productIsSpeaker(p)&&normalizeCategoryText(productSpeakerSubcategory(p))===subKey;
    }else{
@@ -640,11 +652,7 @@ function renderCategoryLanding(){
   chips.hidden=false;
  }
  if(ramCategory){const generations=[...new Set(baseProducts.map(product=>productRamGeneration(product)).filter(Boolean))].sort();chips.hidden=false;generations.forEach(generation=>{const b=document.createElement('button');b.type='button';b.className='brand-chip'+(selectedRamGeneration===generation?' active':'');b.textContent=generation;b.onclick=()=>{selectedRamGeneration=generation;activeBrandTerm='';renderDynamicSpecFilters();filterProducts($('productSearch')?.value||'');};chips.append(b);});}
- const showComponentTypesOnly=isComponentsOverview;
- const brandProducts=showComponentTypesOnly?[]:(ramCategory&&!selectedRamGeneration?[]:baseProducts.filter(p=>!ramCategory||productRamGeneration(p)===selectedRamGeneration));
- const brands=[...new Set(brandProducts.map(p=>String(p.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- chips.hidden=showComponentTypesOnly?false:(!brands.length&&!ramCategory);
- if(brands.length&&!showComponentTypesOnly){const lab=document.createElement('span');lab.className='brand-chip-label';lab.textContent='Brands:';chips.append(lab);const all=document.createElement('button');all.type='button';all.className='brand-chip'+(!activeBrandTerm?' active':'');all.textContent='All';all.onclick=()=>{activeBrandTerm='';filterProducts($('productSearch')?.value||'');};chips.append(all);brands.forEach(brand=>{const b=document.createElement('button');b.type='button';b.className='brand-chip'+(normalizeCategoryText(activeBrandTerm)===normalizeCategoryText(brand)?' active':'');b.textContent=brand;b.onclick=()=>{activeBrandTerm=brand;filterProducts($('productSearch')?.value||'');};chips.append(b);});}
+ if(!isComponentsOverview&&!ramCategory)chips.hidden=true;
  if(normalizeCategoryText(activeSubcategory)==='components'){chips.hidden=true;}
  $('categoryGuideTitle').textContent=title+' Buying Guide';$('categoryGuideIntro').textContent='পণ্য কেনার আগে প্রয়োজন, ব্যবহার, সামঞ্জস্য এবং বাজেট বিবেচনা করুন।';const cards=$('categoryGuideCards');cards.replaceChildren();
  [['আপনার প্রয়োজন বুঝুন','কাজের ধরন অনুযায়ী প্রয়োজনীয় ফিচার ও পারফরম্যান্স নির্বাচন করুন।'],['সামঞ্জস্য যাচাই করুন','আপনার বর্তমান ডিভাইস বা সেটআপের সঙ্গে পণ্যটি compatible কি না নিশ্চিত করুন।'],['দাম ও স্পেসিফিকেশন তুলনা করুন','একই ধরনের কয়েকটি পণ্যের স্পেসিফিকেশন ও দাম মিলিয়ে সিদ্ধান্ত নিন।']].forEach(([h,t])=>{const card=document.createElement('article');card.className='category-guide-card';const hd=document.createElement('h3');hd.textContent=h;const p=document.createElement('p');p.textContent=t;card.append(hd,p);cards.append(card);});
@@ -840,17 +848,18 @@ function filterProducts(term) {
     const productCategory = normalizeCategoryText(product.category || '');
     const ramDesktopFilter=['ram desktop','desktop ram'].includes(normalizedFilter),ramLaptopFilter=['ram laptop','laptop ram'].includes(normalizedFilter);
      const speakerFilters=['bluetooth speaker','portable speaker','subwoofer','soundbar','home theater'];
-     const subcategoryAliases={
-       'smart watch':['smart watch','smartwatch','watch'],
-       'headphone':['headphone','headphones','headset','earphone','earphones','earbuds'],
-       'earphone':['earphone','earphones','headphone','headphones','headset','earbuds'],
-       'earbuds':['earbuds','earphone','earphones','headphone','headset'],
-       'headset':['headset','headphone','headphones','earphone','earphones','earbuds']
-     };
+     const subcategoryAliases={'smart watch':['smart watch','smartwatch','watch']};
      const allowedTypes=subcategoryAliases[normalizedFilter]||[normalizedFilter];
      const productText=' '+normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '))+' ';
-     const isAudioAccessoryFilter=['headphone','earphone','earbuds','headset'].includes(normalizedFilter);
-     const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):(speakerFilters.includes(normalizedFilter)?productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter:(allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' '))||(isAudioAccessoryFilter&&productIsHeadphoneAccessory(product))))));
+     const isAudioAccessoryFilter=Boolean(audioAccessoryCanonicalType(normalizedFilter));
+     let matchesSubcategory=!activeSubcategory;
+     if(activeSubcategory){
+      if(ramDesktopFilter)matchesSubcategory=productType==='ram'&&isDesktopRamProduct(product);
+      else if(ramLaptopFilter)matchesSubcategory=productType==='ram'&&!isDesktopRamProduct(product);
+      else if(isAudioAccessoryFilter)matchesSubcategory=productMatchesAudioSubcategory(product,normalizedFilter);
+      else if(speakerFilters.includes(normalizedFilter))matchesSubcategory=productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter;
+      else matchesSubcategory=allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' '));
+     }
      const brandSearchable = normalizeCategoryText([product.brand, product.name].filter(Boolean).join(' '));
     const normalizedBrand = normalizeCategoryText(activeBrandTerm);
 
@@ -1245,7 +1254,9 @@ function refreshDesktopCategoryDropdowns(){
            const nameKey=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
            const subMatch=speakerFilters.includes(typeKey)
              ? productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===typeKey
-             : acceptedSubs.includes(actualSub)||acceptedSubs.some(sub=>(' '+nameKey+' ').includes(' '+sub+' '));
+             : audioAccessoryCanonicalType(typeKey)
+               ? productMatchesAudioSubcategory(product,typeKey)
+               : acceptedSubs.includes(actualSub)||acceptedSubs.some(sub=>(' '+nameKey+' ').includes(' '+sub+' '));
            return parentMatch&&subMatch&&String(product.brand||'').trim();
          });
          const brands=[...new Set(matchingProducts.map(product=>String(product.brand).trim()).filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
@@ -1264,7 +1275,8 @@ function refreshDesktopCategoryDropdowns(){
             event.preventDefault();activeSubcategory=value;activeCategoryParent=label;activeCategoryLabel=value;activeBrandTerm=brand;
             selectedPlatformFilters=[];selectedRamGeneration='';selectedSpecificationFilters={};activeCategoryTerms=[];
             if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';
-            renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});closeCategoryMenu();
+            renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});
+            nested.classList.add('brand-selection-made');nested.classList.remove('is-open');closeCategoryMenu();
           });
           brandMenu.append(a);
         });
@@ -1301,6 +1313,8 @@ function refreshDesktopCategoryDropdowns(){
       };
       nested.addEventListener('mouseenter',placeFlyout);
       nested.addEventListener('focusin',placeFlyout);
+      nested.addEventListener('mouseleave',()=>nested.classList.remove('brand-selection-made'));
+      nested.addEventListener('focusout',event=>{if(!nested.contains(event.relatedTarget))nested.classList.remove('brand-selection-made');});
     });
     const alignCategoryDropdown=()=>{
       const rect=wrapper.getBoundingClientRect();
