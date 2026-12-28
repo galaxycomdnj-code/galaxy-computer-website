@@ -4,12 +4,12 @@
 function productSpeakerSubcategory(product){
  const sub=normalizeCategoryText(product.subcategory), name=normalizeCategoryText(product.name);
  const identity=' '+sub+' '+name+' ';
- if(/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(identity))return '';
- if(/\b(home theater|home theatre)\b/.test(sub))return 'Home Theater';
- if(/\bsoundbar\b/.test(sub))return 'Soundbar';
- if(/\bsubwoofer\b/.test(sub))return 'Subwoofer';
- if(/\bportable speaker\b/.test(sub)||(/\bportable\b/.test(name)&&/\b(speaker|speakers)\b/.test(name)))return 'Portable Speaker';
- if(/\bbluetooth speaker\b/.test(sub)||/\b(speaker|speakers)\b/.test(identity))return 'Bluetooth Speaker';
+ if(/\\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\\b/.test(identity))return '';
+ if(/\\b(home theater|home theatre)\\b/.test(identity))return 'Home Theater';
+ if(/\\bsoundbar\\b/.test(identity))return 'Soundbar';
+ if(/\\bsubwoofer\\b/.test(identity))return 'Subwoofer';
+ if(/\\bportable speaker\\b/.test(identity)||(/\\bportable\\b/.test(name)&&/\\b(speaker|speakers)\\b/.test(name)))return 'Portable Speaker';
+ if(/\\bbluetooth speaker\\b/.test(identity)||/\\b(speaker|speakers)\\b/.test(identity))return 'Bluetooth Speaker';
  return '';
 }
 function productIsSpeaker(product){return Boolean(productSpeakerSubcategory(product));}
