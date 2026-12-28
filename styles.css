@@ -4262,3 +4262,15 @@ body.category-filters-hidden .catalog-layout{
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
 }
+
+/* Category landing product density: match homepage desktop density. */
+@media (min-width: 1051px) {
+  body.category-page-mode .catalog-layout.has-category-context > .catalog-results > .product-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 1600px) {
+  body.category-page-mode .catalog-layout.has-category-context > .catalog-results > .product-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+}
