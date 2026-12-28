@@ -1188,7 +1188,7 @@ function refreshDesktopCategoryDropdowns(){
              ? productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===typeKey
              : audioAccessoryCanonicalType(typeKey)
                ? productMatchesAudioSubcategory(product,typeKey)
-               : acceptedSubs.includes(actualSub)||acceptedSubs.some(sub=>(' '+nameKey+' ').includes(' '+sub+' '));
+               : acceptedSubs.includes(actualSub);
            return parentMatch&&subMatch&&String(product.brand||'').trim();
          });
          const brands=[...new Set(matchingProducts.map(product=>String(product.brand).trim()).filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
