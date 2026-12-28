@@ -1410,7 +1410,9 @@ function populateDynamicCategorySubmenus(){
         return normalizeCategoryText((button?.childNodes[0]?.textContent||button?.textContent||'').replace(/[+−]/g,'').trim());
       }));
       const parentLabel=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
-      const extraTypes=key==='home appliances'?[]:[...new Set(allProductsCache
+      // Monitor has one canonical subcategory. Do not append unrelated catalogue
+      // labels (for example CPU Cooler or Neckband) to its desktop flyout.
+      const extraTypes=['monitor','monitors'].includes(key)?[]:key==='home appliances'?[]:[...new Set(allProductsCache
         .filter(product=>productMatchesParentCategory(product,parentLabel))
         .map(product=>String(product.subcategory||'').trim())
         .filter(value=>{
