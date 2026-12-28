@@ -113,6 +113,34 @@ const brandNames = categoryRules.categoryBrandNames;
       const parent = getGroupName(group);
       const submenu = group.querySelector(':scope > .category-submenu');
       if (!parent || !submenu) return;
+      if (normalize(parent) === 'homeappliances') {
+        const sectionGroups = [...submenu.querySelectorAll(':scope > .category-section-group')];
+        if (sectionGroups.length) {
+          sectionGroups.forEach(section => {
+            const sectionMenu = section.querySelector(':scope > .category-section-submenu');
+            const applianceItems = [...(sectionMenu?.querySelectorAll(':scope > .home-appliance-subcategory-group') || [])];
+            applianceItems.forEach(item => {
+              const type = getTypeName(item);
+              const brandMenu = item.querySelector(':scope > .category-submenu');
+              if (!type || !brandMenu) return;
+              const brands = uniqueSorted(products
+                .filter(product => matchesParent(product, parent) &&
+                  categoryRules.productMatchesHomeApplianceSubcategory(product, type) &&
+                  cleanBrand(product.brand))
+                .map(product => String(product.brand || '').trim()));
+              brandMenu.replaceChildren();
+              brands.forEach(brand => {
+                const a = document.createElement('a');
+                a.href = makeAnchor('Home Appliances', parent, type, brand);
+                a.dataset.filter = brand;
+                a.textContent = brand;
+                brandMenu.append(a);
+              });
+            });
+          });
+          return;
+        }
+      }
       let nestedGroups = [...submenu.querySelectorAll(':scope > .category-nested-group')];
       if (normalize(parent) === 'homeappliances' && !nestedGroups.length) {
         const applianceProducts = products.filter(product => {
@@ -238,8 +266,34 @@ const brandNames = categoryRules.categoryBrandNames;
       link.setAttribute('aria-haspopup','true'); link.setAttribute('aria-expanded','false');
       const dropdown = document.createElement('div'); dropdown.className = 'nav-category-dropdown';
       dropdown.setAttribute('aria-label', link.textContent.trim() + ' subcategories');
-      [...menu.querySelectorAll(':scope > a, :scope > .category-nested-group')].forEach(item => {
-        if (item.classList.contains('category-nested-group')) {
+      [...menu.querySelectorAll(':scope > a, :scope > .category-nested-group, :scope > .category-section-group')].forEach(item => {
+        if (item.classList.contains('category-section-group')) {
+          const sectionButton = item.querySelector(':scope > .category-section-toggle');
+          const sectionMenu = item.querySelector(':scope > .category-section-submenu');
+          const sectionName = (sectionButton?.childNodes[0]?.textContent || sectionButton?.textContent || '').replace(/[+−›]/g,'').trim();
+          if (!sectionName) return;
+          const nested = document.createElement('div');
+          nested.className = 'nav-category-nested nav-category-home-section';
+          const option = document.createElement('a');
+          option.className = 'nav-category-type-link';
+          option.href = makeAnchor(link.textContent.trim(), parentLabel);
+          option.textContent = sectionName;
+          nested.append(option);
+          const subcategories = document.createElement('div');
+          subcategories.className = 'nav-category-brand-dropdown nav-category-home-subcategories';
+          subcategories.setAttribute('aria-label', sectionName + ' subcategories');
+          [...(sectionMenu?.querySelectorAll(':scope > .home-appliance-subcategory-group') || [])].forEach(subGroup => {
+            const subButton = subGroup.querySelector(':scope > .category-item');
+            const subName = (subButton?.childNodes[0]?.textContent || subButton?.textContent || '').replace(/[+−›]/g,'').trim();
+            if (!subName) return;
+            const a = document.createElement('a');
+            a.href = makeAnchor(link.textContent.trim(), parentLabel, subName);
+            a.textContent = subName;
+            subcategories.append(a);
+          });
+          if (subcategories.childElementCount) nested.append(subcategories);
+          dropdown.append(nested);
+        } else if (item.classList.contains('category-nested-group')) {
           const type = getTypeName(item); if (!type) return;
           const nested = document.createElement('div'); nested.className = 'nav-category-nested';
           const option = document.createElement('a'); option.className = 'nav-category-type-link';
