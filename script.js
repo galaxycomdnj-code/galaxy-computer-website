@@ -91,14 +91,6 @@ function saveCart() {
   try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems)); }
   catch (error) { console.warn('Cart could not be saved on this device.', error); }
   renderCart();
-const initialCartParams=new URLSearchParams(window.location.search);
-if(initialCartParams.get('openCart')==='1'){
-  const cartDialog=$('cartDialog');
-  if(cartDialog&&!cartDialog.open)cartDialog.showModal();
-  initialCartParams.delete('openCart');
-  const cleanUrl=window.location.pathname+(initialCartParams.toString()?'?'+initialCartParams.toString():'')+window.location.hash;
-  window.history.replaceState({},'',cleanUrl);
-}
 }
 function formatBDT(value) {
   return '৳ ' + Number(value || 0).toLocaleString('en-BD');
@@ -276,6 +268,14 @@ $('checkoutForm')?.addEventListener('submit', async event => {
   }
 });
 renderCart();
+const initialCartParams=new URLSearchParams(window.location.search);
+if(initialCartParams.get('openCart')==='1'){
+  const cartDialog=$('cartDialog');
+  if(cartDialog&&!cartDialog.open)cartDialog.showModal();
+  initialCartParams.delete('openCart');
+  const cleanUrl=window.location.pathname+(initialCartParams.toString()?'?'+initialCartParams.toString():'')+window.location.hash;
+  window.history.replaceState({},'',cleanUrl);
+}
 
 // Supabase public read access; write access remains in the protected Admin Panel.
 const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
