@@ -135,11 +135,11 @@
     const speakerSubcategory = product => {
       const sub = normalize(product.subcategory), name = normalize(product.name);
       const identity = ' ' + sub + ' ' + name + ' ';
-      if (/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband)\b/.test(identity)) return '';
+      if (/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(identity)) return '';
       if (/\b(home theater|home theatre)\b/.test(sub)) return 'hometheater';
       if (/\bsoundbar\b/.test(sub)) return 'soundbar';
       if (/\bsubwoofer\b/.test(sub)) return 'subwoofer';
-      if (/\bportable speaker\b/.test(sub) || /\bportable speaker\b/.test(name)) return 'portablespeaker';
+      if (/\bportable speaker\b/.test(sub) || (/\bportable\b/.test(name) && /\b(speaker|speakers)\b/.test(name))) return 'portablespeaker';
       if (/\bbluetooth speaker\b/.test(sub) || /\b(speaker|speakers)\b/.test(identity)) return 'bluetoothspeaker';
       return '';
     };
