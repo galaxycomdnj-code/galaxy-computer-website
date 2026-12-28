@@ -1,74 +1,23 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b12"><title>PC Builder | Galaxy Computer</title><link rel="stylesheet" href="styles.css?v=20261129-account-builder-nav-1"><style>.builder-page{background:#f5f6f8;min-height:75vh;padding:36px 0 70px}.builder-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}.builder-card,.builder-summary{background:#fff;border:1px solid #e6e8ec;border-radius:14px;padding:20px}.builder-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.builder-group{border:1px solid #edf0f3;border-radius:10px;padding:12px;min-width:0}.builder-group h3{font:700 14px var(--font-brand);margin:0 0 9px}.builder-slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;margin:7px 0}.builder-slot select{width:100%;min-width:0;padding:11px 9px;border:1px solid #ddd;border-radius:8px;background:#fff}.builder-slot button,.builder-add{border:1px solid #ddd;border-radius:7px;background:#fff;padding:8px 10px;font-weight:700;cursor:pointer}.builder-add{margin-top:6px;background:#fff8ef;border-color:#ffd5aa}.builder-summary{position:sticky;top:115px}.builder-total{font:800 27px var(--font-brand);color:#e87500;margin:12px 0}.builder-wattage{font:700 15px var(--font-brand);margin:8px 0;color:#344054}.builder-wattage small{display:block;font:400 11px var(--font-brand);color:#687080;margin-top:3px}@media print{.site-header,.builder-actions,.builder-page> .container>p{display:none!important}.builder-page{background:#fff!important;padding:0!important}.builder-layout{display:block!important}.builder-card,.builder-summary{border:0!important;box-shadow:none!important;position:static!important}.builder-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}}.builder-lines{padding:0;list-style:none;font-size:12px}.builder-lines li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee}.builder-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.builder-actions button{border:0;border-radius:8px;background:#111;color:#fff;padding:11px 14px;font-weight:700;cursor:pointer}.builder-actions .primary{background:#ff8004;color:#111}.builder-status{font-size:12px;color:#687080;line-height:1.6}.compatibility-box{margin:12px 0;padding:12px;border:1px solid #e6e8ec;border-radius:9px;background:#fafbfc;font-size:12px;line-height:1.6}.compatibility-box h3{font:700 13px var(--font-brand);margin:0 0 7px}.compatibility-box ul{margin:0;padding-left:18px}.compatibility-box li{margin:4px 0}@media(max-width:760px){.builder-layout{grid-template-columns:1fr}.builder-summary{position:static}.builder-list{grid-template-columns:1fr}}
-/* PC Builder desktop header: logo stays left; Account and Home stay right. */
-@media screen and (min-width: 761px){
-  .site-header .header-main{
-    display:flex!important;
-    flex-direction:row!important;
-    flex-wrap:nowrap!important;
-    align-items:center!important;
-    justify-content:flex-start!important;
-    width:min(1440px,94%)!important;
-    max-width:1440px!important;
-    margin-inline:auto!important;
-    padding-inline:0!important;
-    gap:12px!important;
-  }
-  .site-header .header-main > .home-page-logo-lockup{
-    order:1!important;
-    flex:0 0 230px!important;
-    width:230px!important;
-    max-width:230px!important;
-    min-width:0!important;
-    margin:0 auto 0 0!important;
-  }
-  .site-header .header-main > a.desktop-feature-link:nth-child(2){
-    order:2!important;
-    flex:0 0 auto!important;
-    margin-left:auto!important;
-  }
-  .site-header .header-main > a.desktop-feature-link:nth-child(3){
-    order:3!important;
-    flex:0 0 auto!important;
-    margin-left:0!important;
-  }
-}
-
-/* Match the homepage content width and keep balanced desktop side gutters. */
-@media screen and (min-width: 761px) {
-  .builder-page > .container {
-    width: min(1440px, 94%) !important;
-    max-width: 1440px !important;
-    margin-inline: auto !important;
-    min-width: 0 !important;
-  }
-  .builder-page {
-    padding: 28px 0 64px !important;
-  }
-  .builder-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(270px, 300px) !important;
-    gap: 18px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-  .builder-card, .builder-summary {
-    min-width: 0 !important;
-    padding: 18px !important;
-  }
-  .builder-list {
-    gap: 12px !important;
-  }
-}
-@media screen and (min-width: 761px) and (max-width: 1000px) {
-  .builder-layout {
-    grid-template-columns: minmax(0, 1fr) 260px !important;
-    gap: 14px !important;
-  }
-  .builder-card, .builder-summary {
-    padding: 15px !important;
-  }
-}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b12"><title>PC Builder | Galaxy Computer</title><link rel="stylesheet" href="styles.css?v=20261129-account-builder-nav-1"><style>
+.builder-page{background:#f4f5f7;min-height:75vh;padding:22px 0 60px;color:#252a31}.builder-page>.container{width:min(1240px,94%);max-width:1240px;margin:auto}
+.builder-toolbar{display:flex;justify-content:flex-end;gap:7px;margin:0 0 14px}.builder-toolbar button{display:inline-flex;align-items:center;gap:5px;border:1px solid #d9dde3;border-radius:4px;background:#fff;color:#333;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;min-height:30px}
+.builder-heading h1{font:800 25px var(--font-brand);margin:0}.builder-heading p{color:#697386;font-size:12px;margin:5px 0 14px}
+.builder-total-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e1e4e8;border-radius:4px;padding:12px 16px;margin-bottom:14px}.builder-total{font:800 22px var(--font-brand);color:#e87500}.builder-wattage{font:600 13px var(--font-brand);color:#344054;text-align:right}.builder-wattage small{display:block;font:400 10px var(--font-brand);color:#687080;margin-top:2px}
+.builder-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:15px;align-items:start}.builder-card,.builder-summary{background:#fff;border:1px solid #e1e4e8;border-radius:4px;padding:0;min-width:0}.builder-card>h2,.builder-summary>h2{font:700 15px var(--font-brand);padding:13px 15px;margin:0;border-bottom:1px solid #e7e9ed;background:#fafafa}
+.builder-list{display:block}.builder-group{display:grid;grid-template-columns:minmax(170px,.75fr) minmax(0,1.5fr);gap:12px;align-items:center;padding:11px 15px;border-bottom:1px solid #eceef1;min-width:0}.builder-group h3{font:600 13px var(--font-brand);margin:0;color:#303640}
+.builder-slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;margin:0}.builder-slot select{width:100%;min-width:0;padding:9px 10px;border:1px solid #d9dde3;border-radius:3px;background:#fff;color:#4b5563;font-size:12px;min-height:36px}.builder-slot button,.builder-add{border:1px solid #d9dde3;border-radius:3px;background:#fff;padding:7px 10px;font-size:11px;font-weight:600;cursor:pointer}.builder-add{grid-column:2;margin-top:5px;color:#555}
+.builder-summary{position:sticky;top:105px}.compatibility-box{margin:12px;padding:11px;border:1px solid #e6e8ec;border-radius:3px;background:#fafbfc;font-size:11px;line-height:1.55}.compatibility-box h3{font:700 12px var(--font-brand);margin:0 0 7px}.compatibility-box ul{margin:0;padding-left:17px}.compatibility-box li{margin:4px 0}.builder-lines{padding:0 13px;list-style:none;font-size:11px;margin:0}.builder-lines li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee}.builder-summary .builder-total{font:800 23px var(--font-brand);color:#e87500;padding:12px 14px 2px}
+.builder-actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}.builder-actions button{border:0;border-radius:4px;background:#16864b;color:#fff;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;width:100%}.builder-actions .primary{background:#e87500;color:#fff}.builder-status{font-size:11px;color:#687080;line-height:1.55;padding:0 14px 12px;margin:0}
+@media print{.site-header,.builder-toolbar,.builder-actions,.builder-status{display:none!important}.builder-page{background:#fff!important;padding:0!important}.builder-layout{display:block!important}.builder-card,.builder-summary{border:0!important;position:static!important}}
+@media(max-width:760px){.builder-page{padding:14px 0 40px}.builder-toolbar{justify-content:flex-start;flex-wrap:wrap}.builder-heading h1{font-size:22px}.builder-total-strip{padding:10px 12px}.builder-layout{grid-template-columns:1fr}.builder-summary{position:static}.builder-group{grid-template-columns:1fr;gap:7px;padding:10px 12px}.builder-add{grid-column:1}.builder-card>h2,.builder-summary>h2{padding:11px 12px}}
 </style></head><body><header class="site-header"><div class="container header-main"><a class="brand home-page-logo-lockup" href="index.html" aria-label="Galaxy Computer home"><img class="brand-full-wordmark" src="galaxy-new-logo-dark.svg?v=20261129-dark-wordmark-1" alt="GALAXY COMPUTER &amp; TECHNOLOGY"></a><a class="desktop-feature-link" href="account.html">👤 Account</a><a class="desktop-feature-link" href="index.html">Home</a></div></header>
-<main class="builder-page"><div class="container"><span class="eyebrow">CUSTOM PC CONFIGURATION</span><h1 style="font:800 clamp(26px,4vw,36px) var(--font-brand);margin:8px 0">PC Builder</h1><p style="color:#667085;font-size:13px">Choose components from the products currently listed by Galaxy Computer. The total updates automatically.</p><div class="builder-layout"><section class="builder-card"><h2 style="font:700 18px var(--font-brand)">Select your components</h2><div class="builder-list" id="parts"><div class="builder-status">Loading live products…</div></div><div class="builder-actions"><button class="primary" id="saveBuild">Save configuration</button><button id="clearBuild">Clear</button><button id="printBuild" type="button">Print Build</button><button id="shareBuild" type="button">Share Build</button></div><p class="builder-status" id="builderMessage" role="status">Only products with a listed price are included in the estimated total. Please confirm compatibility and stock with our team.</p></section><aside class="builder-summary"><h2 style="font:700 18px var(--font-brand);margin:0">Your Build</h2><div class="compatibility-box" id="compatibility" aria-live="polite"><h3>Compatibility Check</h3><div>Select components to check compatibility.</div></div><div class="builder-total" id="total">৳ 0</div><div class="builder-wattage" id="wattage">Estimated wattage: Not available<small>Shown only when explicit component power data is available.</small></div><ul class="builder-lines" id="summary"><li>No components selected yet.</li></ul><div class="builder-actions"><button class="primary" id="whatsappBuild">Send to WhatsApp</button></div><p class="builder-status">Final price, availability and component compatibility are confirmed by Galaxy Computer before order confirmation.</p></aside></div></div></main>
+<main class="builder-page"><div class="container">
+<div class="builder-toolbar"><button type="button" id="addBuildToCart" title="Add selected components to your website cart">🛒 Add to Cart</button><button type="button" id="screenshotBuild" title="Download a screenshot of this build">▣ Screenshot</button><button type="button" id="printBuild" title="Print this build">▤ Print</button></div>
+<div class="builder-heading"><h1>PC Builder</h1><p>Choose your components and build your own PC.</p></div>
+<div class="builder-total-strip"><div><div style="font-size:11px;color:#687080">Estimated Total</div><div class="builder-total" id="total">৳ 0</div></div><div class="builder-wattage" id="wattage">Estimated wattage: Not available<small>Shown only when explicit component power data is available.</small></div></div>
+<div class="builder-layout"><section class="builder-card"><h2>Component</h2><div class="builder-list" id="parts"><div class="builder-status">Loading live products…</div></div><p class="builder-status" id="builderMessage" role="status">Only products with a listed price are included in the estimated total. Please confirm compatibility and stock with our team.</p></section>
+<aside class="builder-summary"><h2>Your Build</h2><div class="compatibility-box" id="compatibility" aria-live="polite"><h3>Compatibility Check</h3><div>Select components to check compatibility.</div></div><ul class="builder-lines" id="summary"><li>No components selected yet.</li></ul><div class="builder-actions"><button class="primary" id="whatsappBuild">Send to WhatsApp</button></div><p class="builder-status">Final price, availability and component compatibility are confirmed by Galaxy Computer before order confirmation.</p></aside></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 const SB='https://wfuvzfiwnpbgbzzeygei.supabase.co',KEY='sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR',STORE='galaxy-saved-pc-build-v1';
 const GROUPS=[
@@ -88,7 +37,7 @@ function textOf(p){return [p.category,p.subcategory,p.name,p.brand,p.model].filt
 function price(p){const n=Number(p.price);return p.price!==null&&p.price!==''&&Number.isFinite(n)&&n>0?n:null}
 function matches(g,p){return g.match(textOf(p))}
 function render(){const root=$('parts');root.innerHTML='';GROUPS.forEach(g=>{const box=document.createElement('section');box.className='builder-group';const h=document.createElement('h3');h.textContent=g.label;box.append(h);const list=document.createElement('div');list.dataset.group=g.key;box.append(list);const add=document.createElement('button');add.type='button';add.className='builder-add';add.textContent='+ Add another '+g.label;add.hidden=g.max===1;add.addEventListener('click',()=>{const slots=selected[g.key]||[];if(slots.length>=g.max)return;slots.push('');selected[g.key]=slots;renderSlots(g);update()});box.append(add);root.append(box);if(!selected[g.key])selected[g.key]=[''];renderSlots(g)});update()}
-function renderSlots(g){const list=document.querySelector('[data-group="'+g.key+'"]');if(!list)return;list.innerHTML='';const slots=selected[g.key]||[''];slots.forEach((id,i)=>{const row=document.createElement('div');row.className='builder-slot';const s=document.createElement('select');s.setAttribute('aria-label',g.label+' '+(i+1));const empty=document.createElement('option');empty.value='';empty.textContent='Choose '+g.label;s.append(empty);products.filter(p=>matches(g,p)).forEach(p=>{const o=document.createElement('option');o.value=String(p.id);o.textContent=(p.brand?p.brand+' ':'')+p.name+(price(p)!==null?' — '+money(price(p)):' — Price on request');s.append(o)});s.value=id||'';s.addEventListener('change',()=>{selected[g.key][i]=s.value;update()});row.append(s);if(g.max>1){const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Remove this '+g.label;remove.setAttribute('aria-label','Remove '+g.label+' '+(i+1));remove.addEventListener('click',()=>{selected[g.key].splice(i,1);if(!selected[g.key].length)selected[g.key]=[''];renderSlots(g);update()});row.append(remove)}list.append(row)});const add=list.parentElement.querySelector('.builder-add');if(add)add.disabled=slots.length>=g.max}
+function renderSlots(g){const list=document.querySelector('[data-group="'+g.key+'"]');if(!list)return;list.innerHTML='';const slots=selected[g.key]||[''];slots.forEach((id,i)=>{const row=document.createElement('div');row.className='builder-slot';const s=document.createElement('select');s.setAttribute('aria-label',g.label+' '+(i+1));const empty=document.createElement('option');empty.value='';empty.textContent='Choose';s.append(empty);products.filter(p=>matches(g,p)).forEach(p=>{const o=document.createElement('option');o.value=String(p.id);o.textContent=(p.brand?p.brand+' ':'')+p.name+(price(p)!==null?' — '+money(price(p)):' — Price on request');s.append(o)});s.value=id||'';s.addEventListener('change',()=>{selected[g.key][i]=s.value;update()});row.append(s);if(g.max>1){const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Remove this '+g.label;remove.setAttribute('aria-label','Remove '+g.label+' '+(i+1));remove.addEventListener('click',()=>{selected[g.key].splice(i,1);if(!selected[g.key].length)selected[g.key]=[''];renderSlots(g);update()});row.append(remove)}list.append(row)});const add=list.parentElement.querySelector('.builder-add');if(add)add.disabled=slots.length>=g.max}
 function chosen(){return GROUPS.flatMap(g=>(selected[g.key]||[]).map(id=>({g,p:products.find(p=>String(p.id)===String(id))})).filter(x=>x.p))}
 function socketOf(p){const s=[p.name,p.model,p.subcategory,p.category].filter(Boolean).join(' ').toUpperCase().replace(/[-_]/g,' ');const intel=s.match(/\bLGA\s*([0-9]{3,4})\b/);if(intel)return 'LGA '+intel[1];const amd=s.match(/\b(AM[2345])\b/);return amd?amd[1]:null}
 function ddrOf(p){const s=[p.name,p.model,p.subcategory,p.category].filter(Boolean).join(' ').toUpperCase();const m=s.match(/\bDDR\s*([345])\b/);return m?'DDR'+m[1]:null}
@@ -104,10 +53,9 @@ function explicitPower(p){const s=[p.name,p.model,p.subcategory,p.category].filt
 function update(){const items=chosen(),sum=items.reduce((n,x)=>n+(price(x.p)||0),0);$('total').textContent=money(sum);const watts=items.filter(x=>!['power','monitor'].includes(x.g.key)).map(x=>explicitPower(x.p)).filter(n=>n!==null);const wattEl=$('wattage');if(watts.length){wattEl.innerHTML='Estimated wattage: '+watts.reduce((a,b)=>a+b,0)+'W<small>Based only on explicit power figures found in selected product details; actual system draw may differ.</small>'}else{wattEl.innerHTML='Estimated wattage: Not available<small>Product names do not provide enough explicit power data for a reliable estimate.</small>'}compatibility(items);$('summary').innerHTML='';if(!items.length){$('summary').innerHTML='<li>No components selected yet.</li>';return}items.forEach(({g,p})=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('strong');a.textContent=g.label;b.textContent=price(p)!==null?money(price(p)):'Price on request';li.append(a,b);$('summary').append(li)})}
 async function load(){try{const r=await fetch(SB+'/rest/v1/products?select=id,name,brand,model,price,category,subcategory,stock_status,is_published&is_published=eq.true&order=name.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(!r.ok)throw new Error('Product list could not be loaded ('+r.status+').');products=await r.json();try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved?.selected){GROUPS.forEach(g=>{const v=saved.selected[g.key];selected[g.key]=Array.isArray(v)?v.map(String):v?[String(v)]:['']})}}catch{}render();$('builderMessage').textContent=products.length+' products loaded. You can add multiple RAM sticks, SSDs and HDDs. Check compatibility and stock with our team.'}catch(e){$('parts').textContent=e.message;$('builderMessage').textContent='Please try again later or contact Galaxy Computer.'}}
 function buildText(){return 'Galaxy Computer PC Build\n'+chosen().map(({g,p})=>g.label+': '+p.name+' — '+(price(p)!==null?money(price(p)):'Price on request')).join('\n')+'\nEstimated total: '+$('total').textContent}
-$('saveBuild').addEventListener('click',()=>{localStorage.setItem(STORE,JSON.stringify({selected:Object.fromEntries(GROUPS.map(g=>[g.key,selected[g.key]||[]])),savedAt:new Date().toISOString()}));$('builderMessage').textContent='Configuration saved on this device.'});
-$('clearBuild').addEventListener('click',()=>{selected={};GROUPS.forEach(g=>selected[g.key]=['']);render();$('builderMessage').textContent='Build cleared.'});
 $('printBuild').addEventListener('click',()=>{if(!chosen().length){$('builderMessage').textContent='Select at least one component first.';return}window.print()});
-$('shareBuild').addEventListener('click',async()=>{if(!chosen().length){$('builderMessage').textContent='Select at least one component first.';return}const data={title:'Galaxy Computer PC Build',text:buildText()};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(buildText());$('builderMessage').textContent='Build details copied. You can paste and share them.'}else{$('builderMessage').textContent='Sharing is not supported in this browser. Use Print Build instead.'}}catch(e){if(e.name!=='AbortError')$('builderMessage').textContent='Could not share this build. Please try Print Build.'}});
+$('screenshotBuild').addEventListener('click',async()=>{if(!chosen().length){$('builderMessage').textContent='Select at least one component first.';return}if(typeof html2canvas!=='function'){$('builderMessage').textContent='Screenshot tool could not load. Please try again or use Print.';return}try{const canvas=await html2canvas(document.querySelector('.builder-layout'),{backgroundColor:'#f4f5f7',scale:2,useCORS:true});const link=document.createElement('a');link.download='galaxy-pc-build.png';link.href=canvas.toDataURL('image/png');link.click();$('builderMessage').textContent='Build screenshot downloaded.'}catch(e){$('builderMessage').textContent='Could not create screenshot. Please use Print.'}});
+$('addBuildToCart').addEventListener('click',()=>{const items=chosen();if(!items.length){$('builderMessage').textContent='Select at least one component first.';return}try{const key='galaxy-computer-cart-v1',cart=JSON.parse(localStorage.getItem(key)||'[]');items.forEach(({p})=>{const id=String(p.id),existing=cart.find(x=>String(x.id)===id),itemPrice=price(p);if(existing){existing.quantity=(Number(existing.quantity)||0)+1;existing.price=itemPrice}else cart.push({id,name:p.name||'PC Component',price:itemPrice,image_url:p.image_url||'',quantity:1})});localStorage.setItem(key,JSON.stringify(cart));$('builderMessage').textContent=items.length+' selected component(s) added to your website cart.'}catch(e){$('builderMessage').textContent='Could not add components to cart on this device.'}});
 
 $('whatsappBuild').addEventListener('click',()=>{if(!chosen().length){$('builderMessage').textContent='Select at least one component first.';return}window.open('https://wa.me/8801621422327?text='+encodeURIComponent(buildText()),'_blank','noopener')});
 load();
