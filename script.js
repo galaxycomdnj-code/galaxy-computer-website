@@ -91,6 +91,14 @@ function saveCart() {
   try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems)); }
   catch (error) { console.warn('Cart could not be saved on this device.', error); }
   renderCart();
+const initialCartParams=new URLSearchParams(window.location.search);
+if(initialCartParams.get('openCart')==='1'){
+  const cartDialog=$('cartDialog');
+  if(cartDialog&&!cartDialog.open)cartDialog.showModal();
+  initialCartParams.delete('openCart');
+  const cleanUrl=window.location.pathname+(initialCartParams.toString()?'?'+initialCartParams.toString():'')+window.location.hash;
+  window.history.replaceState({},'',cleanUrl);
+}
 }
 function formatBDT(value) {
   return '৳ ' + Number(value || 0).toLocaleString('en-BD');
@@ -877,6 +885,8 @@ async function loadProducts() {
     populateDynamicCategorySubmenus();
     populateCategoryFilter();
     const routeParams=new URLSearchParams(window.location.search);
+    const incomingSearch=routeParams.get('q');
+    if(incomingSearch){$('productSearch').value=incomingSearch;$('products')?.removeAttribute('hidden');}
     const routeCategory=routeParams.get('category'),routeSubcategory=routeParams.get('subcategory'),routeBrand=routeParams.get('brand'),routePlatform=routeParams.get('platform');
     if(routeCategory){
       activeCategoryParent=routeCategory;activeCategoryLabel=routeSubcategory||routeCategory;
@@ -888,7 +898,7 @@ async function loadProducts() {
     }
     renderDynamicSpecFilters();
     filterProducts($('productSearch')?.value || '');
-    if(routeCategory)setTimeout(()=>$('products')?.scrollIntoView({behavior:'smooth',block:'start'}),100);
+    if(routeCategory||incomingSearch)setTimeout(()=>$('products')?.scrollIntoView({behavior:'smooth',block:'start'}),100);
   } catch (error) {
     console.error('Could not load products:', error);
     showProductMessage(english ? 'Products could not be loaded right now. Please contact us on WhatsApp.' : 'এই মুহূর্তে পণ্য লোড করা যায়নি। WhatsApp-এ যোগাযোগ করুন।');
