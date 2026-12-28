@@ -4242,3 +4242,16 @@ body.category-filters-hidden .catalog-layout{
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
+
+
+/* Homepage product density: five cards on desktop, six on wide screens. */
+@media (min-width: 1200px) {
+  body:not(.category-page-mode) #productGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 1600px) {
+  body:not(.category-page-mode) #productGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+}
