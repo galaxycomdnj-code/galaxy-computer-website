@@ -205,9 +205,9 @@ load();
    });
   });
   document.body.append(overlay,drawer);
-  mobileCategoryButton?.addEventListener('click',()=>{drawer.classList.add('active');overlay.classList.add('active');drawer.setAttribute('aria-hidden','false');mobileCategoryButton.setAttribute('aria-expanded','true');},{once:true});
+  drawer.classList.add('active');overlay.classList.add('active');drawer.setAttribute('aria-hidden','false');
   mobileCategoryButton?.setAttribute('aria-controls','builderMobileCategoryDrawer');
-  mobileCategoryButton?.setAttribute('aria-expanded','false');
+  mobileCategoryButton?.setAttribute('aria-expanded','true');
  };
  if(mobileCategoryButton){
   mobileCategoryButton.addEventListener('click',()=>{
