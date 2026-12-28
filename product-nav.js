@@ -131,10 +131,20 @@
       cctv:['cctv','cctvsecurity','cctvandsecurity'], cables:['cables','cablesandconverters','cablesconverter'],
       tv:['tv','tvsound','tvandsound'], gadget:['gadget']
     };
+    const speakerTypes = ['bluetoothspeaker','portablespeaker','subwoofer','soundbar','hometheater'];
+    const speakerSubcategory = product => {
+      const sub = normalize(product.subcategory), name = normalize(product.name);
+      const identity = ' ' + sub + ' ' + name + ' ';
+      if (/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband)\b/.test(identity)) return '';
+      if (/\b(home theater|home theatre)\b/.test(sub)) return 'hometheater';
+      if (/\bsoundbar\b/.test(sub)) return 'soundbar';
+      if (/\bsubwoofer\b/.test(sub)) return 'subwoofer';
+      if (/\bportable speaker\b/.test(sub) || /\bportable speaker\b/.test(name)) return 'portablespeaker';
+      if (/\bbluetooth speaker\b/.test(sub) || /\b(speaker|speakers)\b/.test(identity)) return 'bluetoothspeaker';
+      return '';
+    };
     const subAliases = {
       'smart watch':['smart watch','smartwatch','watch'],
-      'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],
-      'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],
       headphone:['headphone','headphones','headset'], earphone:['earphone','earphones'],
       earbuds:['earbuds','earbud','airpods','airpod']
     };
@@ -155,10 +165,10 @@
           const parentMatch = acceptedParents.includes(category) || tvSoundProduct;
           const actualSub = normalize(product.subcategory);
           const searchable = normalize([product.name, product.description].filter(Boolean).join(' '));
-          const speakerText = actualSub + ' ' + searchable;
-          const speakerType = /home theater|home theatre/.test(speakerText) ? 'hometheater' : /soundbar/.test(speakerText) ? 'soundbar' : /subwoofer/.test(speakerText) ? 'subwoofer' : /portable speaker|portable/.test(speakerText) ? 'portablespeaker' : /speaker/.test(speakerText) ? 'bluetoothspeaker' : '';
-          const speakerCategory = ['bluetoothspeaker','portablespeaker','subwoofer','soundbar','hometheater'].includes(typeKey);
-          const subMatch = speakerCategory ? speakerType === typeKey : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => searchable.includes(sub));
+          const speakerCategory = speakerTypes.includes(typeKey);
+          const subMatch = speakerCategory
+            ? speakerSubcategory(product) === typeKey
+            : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => (' ' + searchable + ' ').includes(' ' + sub + ' '));
           return parentMatch && subMatch && String(product.brand || '').trim() && !['blisbond','blissbond'].includes(normalize(product.brand));
         }).map(product => String(product.brand).trim())].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
         if (!brands.length) return;
