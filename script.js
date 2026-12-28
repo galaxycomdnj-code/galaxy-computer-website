@@ -1472,17 +1472,22 @@ categoryDrawer?.addEventListener('click',event=>{
   if(button&&categoryDrawer.contains(button)){
     const target=button.nextElementSibling;
     if(target?.classList.contains('category-submenu')){
+      // Toggle the requested submenu first. Landing/filter work must never prevent
+      // the category navigation itself from opening.
+      const opened=target.classList.toggle('open');
+      button.setAttribute('aria-expanded',String(opened));
+      const symbol=button.querySelector('span');if(symbol)symbol.textContent=opened?'−':'+';
       const parentLabel=button.textContent.replace(/[+−]/g,'').trim();
-      if(['home appliances','pos terminal'].includes(normalizeCategoryText(parentLabel)))setCategoryLanding(normalizeCategoryText(parentLabel),parentLabel);
+      if(['home appliances','pos terminal'].includes(normalizeCategoryText(parentLabel))){
+        try{setCategoryLanding(normalizeCategoryText(parentLabel),parentLabel);}
+        catch(error){console.error('Category landing update failed:',error);}
+      }
       if(button.classList.contains('category-nested-item')){
         const nestedGroup=button.closest('.category-nested-group');
         const type=(button.childNodes[0]?.textContent||button.textContent||'').replace(/[+−]/g,'').trim();
         const parent=nestedGroup?.closest('.category-group')?.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim();
-        if(type&&parent)selectSubcategory(type,parent);
+        if(type&&parent){try{selectSubcategory(type,parent);}catch(error){console.error('Subcategory selection failed:',error);}}
       }
-      const opened=target.classList.toggle('open');
-      button.setAttribute('aria-expanded',String(opened));
-      const symbol=button.querySelector('span');if(symbol)symbol.textContent=opened?'−':'+';
     }
     return;
   }
