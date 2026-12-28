@@ -1131,7 +1131,26 @@ function refreshDesktopCategoryDropdowns(){
     if(!dropdown){dropdown=document.createElement('div');dropdown.className='nav-category-dropdown';wrapper.append(dropdown);}
 
     dropdown.replaceChildren();dropdown.setAttribute('aria-label',label+' subcategories');
-    [...submenu.querySelectorAll(':scope > a, :scope > .category-nested-group')].forEach(item=>{
+    [...submenu.querySelectorAll(':scope > a, :scope > .category-nested-group, :scope > .category-section-group')].forEach(item=>{
+      if(item.classList.contains('category-section-group')){
+        const sectionButton=item.querySelector(':scope > .category-section-toggle');
+        const sectionMenu=item.querySelector(':scope > .category-section-submenu');
+        const sectionName=sectionButton?.textContent.replace(/[+−]/g,'').trim()||'';
+        if(!sectionName)return;
+        const section=document.createElement('div');section.className='nav-category-nested nav-category-home-section';
+        const sectionLink=document.createElement('a');sectionLink.href='#products';sectionLink.className='nav-category-type-link';sectionLink.textContent=sectionName;
+        sectionLink.addEventListener('click',event=>{event.preventDefault();setCategoryLanding('home appliances','Home Appliances');});
+        const subMenu=document.createElement('div');subMenu.className='nav-category-brand-dropdown nav-category-home-subcategories';subMenu.setAttribute('aria-label',sectionName+' subcategories');
+        [...(sectionMenu?.querySelectorAll(':scope > .home-appliance-subcategory-group')||[])].forEach(subGroup=>{
+          const subButton=subGroup.querySelector(':scope > .category-item');
+          const subName=(subButton?.childNodes[0]?.textContent||subButton?.textContent||'').replace(/[+−]/g,'').trim();
+          if(!subName)return;
+          const subLink=document.createElement('a');subLink.href='#products';subLink.textContent=subName;
+          subLink.addEventListener('click',event=>{event.preventDefault();selectSubcategory(subName,'Home Appliances');closeCategoryMenu();});
+          subMenu.append(subLink);
+        });
+        section.append(sectionLink,subMenu);dropdown.append(section);return;
+      }
       if(item.classList.contains('category-nested-group')){
         const typeButton=item.querySelector(':scope > .category-item'),brandMenu=item.querySelector(':scope > .category-submenu');
         const type=(typeButton?.childNodes[0]?.textContent||typeButton?.textContent||'').replace(/[+−]/g,'').trim();if(!type)return;
