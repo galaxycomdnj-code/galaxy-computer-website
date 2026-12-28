@@ -872,11 +872,11 @@ async function loadProducts() {
     populateDynamicCategorySubmenus();
     populateCategoryFilter();
     const routeParams=new URLSearchParams(window.location.search);
-    const routeCategory=routeParams.get('category'),routeSubcategory=routeParams.get('subcategory'),routeBrand=routeParams.get('brand');
+    const routeCategory=routeParams.get('category'),routeSubcategory=routeParams.get('subcategory'),routeBrand=routeParams.get('brand'),routePlatform=routeParams.get('platform');
     if(routeCategory){
       activeCategoryParent=routeCategory;activeCategoryLabel=routeSubcategory||routeCategory;
       activeSubcategory=routeSubcategory||'';activeBrandTerm=routeBrand||'';
-      activeCategoryTerms=[];selectedPlatformFilters=[];selectedRamGeneration=routeParams.get('generation')||'';
+      activeCategoryTerms=[];selectedPlatformFilters=routeBrand&&routePlatform?[routeBrand+'|'+routePlatform]:[];selectedRamGeneration=routeParams.get('generation')||'';
       const categorySelect=$('productCategoryFilter');
       if(categorySelect){const option=[...categorySelect.options].find(item=>normalizeCategoryText(item.value)===normalizeCategoryText(routeCategory));if(option)categorySelect.value=option.value;}
       $('products')?.removeAttribute('hidden');
