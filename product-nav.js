@@ -1,283 +1,302 @@
+/* Product-page category navigation.
+ * Builds the menu from the same published catalogue fields as the home page,
+ * updates nested brand lists as well as simple subcategories, then clones the
+ * completed tree for the mobile drawer. */
 (() => {
   const nav = document.querySelector('#productPrimaryNav .nav-links');
   const source = document.querySelector('.product-category-source #categoryList');
   if (!nav || !source) return;
 
-  const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
-  const categoryAliases = {
-    printer: ['printer', 'printeroffice'],
-    power: ['power', 'powerups'],
-    cctv: ['cctv', 'cctvsecurity'],
-    cables: ['cables', 'cablesconverters'],
-    tv: ['tv', 'tvsound'],
-    'phone and tab': ['phoneandtab']
+  const normalize = value => String(value || '').toLowerCase().normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+  const words = value => String(value || '').toLowerCase().normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const hasPhrase = (value, phrase) => (' ' + words(value) + ' ').includes(' ' + words(phrase) + ' ');
+  const parentAliases = {
+    networking:['networking','network'], printer:['printer','printeroffice','printerandoffice'],
+    power:['power','powerups','powerandups'], gaming:['gaming'],
+    cctv:['cctv','cctvsecurity','cctvandsecurity'],
+    cables:['cables','cablesandconverters','cablesconverter'],
+    tv:['tv','tvsound','tvandsound'], gadget:['gadget'],
+    'phone and tab':['phoneandtab'], 'home appliances':['homeappliances']
   };
-  const groups = [...source.querySelectorAll(':scope > .category-group')];
-  const getGroupName = group => {
+  const subAliases = {
+    'smart watch':['smartwatch','watch'], headphone:['headphone','headphones','headset'],
+    earphone:['earphone','earphones'], earbuds:['earbuds','earbud','airpods','airpod'],
+    'ram desktop':['ram'], 'ram laptop':['ram']
+  };
+  const audioAliases = {
+    headphone:['headphone','headphones'], earphone:['earphone','earphones'],
+    earbuds:['earbud','earbuds','airpod','airpods'], headset:['headset','headsets','gaming headset'],
+    neckband:['neckband','neckbands']
+  };
+  const audioType = product => {
+    const checks = [['neckband',/\bneckbands?\b/],['headset',/\bheadsets?\b/],
+      ['headphone',/\bheadphones?\b/],['earphone',/\bearphones?\b/],
+      ['earbuds',/\b(earbuds?|airpods?)\b/]];
+    const sub = ' ' + words(product.subcategory) + ' ';
+    const name = ' ' + words(product.name) + ' ';
+    for (const [type, pattern] of checks) if (pattern.test(name)) return type;
+    for (const [type, pattern] of checks) if (pattern.test(sub)) return type;
+    return '';
+  };
+  const speakerType = product => {
+    const sub = ' ' + words(product.subcategory) + ' ';
+    const name = ' ' + words(product.name) + ' ';
+    const identity = sub + ' ' + name;
+    if (audioType(product)) return '';
+    if (/\b(home theater|home theatre)\b/.test(sub)) return 'home theater';
+    if (/\bsoundbar\b/.test(sub)) return 'soundbar';
+    if (/\bsubwoofer\b/.test(sub)) return 'subwoofer';
+    if (/\bportable speaker\b/.test(sub) || (/\bportable\b/.test(name) && /\bspeakers?\b/.test(name))) return 'portable speaker';
+    if (/\bbluetooth speaker\b/.test(sub) || /\bspeakers?\b/.test(identity)) return 'bluetooth speaker';
+    return '';
+  };
+  const isSpeakerType = value => ['bluetoothspeaker','portablespeaker','soundbar','subwoofer','hometheater'].includes(normalize(value));
+  const matchesParent = (product, parent) => {
+    const key = normalize(parent);
+    const category = normalize(product.category);
+    const accepted = parentAliases[key] || [key];
+    if (accepted.includes(category)) return true;
+    // Speakers are catalogued under Gadget but surfaced under TV & Sound on Home.
+    return key === 'tv' && category === 'gadget' &&
+      Boolean(speakerType(product) || /microphone/.test(words([product.subcategory, product.name, product.description].join(' '))));
+  };
+  const matchesSubcategory = (product, type, parent) => {
+    const key = normalize(type);
+    if (key === 'tv' || key === 'monitor') return normalize(product.subcategory) === key;
+    if (isSpeakerType(type)) return normalize(speakerType(product)) === key;
+    const audioKey = Object.keys(audioAliases).find(k => audioAliases[k].some(alias => normalize(alias) === key));
+    if (audioKey) return audioType(product) === audioKey;
+    const aliases = subAliases[key] || [key];
+    const actual = normalize(product.subcategory);
+    if (aliases.includes(actual)) return true;
+    const searchable = [product.name, product.description, product.subcategory].filter(Boolean).join(' ');
+    return aliases.some(alias => hasPhrase(searchable, alias));
+  };
+  const cleanBrand = brand => String(brand || '').trim() &&
+    !['blisbond','blissbond'].includes(normalize(brand));
+  const uniqueSorted = values => [...new Set(values.filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
+  const getGroupName = group => group.querySelector(':scope > .category-item')?.textContent
+    .replace(/[+−›]/g, '').trim() || '';
+  const getTypeName = group => {
     const button = group.querySelector(':scope > .category-item');
-    return button?.textContent?.replace(/[+−›]/g, '').trim() || '';
+    return (button?.childNodes[0]?.textContent || button?.textContent || '').replace(/[+−›]/g,'').trim();
+  };
+  const makeAnchor = (label, category, subcategory, brand) => {
+    const query = new URLSearchParams();
+    if (category) query.set('category', category);
+    if (subcategory) query.set('subcategory', subcategory);
+    if (brand) query.set('brand', brand);
+    return 'index.html?' + query.toString() + '#products';
   };
 
-  nav.querySelectorAll('a[data-nav-category]').forEach(link => {
-    const linkKeys = new Set([
-      normalize(link.dataset.navCategory),
-      normalize(link.textContent),
-      ...(categoryAliases[link.dataset.navCategory] || []).map(normalize)
-    ]);
-    const group = groups.find(item => linkKeys.has(normalize(getGroupName(item))));
-    const sourceMenu = group?.querySelector(':scope > .category-submenu');
-    if (!sourceMenu) return;
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'nav-category';
-    link.parentNode.insertBefore(wrapper, link);
-    wrapper.append(link);
-
-    const dropdown = document.createElement('div');
-    dropdown.className = 'nav-category-dropdown';
-    dropdown.setAttribute('aria-label', link.textContent.trim() + ' subcategories');
-
-    [...sourceMenu.querySelectorAll(':scope > a, :scope > .category-nested-group')].forEach(item => {
-      if (item.classList.contains('category-nested-group')) {
-        const sourceButton = item.querySelector(':scope > .category-item');
-        const type = (sourceButton?.childNodes[0]?.textContent || sourceButton?.textContent || '').replace(/[+−]/g, '').trim();
-        if (!type || ['blisbond','blissbond'].includes(normalize(type))) return;
-        const nested = document.createElement('div');
-        nested.className = 'nav-category-nested';
-        const typeLink = document.createElement('a');
-        typeLink.className = 'nav-category-type-link';
-        typeLink.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '#products';
-        typeLink.textContent = type + '  ›';
-        nested.append(typeLink);
-
-        const sourceBrands = item.querySelector(':scope > .category-submenu');
-        if (sourceBrands) {
-          const brands = document.createElement('div');
-          brands.className = 'nav-category-brand-dropdown';
-          brands.setAttribute('aria-label', type + ' brands');
-          [...sourceBrands.querySelectorAll(':scope > a')].forEach(sourceBrand => {
-            const brand = document.createElement('a');
-            brand.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '&brand=' + encodeURIComponent(sourceBrand.textContent.trim()) + '#products';
-            brand.textContent = sourceBrand.textContent.trim();
-            if (['blisbond','blissbond'].includes(normalize(brand.textContent))) return;
-            brands.append(brand);
-          });
-          if (brands.childElementCount) nested.append(brands);
-        }
-        dropdown.append(nested);
-      } else {
-        const option = document.createElement('a');
-        option.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(item.textContent.trim()) + '#products';
-        option.textContent = item.textContent.trim();
-        const navKey = normalize(link.dataset.navCategory || link.textContent);
-        if (navKey.includes('cables') && navKey.includes('converters') && ['power supply','power supplies'].includes(normalize(option.textContent))) return;
-        dropdown.append(option);
-      }
+  const build = products => {
+    let groups = [...source.querySelectorAll(':scope > .category-group')];
+    const byKey = new Map(groups.map(group => [normalize(getGroupName(group)), group]));
+    const hidden = new Set(['ram','storage','pos','posterminal']);
+    uniqueSorted(products.map(p => String(p.category || '').trim())).forEach(label => {
+      const key = normalize(label);
+      if (!key || hidden.has(key) || byKey.has(key)) return;
+      const group = document.createElement('div'); group.className = 'category-group';
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'category-item';
+      button.append(document.createTextNode(label)); const plus = document.createElement('span'); plus.textContent = '+';
+      button.append(plus); const submenu = document.createElement('div'); submenu.className = 'category-submenu';
+      group.append(button, submenu); source.append(group); byKey.set(key, group);
     });
-    wrapper.append(dropdown);
-    dropdown.classList.toggle('has-many-items', dropdown.children.length >= 8);
-    dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => {
-      const nested = brands.closest('.nav-category-nested');
-      const type = normalize(nested?.querySelector(':scope > .nav-category-type-link')?.textContent || '');
-      if (type === 'monitor') brands.querySelectorAll('a').forEach(a => { if (normalize(a.textContent) === 'valutio') a.remove(); });
-      brands.classList.toggle('has-many-brands', brands.querySelectorAll('a').length >= 8);
-    });
-    dropdown.querySelectorAll('.nav-category-nested').forEach(nested => {
-      const placeFlyout = () => {
-        const flyout = nested.querySelector(':scope > .nav-category-brand-dropdown');
-        if (!flyout) return;
-        requestAnimationFrame(() => {
-          const parentRect = nested.getBoundingClientRect();
-          const oldDisplay = flyout.style.display;
-          const oldVisibility = flyout.style.visibility;
-          if (getComputedStyle(flyout).display === 'none') {
-            flyout.style.visibility = 'hidden';
-            flyout.style.display = flyout.classList.contains('has-many-brands') ? 'grid' : 'flex';
-          }
-          const flyoutRect = flyout.getBoundingClientRect();
-          const cssWidth = parseFloat(getComputedStyle(flyout).width) || 0;
-          const flyoutWidth = Math.max(flyoutRect.width, flyout.offsetWidth, flyout.scrollWidth, cssWidth, 220);
-          flyout.style.display = oldDisplay;
-          flyout.style.visibility = oldVisibility;
-          const openLeft = parentRect.right + flyoutWidth + 12 > document.documentElement.clientWidth;
-          flyout.classList.toggle('opens-left', openLeft);
-        });
-      };
-      nested.addEventListener('mouseenter', placeFlyout);
-      nested.addEventListener('focusin', placeFlyout);
-    });
-    const alignCategoryDropdown = () => {
-      const rect = wrapper.getBoundingClientRect();
-      const viewportWidth = document.documentElement.clientWidth;
-      const menuWidth = Math.min(Math.max(dropdown.offsetWidth, dropdown.scrollWidth, 260), viewportWidth - 16);
-      wrapper.classList.toggle('menu-align-right', rect.left + menuWidth > viewportWidth - 8);
-    };
-    wrapper.addEventListener('mouseenter', alignCategoryDropdown);
-    wrapper.addEventListener('focusin', alignCategoryDropdown);
-  });
-})();
 
-
-  // Populate brand flyouts for simple subcategories from the published catalogue.
-  (() => {
-    const nav = document.querySelector('#productPrimaryNav .nav-links');
-    if (!nav) return;
-    const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
-    const words = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-    const hasPhrase = (value, phrase) => (' ' + words(value) + ' ').includes(' ' + words(phrase) + ' ');
-    const audioAliases = {headphone:['headphone','headphones'],earphone:['earphone','earphones'],earbuds:['earbud','earbuds','airpod','airpods'],headset:['headset','headsets','gaming headset'],neckband:['neckband','neckbands']};
-    const audioType = product => {
-      const checks = [['neckband',/\bneckbands?\b/],['headset',/\bheadsets?\b/],['headphone',/\bheadphones?\b/],['earphone',/\bearphones?\b/],['earbuds',/\b(earbuds?|airpods?)\b/]];
-      const sub = ' ' + words(product.subcategory) + ' ', name = ' ' + words(product.name) + ' ';
-      for (const [type, pattern] of checks) if (pattern.test(name)) return type;
-      for (const [type, pattern] of checks) if (pattern.test(sub)) return type;
-      return '';
-    };
-    const matchesAudioType = (product, requested) => {
-      const type = Object.keys(audioAliases).find(key => audioAliases[key].some(alias => normalize(alias) === requested));
-      return Boolean(type) && audioType(product) === type;
-    };
-    const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR';
-    fetch(SUPABASE_URL + '/rest/v1/products?select=category,subcategory,brand,name,description&is_published=eq.true&limit=5000', {
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-    }).then(response => response.ok ? response.json() : []).then(products => {
-      if (!Array.isArray(products)) return;
-      const parentAliases = {
-        networking:['networking','network'], printer:['printer','printeroffice','printerandoffice'],
-        power:['power','powerups','powerandups'], gaming:['gaming'],
-        cctv:['cctv','cctvsecurity','cctvandsecurity'], cables:['cables','cablesandconverters','cablesconverter'],
-        tv:['tv','tvsound','tvandsound'], gadget:['gadget']
-      };
-      const speakerTypes = ['bluetoothspeaker','portablespeaker','subwoofer','soundbar','hometheater'];
-      const speakerSubcategory = product => {
-        const sub = ' ' + words(product.subcategory) + ' ', name = ' ' + words(product.name) + ' ';
-        const identity = sub + ' ' + name;
-        if (audioType(product)) return '';
-        if (/\b(home theater|home theatre)\b/.test(sub)) return 'hometheater';
-        if (/\bsoundbar\b/.test(sub)) return 'soundbar';
-        if (/\bsubwoofer\b/.test(sub)) return 'subwoofer';
-        if (/\bportable speaker\b/.test(sub) || (/\bportable\b/.test(name) && /\b(speaker|speakers)\b/.test(name))) return 'portablespeaker';
-        if (/\bbluetooth speaker\b/.test(sub) || /\b(speaker|speakers)\b/.test(identity)) return 'bluetoothspeaker';
-        return '';
-      };
-      const subAliases = {'smartwatch':['smart watch','smartwatch','watch'].map(normalize)};
-      nav.querySelectorAll('.nav-category').forEach(wrapper => {
-        const link = wrapper.querySelector(':scope > a[data-nav-category]');
-        const dropdown = wrapper.querySelector(':scope > .nav-category-dropdown');
-        if (!link || !dropdown) return;
-        const parent = normalize(link.dataset.navCategory || link.textContent);
-        const acceptedParents = parentAliases[parent] || [parent];
-        [...dropdown.querySelectorAll(':scope > a')].forEach(option => {
-          const type = option.textContent.trim();
-          const typeKey = normalize(type);
-          const acceptedSubs = subAliases[typeKey] || [typeKey];
-          const brands = [...new Set(products.filter(product => {
-            const category = normalize(product.category);
-            const isTvSound = parent === 'tv';
-            const tvSoundProduct = isTvSound && category === 'gadget' && /speaker|soundbar|home theater|home theatre|subwoofer|microphone/.test(words([product.subcategory, product.name, product.description].join(' ')));
-            const parentMatch = acceptedParents.includes(category) || tvSoundProduct;
-            const actualSub = normalize(product.subcategory);
-            const searchable = [product.name, product.description].filter(Boolean).join(' ');
-            const speakerCategory = speakerTypes.includes(typeKey);
-            const subMatch = speakerCategory
-              ? speakerSubcategory(product) === typeKey
-              : Object.keys(audioAliases).some(key => audioAliases[key].some(alias => normalize(alias) === typeKey))
-                ? matchesAudioType(product, typeKey)
-                : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => hasPhrase(searchable, sub));
-            return parentMatch && subMatch && String(product.brand || '').trim() && !['blisbond','blissbond'].includes(normalize(product.brand));
-          }).map(product => String(product.brand).trim()))].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
+    groups = [...source.querySelectorAll(':scope > .category-group')];
+    groups.forEach(group => {
+      const parent = getGroupName(group);
+      const submenu = group.querySelector(':scope > .category-submenu');
+      if (!parent || !submenu) return;
+      const nestedGroups = [...submenu.querySelectorAll(':scope > .category-nested-group')];
+      if (nestedGroups.length) {
+        nestedGroups.forEach(nested => {
+          const type = getTypeName(nested);
+          const brandMenu = nested.querySelector(':scope > .category-submenu');
+          if (!type || !brandMenu || normalize(type) === 'laptopaccessories') return;
+          const matching = products.filter(product => matchesParent(product, parent) && matchesSubcategory(product, type, parent));
+          let brands = uniqueSorted(matching.filter(p => cleanBrand(p.brand)).map(p => String(p.brand).trim()));
+          // Processor and Monitor have intentionally curated options on Home.
+          if (normalize(type) === 'processor') brands = ['AMD','Intel'];
+          if (normalize(type) === 'monitor') brands = uniqueSorted([...brands,'Samsung','LG','Dell','HP','ASUS','Acer','MSI','AOC','ViewSonic','BenQ','Philips','Gigabyte','Value-Top','Hikvision','Dahua','Aptech']);
           if (!brands.length) return;
-          const nested = document.createElement('div');
-          nested.className = 'nav-category-nested nav-category-dynamic-brands';
-          const typeLink = document.createElement('a');
-          typeLink.className = 'nav-category-type-link';
-          typeLink.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '#products';
-          typeLink.textContent = type + '  ›';
-          const brandMenu = document.createElement('div');
-          brandMenu.className = 'nav-category-brand-dropdown';
-          brandMenu.setAttribute('aria-label', type + ' brands');
+          brandMenu.replaceChildren();
           brands.forEach(brand => {
-            const anchor = document.createElement('a');
-            anchor.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '&brand=' + encodeURIComponent(brand) + '#products';
-            anchor.textContent = brand;
-            brandMenu.append(anchor);
+            if (normalize(type) === 'motherboard') {
+              const platformGroup = document.createElement('div'); platformGroup.className = 'category-brand-platform-group';
+              const heading = document.createElement('div'); heading.className = 'category-brand-platform-title'; heading.textContent = brand;
+              platformGroup.append(heading);
+              ['Intel','AMD'].forEach(platform => {
+                const a = document.createElement('a'); a.href = '#products'; a.dataset.filter = brand;
+                a.dataset.platform = platform; a.textContent = platform; platformGroup.append(a);
+              });
+              brandMenu.append(platformGroup);
+            } else {
+              const a = document.createElement('a'); a.href = '#products'; a.dataset.filter = brand; a.textContent = brand;
+              if (normalize(type) === 'processor') a.dataset.platform = brand;
+              brandMenu.append(a);
+            }
           });
-          nested.append(typeLink, brandMenu);
-          option.replaceWith(nested);
         });
-        dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => {
-          brands.classList.toggle('has-many-brands', brands.querySelectorAll(':scope > a').length >= 8);
+        const known = new Set(nestedGroups.map(n => normalize(getTypeName(n))));
+        const extras = uniqueSorted(products.filter(p => matchesParent(p, parent))
+          .map(p => String(p.subcategory || '').trim())
+          .filter(value => value && !known.has(normalize(value)) && !['blisbond','blissbond'].includes(normalize(value))));
+        extras.forEach(value => {
+          if (normalize(parent) === 'gadget' && ['speaker','bluetoothspeaker','portablespeaker','hometheater','soundbar','subwoofer'].includes(normalize(value))) return;
+          const a = document.createElement('a'); a.href = '#products'; a.className = 'category-dynamic-subcategory'; a.textContent = value; submenu.append(a);
+        });
+        return;
+      }
+
+      const values = new Map();
+      submenu.querySelectorAll(':scope > a').forEach(a => {
+        const value = a.textContent.trim(); if (value) values.set(normalize(value), value);
+      });
+      products.filter(p => matchesParent(p, parent)).forEach(product => {
+        let value = String(product.subcategory || '').trim();
+        if (normalize(parent) === 'tv' && speakerType(product)) value = speakerType(product);
+        if (!value) return;
+        if (normalize(parent) === 'gadget' && ['speaker','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer','charger'].includes(normalize(value))) return;
+        if ((normalize(parent) === 'tv' || normalize(parent) === 'tvsound') && !speakerType(product) && normalize(value) === 'microphone') return;
+        values.set(normalize(value), value);
+      });
+      submenu.replaceChildren();
+      [...values.values()].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'})).forEach(value => {
+        const a = document.createElement('a'); a.href = '#products'; a.textContent = value; submenu.append(a);
+      });
+    });
+  };
+
+  const renderDesktop = () => {
+    nav.querySelectorAll('.nav-category').forEach(wrapper => {
+      const link = wrapper.querySelector(':scope > a[data-nav-category]');
+      if (link) { const dropdown = wrapper.querySelector(':scope > .nav-category-dropdown'); if (dropdown) dropdown.remove(); wrapper.remove(); }
+    });
+    nav.querySelectorAll('a[data-nav-category]').forEach(link => {
+      const group = [...source.querySelectorAll(':scope > .category-group')].find(item =>
+        [normalize(link.dataset.navCategory), normalize(link.textContent)].includes(normalize(getGroupName(item))) ||
+        (parentAliases[normalize(link.dataset.navCategory)] || []).includes(normalize(getGroupName(item))));
+      const menu = group?.querySelector(':scope > .category-submenu');
+      if (!menu) return;
+      const wrapper = document.createElement('div'); wrapper.className = 'nav-category';
+      link.parentNode.insertBefore(wrapper, link); wrapper.append(link);
+      link.setAttribute('aria-haspopup','true'); link.setAttribute('aria-expanded','false');
+      const dropdown = document.createElement('div'); dropdown.className = 'nav-category-dropdown';
+      dropdown.setAttribute('aria-label', link.textContent.trim() + ' subcategories');
+      [...menu.querySelectorAll(':scope > a, :scope > .category-nested-group')].forEach(item => {
+        if (item.classList.contains('category-nested-group')) {
+          const type = getTypeName(item); if (!type) return;
+          const nested = document.createElement('div'); nested.className = 'nav-category-nested';
+          const option = document.createElement('a'); option.className = 'nav-category-type-link';
+          option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type); option.textContent = type + '  ›';
+          nested.append(option);
+          const sourceBrands = item.querySelector(':scope > .category-submenu');
+          if (sourceBrands) {
+            const brands = document.createElement('div'); brands.className = 'nav-category-brand-dropdown';
+            brands.setAttribute('aria-label', type + ' brands');
+            [...sourceBrands.querySelectorAll(':scope > a')].forEach(sourceBrand => {
+              const name = sourceBrand.textContent.trim(); if (!cleanBrand(name)) return;
+              const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type, name);
+              a.textContent = name; brands.append(a);
+            });
+            if (brands.childElementCount) nested.append(brands);
+          }
+          dropdown.append(nested);
+        } else {
+          const value = item.textContent.trim(); if (!value) return;
+          const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value);
+          a.textContent = value; dropdown.append(a);
+        }
+      });
+      dropdown.classList.toggle('has-many-items', dropdown.children.length >= 8);
+      dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => brands.classList.toggle('has-many-brands', brands.querySelectorAll(':scope > a').length >= 8));
+      wrapper.append(dropdown);
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        const open = !wrapper.classList.contains('is-open');
+        nav.querySelectorAll('.nav-category.is-open').forEach(other => { if (other !== wrapper) other.classList.remove('is-open'); });
+        wrapper.classList.toggle('is-open', open); link.setAttribute('aria-expanded', String(open));
+      });
+      const align = () => {
+        const rect = wrapper.getBoundingClientRect();
+        wrapper.classList.toggle('menu-align-right', rect.left + Math.max(dropdown.offsetWidth, dropdown.scrollWidth, 260) > document.documentElement.clientWidth - 8);
+      };
+      wrapper.addEventListener('mouseenter', align); wrapper.addEventListener('focusin', align);
+      dropdown.querySelectorAll('.nav-category-nested').forEach(nested => {
+        nested.addEventListener('mouseenter', () => {
+          const flyout = nested.querySelector(':scope > .nav-category-brand-dropdown'); if (!flyout) return;
+          requestAnimationFrame(() => {
+            const rect = nested.getBoundingClientRect();
+            flyout.classList.toggle('opens-left', rect.right + Math.max(flyout.offsetWidth, 220) + 12 > document.documentElement.clientWidth);
+          });
         });
       });
-    }).catch(error => console.warn('Category brand menus could not be loaded:', error));
-  })();
-
-
-/* Product page mobile category drawer and menu controls. */
-(() => {
-  const source = document.querySelector('.product-category-source #categoryList');
-  const mobileTrigger = document.getElementById('openCategoriesMobileProduct');
-  const bottomMenuTrigger = document.getElementById('mobileMenuOpen');
-  const menuToggle = document.querySelector('.product-page .menu-toggle');
-  if (!source) return;
-
-  const overlay = document.createElement('div');
-  overlay.className = 'category-overlay';
-  overlay.id = 'productCategoryOverlay';
-  overlay.setAttribute('aria-hidden', 'true');
-  const drawer = document.createElement('aside');
-  drawer.className = 'category-drawer';
-  drawer.id = 'productCategoryDrawer';
-  drawer.setAttribute('aria-label', 'Product categories');
-  drawer.setAttribute('aria-hidden', 'true');
-  const head = document.createElement('div');
-  head.className = 'category-head';
-  const heading = document.createElement('h3'); heading.textContent = 'Browse Categories';
-  const close = document.createElement('button'); close.type = 'button'; close.setAttribute('aria-label','Close categories'); close.textContent = '×';
-  head.append(heading,close);
-  const search = document.createElement('input'); search.id = 'productCategorySearch'; search.type = 'search'; search.placeholder = 'Search categories...'; search.setAttribute('aria-label','Search categories');
-  const list = source.cloneNode(true); list.removeAttribute('id'); list.id = 'productCategoryDrawerList';
-  drawer.append(head,search,list);
-  document.body.append(overlay,drawer);
-
-  const setOpen = open => {
-    drawer.classList.toggle('active',open);
-    overlay.classList.toggle('active',open);
-    drawer.setAttribute('aria-hidden',String(!open));
-    overlay.setAttribute('aria-hidden',String(!open));
-    if(mobileTrigger) mobileTrigger.setAttribute('aria-expanded',String(open));
-    if(menuToggle){menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Close menu':'Open menu');}
-    document.body.classList.toggle('category-drawer-open',open);
-    if(open) search.focus();
-  };
-  const toggle = () => setOpen(!drawer.classList.contains('active'));
-  mobileTrigger?.addEventListener('click',toggle);
-  bottomMenuTrigger?.addEventListener('click',toggle);
-  menuToggle?.addEventListener('click',toggle);
-  close.addEventListener('click',()=>setOpen(false));
-  overlay.addEventListener('click',()=>setOpen(false));
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false)});
-
-  list.addEventListener('click',event=>{
-    const button=event.target.closest('.category-item');
-    if(button){
-      const submenu=button.nextElementSibling;
-      if(submenu?.classList.contains('category-submenu')){
-        submenu.classList.toggle('open');
-        button.setAttribute('aria-expanded',String(submenu.classList.contains('open')));
-      }
-      return;
-    }
-    const link=event.target.closest('a');
-    if(link){setOpen(false);}
-  });
-  search.addEventListener('input',()=>{
-    const q=search.value.trim().toLowerCase();
-    list.querySelectorAll('.category-group,.category-nested-group').forEach(group=>{
-      const matches=!q||group.textContent.toLowerCase().includes(q);
-      group.hidden=!matches;
-      if(matches&&q) group.querySelectorAll('.category-submenu').forEach(menu=>menu.classList.add('open'));
     });
-  });
+  };
+
+  const initMobileDrawer = () => {
+    const mobileTrigger = document.getElementById('openCategoriesMobileProduct');
+    const bottomTrigger = document.getElementById('mobileMenuOpen');
+    const menuToggle = document.querySelector('.product-page .menu-toggle');
+    const overlay = document.createElement('div'); overlay.className = 'category-overlay'; overlay.id = 'productCategoryOverlay';
+    overlay.setAttribute('aria-hidden','true');
+    const drawer = document.createElement('aside'); drawer.className = 'category-drawer';
+    drawer.id = 'productCategoryDrawer'; drawer.setAttribute('aria-label','Product categories'); drawer.setAttribute('aria-hidden','true');
+    const head = document.createElement('div'); head.className = 'category-head';
+    const heading = document.createElement('h3'); heading.textContent = 'Browse Categories';
+    const close = document.createElement('button'); close.type = 'button'; close.setAttribute('aria-label','Close categories'); close.textContent = '×';
+    head.append(heading,close);
+    const search = document.createElement('input'); search.id = 'productCategorySearch'; search.type = 'search';
+    search.placeholder = 'Search categories...'; search.setAttribute('aria-label','Search categories');
+    const list = source.cloneNode(true); list.removeAttribute('id'); list.id = 'productCategoryDrawerList';
+    drawer.append(head,search,list); document.body.append(overlay,drawer);
+    const setOpen = open => {
+      drawer.classList.toggle('active',open); overlay.classList.toggle('active',open);
+      drawer.setAttribute('aria-hidden',String(!open)); overlay.setAttribute('aria-hidden',String(!open));
+      if (mobileTrigger) mobileTrigger.setAttribute('aria-expanded',String(open));
+      if (menuToggle) { menuToggle.setAttribute('aria-expanded',String(open)); menuToggle.setAttribute('aria-label',open?'Close menu':'Open menu'); }
+      document.body.classList.toggle('category-drawer-open',open); if (open) search.focus();
+    };
+    const toggle = () => setOpen(!drawer.classList.contains('active'));
+    mobileTrigger?.addEventListener('click',toggle); bottomTrigger?.addEventListener('click',toggle); menuToggle?.addEventListener('click',toggle);
+    close.addEventListener('click',()=>setOpen(false)); overlay.addEventListener('click',()=>setOpen(false));
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false);});
+    list.addEventListener('click',event=>{
+      const button = event.target.closest('.category-item');
+      if (button) {
+        const submenu = button.nextElementSibling;
+        if (submenu?.classList.contains('category-submenu')) {
+          const opened = submenu.classList.toggle('open'); button.setAttribute('aria-expanded',String(opened));
+          const plus = button.querySelector('span'); if (plus) plus.textContent = opened ? '−' : '+';
+        }
+        return;
+      }
+      if (event.target.closest('a')) setOpen(false);
+    });
+    search.addEventListener('input',()=>{
+      const q = search.value.trim().toLowerCase();
+      list.querySelectorAll('.category-group,.category-nested-group').forEach(group=>{
+        const match = !q || group.textContent.toLowerCase().includes(q); group.hidden = !match;
+        if (match && q) group.querySelectorAll('.category-submenu').forEach(menu=>menu.classList.add('open'));
+      });
+    });
+  };
+
+  const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR';
+  fetch(SUPABASE_URL + '/rest/v1/products?select=category,subcategory,brand,name,description&is_published=eq.true&limit=5000', {
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+  }).then(response => response.ok ? response.json() : [])
+    .then(products => {
+      if (Array.isArray(products)) build(products);
+      renderDesktop();
+      initMobileDrawer();
+    }).catch(error => {
+      console.warn('Published category catalogue could not be loaded; using static categories.', error);
+      renderDesktop(); initMobileDrawer();
+    });
 })();
