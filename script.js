@@ -1275,6 +1275,11 @@ function populateDynamicCategorySubmenus(){
   const hiddenLegacyCategories=new Set(['ram','storage','pos terminal','pos','home equipment','office equipment','kettle','electric kettle','micro oven','microwave oven','home appliances','home appliance','appliances','refrigeration','cooling and heating','water appliances','cleaning appliances','personal and household appliances','office environment','office pantry appliances','office cleaning','office utility appliances']);
   const homeGroup=groupByKey.get('home appliances');
   if(homeGroup){
+    // Every appliance section and item is a child of Home Appliances, never a top-level category.
+    homeGroup.querySelectorAll('.category-section-group > .category-section-toggle, .category-section-group .home-appliance-subcategory-group > .category-item').forEach(button=>{
+      const label=button.textContent.replace(/[+−]/g,'').trim();
+      if(label)hiddenLegacyCategories.add(normalizeCategoryText(label));
+    });
     const homeMenu=homeGroup.querySelector(':scope > .category-submenu');
     homeMenu?.querySelectorAll(':scope > .category-nested-group').forEach(node=>node.remove());
   }
