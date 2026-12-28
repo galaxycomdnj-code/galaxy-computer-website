@@ -75,7 +75,7 @@
   const cleanBrand = brand => String(brand || '').trim() &&
     !['blisbond','blissbond'].includes(normalize(brand));
   const uniqueSorted = values => [...new Set(values.filter(Boolean))]
-    .sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
+    .sort((a,b) => a.localeCompare(b));
   const getGroupName = group => group.querySelector(':scope > .category-item')?.textContent
     .replace(/[+−›]/g, '').trim() || '';
   const getTypeName = group => {
@@ -130,9 +130,9 @@ const brandNames = categoryRules.categoryBrandNames;
             }
             return categoryRules.normalizeCategoryText(product.subcategory) === typeKey;
           });
-          let brands = uniqueSorted(matching.filter(p => cleanBrand(p.brand)).map(p => String(p.brand).trim()));
+          let brands = uniqueSorted(matching.map(p => String(p.brand || '').trim()).filter(Boolean));
           // Processor and Monitor have intentionally curated options on Home.
-          if (normalize(type) === 'processor') brands = ['AMD','Intel'];
+          if (normalize(type) === 'processor') brands = ['Intel','AMD'];
           if (normalize(type) === 'monitor') brands = uniqueSorted([...brands,'Samsung','LG','Dell','HP','ASUS','Acer','MSI','AOC','ViewSonic','BenQ','Philips','Gigabyte','Value-Top','Hikvision','Dahua','Aptech']);
           // Clear static seed brands even when the published catalogue has none.
           // Keeping stale seed links here was the main source of Home/Product mismatch.
@@ -233,17 +233,11 @@ const brandNames = categoryRules.categoryBrandNames;
             const brands = document.createElement('div'); brands.className = 'nav-category-brand-dropdown';
             brands.setAttribute('aria-label', type + ' brands');
             [...sourceBrands.querySelectorAll(':scope > a')].forEach(sourceBrand => {
-              const name = sourceBrand.textContent.trim(); if (!cleanBrand(name)) return;
+              const name = sourceBrand.textContent.trim(); if (!name) return;
               const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type, name);
               a.textContent = name; brands.append(a);
             });
-            if (brands.childElementCount) {
-              const all = document.createElement('a');
-              all.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type);
-              all.textContent = 'All ' + type;
-              brands.prepend(all);
-              nested.append(brands);
-            }
+            if (brands.childElementCount) nested.append(brands);
           }
           dropdown.append(nested);
         } else {
@@ -253,20 +247,17 @@ const brandNames = categoryRules.categoryBrandNames;
             matchesSubcategory(product, value, link.dataset.navCategory || link.textContent) &&
             cleanBrand(product.brand)
           );
-          const brands = uniqueSorted(matches.map(product => String(product.brand).trim()));
+          const brands = [...new Set(matches.map(product => String(product.brand).trim()).filter(Boolean))]
+            .sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
           if (!brands.length) {
             const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value);
             a.textContent = value; dropdown.append(a); return;
           }
           const nested = document.createElement('div'); nested.className = 'nav-category-nested nav-category-dynamic-brands';
           const option = document.createElement('a'); option.className = 'nav-category-type-link';
-          option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value); option.textContent = value + '  ›';
+          option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value); option.textContent = value;
           const brandMenu = document.createElement('div'); brandMenu.className = 'nav-category-brand-dropdown';
           brandMenu.setAttribute('aria-label', value + ' brands');
-          const all = document.createElement('a');
-          all.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value);
-          all.textContent = 'All ' + value;
-          brandMenu.append(all);
           brands.forEach(brand => {
             const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value, brand);
             a.textContent = brand; brandMenu.append(a);
