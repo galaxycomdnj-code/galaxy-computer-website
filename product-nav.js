@@ -97,7 +97,7 @@ const brandNames = categoryRules.categoryBrandNames;
     catalogueProducts = products;
     let groups = [...source.querySelectorAll(':scope > .category-group')];
     const byKey = new Map(groups.map(group => [normalize(getGroupName(group)), group]));
-    const hidden = new Set(['ram','storage','pos','posterminal']);
+    const hidden = new Set(['ram','storage','pos','posterminal','ips','ups']);
     uniqueSorted(products.map(p => String(p.category || '').trim())).forEach(label => {
       const key = normalize(label);
       if (!key || hidden.has(key) || byKey.has(key)) return;
