@@ -4172,3 +4172,14 @@ body.category-filters-hidden .catalog-layout{
     display: none !important;
   }
 }
+
+/* Home Appliances only: allow subcategory labels to wrap across up to three lines. */
+.category-nested-group.home-appliance-subcategory-group > .category-nested-item{
+  min-height:54px;
+  height:auto;
+  align-items:center;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  padding:9px 8px;
+}
