@@ -36,6 +36,13 @@ function closeCategoryMenu() {
   }
 }
 $('openCategories')?.addEventListener('click', openCategoryMenu);
+const openCategoriesOnLoad=new URLSearchParams(window.location.search);
+if(openCategoriesOnLoad.get('openCategories')==='1'){
+  openCategoriesOnLoad.delete('openCategories');
+  const cleanUrl=window.location.pathname+(openCategoriesOnLoad.toString()?'?'+openCategoriesOnLoad.toString():'')+window.location.hash;
+  window.history.replaceState({},'',cleanUrl);
+  requestAnimationFrame(()=>openCategoryMenu());
+}
 $('openCategoriesMobile')?.addEventListener('click', event => {
   event.preventDefault();
   event.stopPropagation();
