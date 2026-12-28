@@ -199,7 +199,7 @@ const brandNames = categoryRules.categoryBrandNames;
         if (parentKey === 'gadget' && isPowerBankProduct(product) && !values.has('powerbank')) values.set('powerbank','Power Bank');
       });
       submenu.replaceChildren();
-      [...values.values()].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'})).forEach(value => {
+      [...values.values()].sort((a,b) => a.localeCompare(b)).forEach(value => {
         const a = document.createElement('a'); a.href = '#products'; a.textContent = value; submenu.append(a);
       });
     });
