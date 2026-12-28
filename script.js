@@ -1173,6 +1173,7 @@ function refreshDesktopCategoryDropdowns(){
       link.setAttribute('aria-expanded','false');
       link.addEventListener('click',event=>{
         event.preventDefault();
+        wrapper.classList.remove('selection-complete');
         if(!wrapper.querySelector(':scope > .nav-category-dropdown')?.children.length){
           setCategoryLanding(normalizeCategoryText(label),label);
           return;
@@ -1455,6 +1456,20 @@ function populateDynamicCategorySubmenus(){
   refreshDesktopCategoryDropdowns();
 }
 refreshDesktopCategoryDropdowns();
+
+// After a shopper selects a subcategory or brand, close the entire desktop category popup.
+// This runs after the menu item's own filter handler has updated the product list.
+document.addEventListener('click',event=>{
+ const selectedLink=event.target.closest('.nav-category-dropdown a');
+ if(!selectedLink)return;
+ const wrapper=selectedLink.closest('.nav-category');
+ if(!wrapper)return;
+ wrapper.classList.add('selection-complete');
+ wrapper.classList.remove('is-open');
+ wrapper.querySelectorAll('.nav-category-nested.is-open').forEach(item=>item.classList.remove('is-open'));
+ wrapper.querySelector(':scope > a')?.setAttribute('aria-expanded','false');
+ closeCategoryMenu();
+});
 
 document.addEventListener('click',event=>{
  const nav=document.querySelector('.main-nav .nav-links');
