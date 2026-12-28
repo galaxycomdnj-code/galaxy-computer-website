@@ -75,9 +75,10 @@ function productMatchesParentCategory(product,parent){
  const isHeadphone=productIsHeadphoneAccessory(product);
  const isPowerBank=productIsPowerBank(product);
  const productText=' '+sub+' '+name+' ';
+ const cableIdentity=' '+sub+' '+normalizeCategoryText(product.name)+' ';
  const isGamingHeadset=/\b(gaming headset|gaming headphone|gaming headphones)\b/.test(productText);
  const isCasing=/\b(casing|pc case|computer case)\b/.test(productText);
- const isCable=/\b(hdmi cable|displayport cable|vga cable|usb cable|type c cable|type-c cable|lan cable|ethernet cable|cable|converter|adapter)\b/.test(productText);
+ const isCable=/\b(hdmi cable|displayport cable|vga cable|usb cable|type c cable|type-c cable|lan cable|ethernet cable|cable|converter|adapter)\b/.test(cableIdentity);
  const brand=normalizeCategoryText(product.brand||'');
  const subcategory=normalizeCategoryText(product.subcategory||'');
  const isBlissbond=brand==='blissbond'||subcategory==='blissbond'||/\bblissbond\b/.test(productText);
@@ -102,10 +103,14 @@ function productMatchesParentCategory(product,parent){
   'cables and converters':['cables and converters','cables converter','cable','converter'],
   cables:['cables and converters','cables converter','cable','converter']
  };
- if(['cables','cables and converters'].includes(key)&&/\b(casing|pc case|computer case|mouse|wired earphone|wired earphones|wired headphone|wired headphones|wired headset)\b/.test(' '+sub+' '+name+' '))return false;
+ if(['cables','cables and converters'].includes(key)){
+  // Do not classify by description: monitors and other products often list HDMI compatibility.
+  if(isMonitor||isSpeaker||isHeadphone||isPowerBank)return false;
+  if(/\b(casing|pc case|computer case|mouse|wired earphone|wired earphones|wired headphone|wired headphones|wired headset)\b/.test(cableIdentity))return false;
+ }
  const allowed=aliases[key]||[key];
  if(allowed.includes(category))return true;
- const text=' '+sub+' '+name+' ';
+ const text=' '+sub+' '+normalizeCategoryText(product.name)+' ';
  if(key==='printer'||key==='printer and office')return ['pos terminal','pos'].includes(category)||/\b(printer|scanner|projector|toner|ink cartridge|drum unit|pos terminal|barcode scanner|barcode printer|cash drawer|weight scale|inventory scanner|pos accessories|pos hardware accessories)\b/.test(text);
  if(key==='cables'||key==='cables and converters')return /\b(cable|converter|adapter|docking station|usb hub)\b/.test(text);
  return false;
