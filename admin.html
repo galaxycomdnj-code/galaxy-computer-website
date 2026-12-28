@@ -672,12 +672,24 @@ async function loadOrders(){
     savedCharges.push({name,amount:Number(amountText)});
    }
    if(payment.value==='paid'&&status.value!=='Delivered'&&method.value==='cod'){message('ordersMessage','For Cash on Delivery, mark the order Delivered first, after the customer receives the product.');return}
-   save.disabled=true;
    const update={status:status.value,payment_method:method.value,payment_status:payment.value,product_total:Number(productInput.value),additional_charges:savedCharges,final_price:total};
-   const {error:updateError}=await supabase.from('orders').update(update).eq('id',order.id);
-   save.disabled=false;
-   if(updateError){message('ordersMessage','Order update failed: '+updateError.message);return}
-   message('ordersMessage','Order '+(order.customer_order_code||('GC-'+String(order.id).toUpperCase()))+' updated successfully.');await loadOrders();
+   const money=value=>'৳ '+Number(value).toLocaleString('en-BD',{maximumFractionDigits:2});
+   const orderCode=order.customer_order_code||('GC-'+String(order.id).toUpperCase());
+   const summary='Save changes for '+orderCode+'?\n\nStatus: '+order.status+' → '+update.status+'\nPayment method: '+(order.payment_method||'not_selected')+' → '+update.payment_method+'\nPayment: '+(order.payment_status||'unpaid')+' → '+update.payment_status+'\nProduct total: '+money(order.product_total??order.subtotal??0)+' → '+money(update.product_total)+'\nFinal total: '+(order.final_price==null?'Not set':money(order.final_price))+' → '+money(update.final_price)+'\nAdditional charges: '+savedCharges.length+' item(s).\n\nPlease verify the customer received the product before marking a COD order as Paid.';
+   if(!confirm(summary))return;
+   save.disabled=true;
+   try{
+    const {data:latest,error:readError}=await supabase.from('orders').select('status,payment_method,payment_status,product_total,additional_charges,final_price').eq('id',order.id).maybeSingle();
+    if(readError)throw new Error('Could not re-check the latest order before saving: '+readError.message);
+    if(!latest){message('ordersMessage','This order could not be found. No changes were saved.');return}
+    const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+    const unchanged=['status','payment_method','payment_status','product_total','additional_charges','final_price'].every(key=>same(latest[key],order[key]));
+    if(!unchanged){message('ordersMessage','This order was changed elsewhere after it was opened. No changes were saved. The order list will refresh; please review and try again.');await loadOrders();return}
+    const {error:updateError}=await supabase.from('orders').update(update).eq('id',order.id);
+    if(updateError)throw updateError;
+    message('ordersMessage','Order '+orderCode+' updated successfully.');await loadOrders();
+   }catch(error){message('ordersMessage','Order update failed: '+(error.message||'Unknown error'))}
+   finally{save.disabled=false}
   });
   controls.append(statusLabel,status,methodLabel,method,paymentLabel,payment);
   card.append(chargeSection,controls,save);
