@@ -304,12 +304,17 @@ function editProduct(p){
  $('productForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function deleteProduct(p){
- if(!confirm('Delete “'+p.name+'”? This cannot be undone.'))return;
- const {error}=await supabase.from('products').delete().eq('id',p.id);
- if(error){message('productMessage','Delete failed: '+error.message);return}
- message('productMessage','Product deleted.');await loadProducts();
-}
-$('productForm').addEventListener('submit',async e=>{
+  const expectedName=String(p.name||'').trim();
+  if(!expectedName){message('productMessage','Delete blocked: this product has no name.');return}
+  const typedName=prompt('PERMANENT DELETE\n\nProduct: '+expectedName+'\n\nType the exact product name to confirm permanent deletion.\n\nTo hide this product safely, use “Move to Draft” instead.');
+  if(typedName===null)return;
+  if(typedName.trim()!==expectedName){message('productMessage','Delete cancelled: product name did not match exactly.');return}
+  if(!confirm('Final confirmation: permanently delete “'+expectedName+'”? This cannot be undone.'))return;
+  const {error}=await supabase.from('products').delete().eq('id',p.id);
+  if(error){message('productMessage','Delete failed: '+error.message);return}
+  message('productMessage','Product deleted.');await loadProducts();
+ }
+ $('productForm').addEventListener('submit',async e=>{
   e.preventDefault();const id=$('productId').value;
   const name=$('pname').value.trim();const priceText=$('price').value.trim();const imageText=$('pimage').value.trim();const imageFile=$('pimageFile').files[0];const galleryFiles=[...$('pgalleryFiles').files];
   if(!name){message('productMessage','Please enter a product name.');return}
@@ -321,6 +326,7 @@ $('productForm').addEventListener('submit',async e=>{
   if(imageText&&!safeImageUrl(imageText)){message('productMessage','Image URL must be a valid HTTPS URL.');return}
   const allFiles=[...(imageFile?[imageFile]:[]),...galleryFiles];
   if(allFiles.some(file=>!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>5*1024*1024)){message('productMessage','Every image must be JPG, PNG, WEBP or GIF and under 5 MB.');return}
+  if(id&&!confirm('Save changes to “'+name+'”? This will update the existing product details. Choose Cancel if you did not intend to edit this product.'))return;
   $('productSubmit').disabled=true;message('productMessage',allFiles.length?'Uploading product images…':'Saving product…');
   let finalImageUrl=imageText||null;let uploadedPaths=[];let galleryImages=[...editingGalleryImages];
   function productImageSlug(value){
