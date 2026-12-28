@@ -1,14 +1,25 @@
 /* Shared category matching rules for Home and Product pages. */
 (() => {
   const normalizeCategoryText = value => String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+function productIsPowerDevice(product){
+ const category=normalizeCategoryText(product.category);
+ const identity=normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '));
+ return ['ips','ups','power','power and ups','power ups'].includes(category)||/\b(ips|ups|inverter|power backup|voltage stabilizer|avr|power supply)\b/.test(identity);
+}
+function productIsMonitor(product){
+ const category=normalizeCategoryText(product.category);
+ const sub=normalizeCategoryText(product.subcategory);
+ const name=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
+ if(['ips','ups','power','power and ups','power ups'].includes(category))return false;
+ if(['monitor','monitors'].includes(category))return true;
+ return ['monitor','monitors'].includes(sub)||/\b(monitor|monitors|display|displays)\b/.test(name);
+}
 function productSpeakerSubcategory(product){
  const category=normalizeCategoryText(product.category),sub=normalizeCategoryText(product.subcategory);
  const name=normalizeCategoryText(product.name),description=normalizeCategoryText(product.description);
  const identity=' '+sub+' '+name+' '+description+' ';
- // Keep audio accessories, monitors/displays and IPS/UPS products out of TV & Sound.
+ if(productIsMonitor(product)||productIsPowerDevice(product))return '';
  if(/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(identity))return '';
- if(['monitor','monitors','display','ips','ups','power','power and ups','power ups'].includes(category))return '';
- if(/\b(ips display|ips monitor|monitor display|computer monitor|led monitor|lcd monitor)\b/.test(identity))return '';
  if(/\b(home theater|home theatre)\b/.test(identity))return 'Home Theater';
  if(/\bsoundbar\b/.test(identity))return 'Soundbar';
  if(/\bsubwoofer\b/.test(identity))return 'Subwoofer';
@@ -68,12 +79,12 @@ function productMatchesParentCategory(product,parent){
  const brand=normalizeCategoryText(product.brand||'');
  const subcategory=normalizeCategoryText(product.subcategory||'');
  const isBlissbond=brand==='blissbond'||subcategory==='blissbond'||/\bblissbond\b/.test(productText);
- const isMonitor=category==='monitor'||category==='monitors'||subcategory==='monitor'||subcategory==='monitors'||/\b(monitor|monitors|display|displays)\b/.test(name);
+ const isMonitor=productIsMonitor(product);
  // Each subcategory has one parent: gaming headsets belong to Gaming; casing belongs to Components.
  if(key==='gadget')return category!=='gaming'&&!isSpeaker&&!isGamingHeadset&&!isCasing&&(isHeadphone||isPowerBank||category==='gadget'||/\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(productText));
  if(key==='gaming')return category==='gaming'||isGamingHeadset;
  if(key==='components')return category==='components'||isCasing||['ram','storage'].includes(category);
- if(['power','power and ups','power ups'].includes(key))return !isMonitor&&!isPowerBank&&!isCasing&&!isBlissbond&&(category==='power'||category==='power and ups'||category==='power ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(productText));
+ if(['power','power and ups','power ups'].includes(key))return !isMonitor&&!isPowerBank&&!isCasing&&!isBlissbond&&(category==='ips'||category==='ups'||category==='power'||category==='power and ups'||category==='power ups'||productIsPowerDevice(product));
  if(key==='accessories')return (category==='accessories'||subcategory==='accessories'||category==='accessory')&&!isCable&&!/\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(productText);
  if(['phone and tab','phone tab','phone & tab'].includes(key))return ['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab'].includes(category)||/\b(used phone|pre owned phone|pre-owned phone|new phone|feature phone|smartphone|tablet)\b/.test(productText);
  if(key==='laptop')return ['laptop','notebook'].includes(category)||/\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(productText);
@@ -103,6 +114,8 @@ function productMatchesParentCategory(product,parent){
   window.GalaxyCategoryRules = Object.freeze({
     normalizeCategoryText,
     productSpeakerSubcategory,
+    productIsMonitor,
+    productIsPowerDevice,
     productIsSpeaker,
     audioAccessoryCanonicalType,
     productAudioAccessoryType,
