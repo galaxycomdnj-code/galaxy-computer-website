@@ -1465,6 +1465,7 @@ document.addEventListener('click',event=>{
  const wrapper=selectedLink.closest('.nav-category');
  if(!wrapper)return;
  wrapper.classList.add('selection-complete');
+ wrapper.addEventListener('mouseleave',()=>wrapper.classList.remove('selection-complete'),{once:true});
  wrapper.classList.remove('is-open');
  wrapper.querySelectorAll('.nav-category-nested.is-open').forEach(item=>item.classList.remove('is-open'));
  wrapper.querySelector(':scope > a')?.setAttribute('aria-expanded','false');
