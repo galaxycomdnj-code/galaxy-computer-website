@@ -10,7 +10,7 @@
   const normalize = value => String(value || '').toLowerCase().normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
   const words = value => String(value || '').toLowerCase().normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    .replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
   const hasPhrase = (value, phrase) => (' ' + words(value) + ' ').includes(' ' + words(phrase) + ' ');
   const parentAliases = {
     networking:['networking','network'], printer:['printer','printeroffice','printerandoffice'],
@@ -53,7 +53,7 @@
     return '';
   };
   const isSpeakerType = value => ['bluetoothspeaker','portablespeaker','soundbar','subwoofer','hometheater'].includes(normalize(value));
-  const isPowerBankProduct = product => /\\b(power bank|powerbank|portable charger)\\b/.test(
+  const isPowerBankProduct = product => /\b(power bank|powerbank|portable charger)\b/.test(
     ' ' + words([product.subcategory, product.name, product.description].filter(Boolean).join(' ')) + ' '
   );
   // Keep the Product Page parent matching rules identical to script.js on Home.
@@ -65,26 +65,26 @@
     const isSpeaker = Boolean(speakerType(product));
     const isHeadphone = Boolean(audioType(product));
     const combined = ' ' + sub + ' ' + name + ' ';
-    const isPowerBank = /\\b(power bank|powerbank|portable charger)\\b/.test(combined);
-    const isGamingHeadset = /\\b(gaming headset|gaming headphone|gaming headphones)\\b/.test(combined);
-    const isCasing = /\\b(casing|pc case|computer case)\\b/.test(combined);
-    const isCable = /\\b(hdmi cable|displayport cable|vga cable|usb cable|type c cable|type-c cable|lan cable|ethernet cable|cable|converter|adapter)\\b/.test(combined);
+    const isPowerBank = /\b(power bank|powerbank|portable charger)\b/.test(combined);
+    const isGamingHeadset = /\b(gaming headset|gaming headphone|gaming headphones)\b/.test(combined);
+    const isCasing = /\b(casing|pc case|computer case)\b/.test(combined);
+    const isCable = /\b(hdmi cable|displayport cable|vga cable|usb cable|type c cable|type-c cable|lan cable|ethernet cable|cable|converter|adapter)\b/.test(combined);
     const brand = words(product.brand);
-    const isBlissbond = brand === 'blissbond' || sub === 'blissbond' || /\\bblissbond\\b/.test(combined);
+    const isBlissbond = brand === 'blissbond' || sub === 'blissbond' || /\bblissbond\b/.test(combined);
     const isMonitor = ['monitor','monitors'].includes(category) || ['monitor','monitors'].includes(sub);
     if (key === 'gadget') return category !== 'gaming' && !isSpeaker && !isGamingHeadset && !isCasing &&
       (isHeadphone || isPowerBank || category === 'gadget' ||
-       /\\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\\b/.test(combined));
+       /\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(combined));
     if (key === 'gaming') return category === 'gaming' || isGamingHeadset;
     if (key === 'components') return category === 'components' || isCasing || ['ram','storage'].includes(category);
     if (['power','power and ups','power ups'].includes(key)) return !isPowerBank && !isCasing && !isBlissbond &&
-      (['power','power and ups','power ups'].includes(category) || /\\b(ups|ips|power supply|voltage stabilizer|avr)\\b/.test(combined));
+      (['power','power and ups','power ups'].includes(category) || /\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(combined));
     if (key === 'accessories') return (['accessories','accessory'].includes(category) || sub === 'accessories') && !isCable &&
-      !/\\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\\b/.test(combined);
+      !/\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(combined);
     if (['phone and tab','phone tab'].includes(key)) return ['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab'].includes(category) ||
-      /\\b(used phone|pre owned phone|pre-owned phone|new phone|feature phone|smartphone|tablet)\\b/.test(combined);
+      /\b(used phone|pre owned phone|pre-owned phone|new phone|feature phone|smartphone|tablet)\b/.test(combined);
     if (key === 'laptop') return ['laptop','notebook'].includes(category) ||
-      /\\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\\b/.test(combined);
+      /\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(combined);
     if (['monitor','monitors'].includes(key)) return isMonitor;
     if (['tv sound','tv and sound'].includes(key)) return isSpeaker;
     const aliases = {
@@ -98,12 +98,12 @@
       cables:['cables and converters','cables converter','cable','converter']
     };
     if (['cables','cables and converters'].includes(key) &&
-      /\\b(casing|pc case|computer case|mouse|wired earphone|wired earphones|wired headphone|wired headphones|wired headset)\\b/.test(combined)) return false;
+      /\b(casing|pc case|computer case|mouse|wired earphone|wired earphones|wired headphone|wired headphones|wired headset)\b/.test(combined)) return false;
     const accepted = aliases[key] || [key];
     if (accepted.includes(category)) return true;
     if (['printer','printer and office'].includes(key)) return ['pos terminal','pos'].includes(category) ||
-      /\\b(printer|scanner|projector|toner|ink cartridge|drum unit|pos terminal|barcode scanner|barcode printer|cash drawer|weight scale|inventory scanner|pos accessories|pos hardware accessories)\\b/.test(combined);
-    if (['cables','cables and converters'].includes(key)) return isCable || /\\b(docking station|usb hub)\\b/.test(combined);
+      /\b(printer|scanner|projector|toner|ink cartridge|drum unit|pos terminal|barcode scanner|barcode printer|cash drawer|weight scale|inventory scanner|pos accessories|pos hardware accessories)\b/.test(combined);
+    if (['cables','cables and converters'].includes(key)) return isCable || /\b(docking station|usb hub)\b/.test(combined);
     return false;
   };
   const matchesSubcategory = (product, type, parent) => {
@@ -224,7 +224,7 @@
       products.forEach(product => {
         if (['tv sound','tv and sound'].includes(parentKey)) {
           if (!speakerType(product)) return;
-          const value = speakerType(product).replace(/\\b\\w/g, c => c.toUpperCase());
+          const value = speakerType(product).replace(/\b\\w/g, c => c.toUpperCase());
           values.set(normalize(value), value);
           return;
         }
