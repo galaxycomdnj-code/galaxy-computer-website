@@ -3,7 +3,7 @@
   const source = document.querySelector('.product-category-source #categoryList');
   if (!nav || !source) return;
 
-  const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+  const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
   const categoryAliases = {
     printer: ['printer', 'printeroffice'],
     power: ['power', 'powerups'],
@@ -122,7 +122,7 @@
   (() => {
     const nav = document.querySelector('#productPrimaryNav .nav-links');
     if (!nav) return;
-    const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+    const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
     const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR';
     fetch(SUPABASE_URL + '/rest/v1/products?select=category,subcategory,brand,name,description&is_published=eq.true&limit=5000', {
