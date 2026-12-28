@@ -46,7 +46,7 @@
         nested.className = 'nav-category-nested';
         const typeLink = document.createElement('a');
         typeLink.className = 'nav-category-type-link';
-        typeLink.href = 'index.html#products';
+        typeLink.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '#products';
         typeLink.textContent = type + '  ›';
         nested.append(typeLink);
 
@@ -57,7 +57,7 @@
           brands.setAttribute('aria-label', type + ' brands');
           [...sourceBrands.querySelectorAll(':scope > a')].forEach(sourceBrand => {
             const brand = document.createElement('a');
-            brand.href = 'index.html#products';
+            brand.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '&brand=' + encodeURIComponent(sourceBrand.textContent.trim()) + '#products';
             brand.textContent = sourceBrand.textContent.trim();
             if (['blisbond','blissbond'].includes(normalize(brand.textContent))) return;
             brands.append(brand);
@@ -67,7 +67,7 @@
         dropdown.append(nested);
       } else {
         const option = document.createElement('a');
-        option.href = 'index.html#products';
+        option.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(item.textContent.trim()) + '#products';
         option.textContent = item.textContent.trim();
         const navKey = normalize(link.dataset.navCategory || link.textContent);
         if (navKey.includes('cables') && navKey.includes('converters') && ['power supply','power supplies'].includes(normalize(option.textContent))) return;
@@ -123,6 +123,20 @@
     const nav = document.querySelector('#productPrimaryNav .nav-links');
     if (!nav) return;
     const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+    const words = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const hasPhrase = (value, phrase) => (' ' + words(value) + ' ').includes(' ' + words(phrase) + ' ');
+    const audioAliases = {headphone:['headphone','headphones'],earphone:['earphone','earphones'],earbuds:['earbud','earbuds','airpod','airpods'],headset:['headset','headsets','gaming headset'],neckband:['neckband','neckbands']};
+    const audioType = product => {
+      const checks = [['neckband',/\bneckbands?\b/],['headset',/\bheadsets?\b/],['headphone',/\bheadphones?\b/],['earphone',/\bearphones?\b/],['earbuds',/\b(earbuds?|airpods?)\b/]];
+      const sub = ' ' + words(product.subcategory) + ' ', name = ' ' + words(product.name) + ' ';
+      for (const [type, pattern] of checks) if (pattern.test(name)) return type;
+      for (const [type, pattern] of checks) if (pattern.test(sub)) return type;
+      return '';
+    };
+    const matchesAudioType = (product, requested) => {
+      const type = Object.keys(audioAliases).find(key => audioAliases[key].some(alias => normalize(alias) === requested));
+      return Boolean(type) && audioType(product) === type;
+    };
     const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR';
     fetch(SUPABASE_URL + '/rest/v1/products?select=category,subcategory,brand,name,description&is_published=eq.true&limit=5000', {
@@ -137,9 +151,9 @@
       };
       const speakerTypes = ['bluetoothspeaker','portablespeaker','subwoofer','soundbar','hometheater'];
       const speakerSubcategory = product => {
-        const sub = normalize(product.subcategory), name = normalize(product.name);
-        const identity = ' ' + sub + ' ' + name + ' ';
-        if (/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(identity)) return '';
+        const sub = ' ' + words(product.subcategory) + ' ', name = ' ' + words(product.name) + ' ';
+        const identity = sub + ' ' + name;
+        if (audioType(product)) return '';
         if (/\b(home theater|home theatre)\b/.test(sub)) return 'hometheater';
         if (/\bsoundbar\b/.test(sub)) return 'soundbar';
         if (/\bsubwoofer\b/.test(sub)) return 'subwoofer';
@@ -147,11 +161,7 @@
         if (/\bbluetooth speaker\b/.test(sub) || /\b(speaker|speakers)\b/.test(identity)) return 'bluetoothspeaker';
         return '';
       };
-      const subAliases = {
-        'smart watch':['smart watch','smartwatch','watch'],
-        headphone:['headphone','headphones','headset'], earphone:['earphone','earphones'],
-        earbuds:['earbuds','earbud','airpods','airpod']
-      };
+      const subAliases = {'smartwatch':['smart watch','smartwatch','watch'].map(normalize)};
       nav.querySelectorAll('.nav-category').forEach(wrapper => {
         const link = wrapper.querySelector(':scope > a[data-nav-category]');
         const dropdown = wrapper.querySelector(':scope > .nav-category-dropdown');
@@ -165,14 +175,16 @@
           const brands = [...new Set(products.filter(product => {
             const category = normalize(product.category);
             const isTvSound = parent === 'tv';
-            const tvSoundProduct = isTvSound && category === 'gadget' && /speaker|soundbar|home theater|home theatre|subwoofer|microphone/.test(normalize([product.subcategory, product.name, product.description].join(' ')));
+            const tvSoundProduct = isTvSound && category === 'gadget' && /speaker|soundbar|home theater|home theatre|subwoofer|microphone/.test(words([product.subcategory, product.name, product.description].join(' ')));
             const parentMatch = acceptedParents.includes(category) || tvSoundProduct;
             const actualSub = normalize(product.subcategory);
-            const searchable = normalize([product.name, product.description].filter(Boolean).join(' '));
+            const searchable = [product.name, product.description].filter(Boolean).join(' ');
             const speakerCategory = speakerTypes.includes(typeKey);
             const subMatch = speakerCategory
               ? speakerSubcategory(product) === typeKey
-              : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => (' ' + searchable + ' ').includes(' ' + sub + ' '));
+              : Object.keys(audioAliases).some(key => audioAliases[key].some(alias => normalize(alias) === typeKey))
+                ? matchesAudioType(product, typeKey)
+                : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => hasPhrase(searchable, sub));
             return parentMatch && subMatch && String(product.brand || '').trim() && !['blisbond','blissbond'].includes(normalize(product.brand));
           }).map(product => String(product.brand).trim()))].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
           if (!brands.length) return;
