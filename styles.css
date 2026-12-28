@@ -4244,14 +4244,21 @@ body.category-filters-hidden .catalog-layout{
 }
 
 
-/* Homepage product density: five cards on standard desktop, six on wide screens. */
+/* Homepage product density: five cards on standard desktop, six on wide screens.
+   Apply to every homepage collection grid; keep category landing grids unchanged. */
 @media (min-width: 1051px) {
-  body:not(.category-page-mode) .products-section #productGrid {
+  body:not(.category-page-mode) .products-section #productGrid,
+  body:not(.category-page-mode) .products-section #featuredProductsGrid,
+  body:not(.category-page-mode) .products-section #latestProductsGrid,
+  body:not(.category-page-mode) .products-section #flashSaleProductsGrid {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
 }
 @media (min-width: 1600px) {
-  body:not(.category-page-mode) .products-section #productGrid {
+  body:not(.category-page-mode) .products-section #productGrid,
+  body:not(.category-page-mode) .products-section #featuredProductsGrid,
+  body:not(.category-page-mode) .products-section #latestProductsGrid,
+  body:not(.category-page-mode) .products-section #flashSaleProductsGrid {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
 }
