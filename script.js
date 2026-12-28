@@ -485,85 +485,16 @@ let activeBrandTerm = '';
 let activeCategoryLabel = '';
 let activeCategoryParent = '';
 let selectedRamGeneration = '';
-const normalizeCategoryText = value => String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
-function productSpeakerSubcategory(product){
- const sub=normalizeCategoryText(product.subcategory), name=normalizeCategoryText(product.name);
- const identity=' '+sub+' '+name+' ';
- if(/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(identity))return '';
- if(/\b(home theater|home theatre)\b/.test(sub))return 'Home Theater';
- if(/\bsoundbar\b/.test(sub))return 'Soundbar';
- if(/\bsubwoofer\b/.test(sub))return 'Subwoofer';
- if(/\bportable speaker\b/.test(sub)||(/\bportable\b/.test(name)&&/\b(speaker|speakers)\b/.test(name)))return 'Portable Speaker';
- if(/\bbluetooth speaker\b/.test(sub)||/\b(speaker|speakers)\b/.test(identity))return 'Bluetooth Speaker';
- return '';
-}
-function productIsSpeaker(product){return Boolean(productSpeakerSubcategory(product));}
-function audioAccessoryCanonicalType(requested){
- const key=normalizeCategoryText(requested);
- const aliases={headphone:['headphone','headphones'],earphone:['earphone','earphones'],earbuds:['earbud','earbuds','airpod','airpods'],headset:['headset','headsets','gaming headset'],neckband:['neckband','neckbands']};
- return Object.keys(aliases).find(type=>aliases[type].some(alias=>normalizeCategoryText(alias)===key))||'';
-}
-function productAudioAccessoryType(product){
- const sub=' '+normalizeCategoryText(product.subcategory)+' ';
- const name=' '+normalizeCategoryText(product.name)+' ';
- const checks=[['neckband',/\bneckbands?\b/],['headset',/\bheadsets?\b/],['headphone',/\bheadphones?\b/],['earphone',/\bearphones?\b/],['earbuds',/\b(earbuds?|airpods?)\b/]];
- for(const [type,pattern] of checks){if(pattern.test(name))return type;}
- for(const [type,pattern] of checks){if(pattern.test(sub))return type;}
- return '';
-}
-function productMatchesAudioSubcategory(product,requested){
- const canonical=audioAccessoryCanonicalType(requested);
- return Boolean(canonical)&&productAudioAccessoryType(product)===canonical;
-}
-function productIsHeadphoneAccessory(product){return Boolean(productAudioAccessoryType(product));}
-function productIsPowerBank(product){
- const text=' '+normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
- return /\b(power bank|powerbank|portable charger)\b/.test(text);
-}
-function productMatchesParentCategory(product,parent){
- const key=normalizeCategoryText(parent);if(!key)return true;
- const category=normalizeCategoryText(product.category||'');
- const sub=normalizeCategoryText(product.subcategory||'');
- const name=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
- const isSpeaker=productIsSpeaker(product);
- const isHeadphone=productIsHeadphoneAccessory(product);
- const isPowerBank=productIsPowerBank(product);
- const productText=' '+sub+' '+name+' ';
- const isGamingHeadset=/\b(gaming headset|gaming headphone|gaming headphones)\b/.test(productText);
- const isCasing=/\b(casing|pc case|computer case)\b/.test(productText);
- const isCable=/\b(hdmi cable|displayport cable|vga cable|usb cable|type c cable|type-c cable|lan cable|ethernet cable|cable|converter|adapter)\b/.test(productText);
- const brand=normalizeCategoryText(product.brand||'');
- const subcategory=normalizeCategoryText(product.subcategory||'');
- const isBlissbond=brand==='blissbond'||subcategory==='blissbond'||/\bblissbond\b/.test(productText);
- const isMonitor=category==='monitor'||category==='monitors'||subcategory==='monitor'||subcategory==='monitors';
- // Each subcategory has one parent: gaming headsets belong to Gaming; casing belongs to Components.
- if(key==='gadget')return category!=='gaming'&&!isSpeaker&&!isGamingHeadset&&!isCasing&&(isHeadphone||isPowerBank||category==='gadget'||/\b(smart watch|smartwatch|fitness band|charger|webcam|usb hub|card reader|bluetooth adapter|gaming gadget|smart home|smart plug|smart bulb|streaming device|tv box|portable ssd|mini projector|action camera|tripod|gimbal)\b/.test(productText));
- if(key==='gaming')return category==='gaming'||isGamingHeadset;
- if(key==='components')return category==='components'||isCasing||['ram','storage'].includes(category);
- if(['power','power and ups','power ups'].includes(key))return !isPowerBank&&!isCasing&&!isBlissbond&&(category==='power'||category==='power and ups'||category==='power ups'||/\b(ups|ips|power supply|voltage stabilizer|avr)\b/.test(productText));
- if(key==='accessories')return (category==='accessories'||subcategory==='accessories'||category==='accessory')&&!isCable&&!/\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(productText);
- if(['phone and tab','phone tab','phone & tab'].includes(key))return ['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab'].includes(category)||/\b(used phone|pre owned phone|pre-owned phone|new phone|feature phone|smartphone|tablet)\b/.test(productText);
- if(key==='laptop')return ['laptop','notebook'].includes(category)||/\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\b/.test(productText);
- if(key==='monitor'||key==='monitors')return isMonitor;
- if(key==='tv sound'||key==='tv and sound')return isSpeaker;
- const aliases={
-  desktop:['desktop','branded desktop','custom pc','gaming pc','pc'],
-  laptop:['laptop','notebook','new laptop','used laptop','gaming laptop','laptop accessories','laptop bag','laptop charger','laptop battery','laptop keyboard','laptop display','laptop stand','laptop speaker','laptop cooler','cooling pad'],
-   'phone and tab':['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab','used phone','pre owned phone','new phone','feature phone'],
-  components:['components','ram','storage'],
-  'printer and office':['printer','printer office','printer and office','office'],
-  printer:['printer','printer office','printer and office','office'],
-  'cables and converters':['cables and converters','cables converter','cable','converter'],
-  cables:['cables and converters','cables converter','cable','converter']
- };
- if(['cables','cables and converters'].includes(key)&&/\b(casing|pc case|computer case|mouse|wired earphone|wired earphones|wired headphone|wired headphones|wired headset)\b/.test(' '+sub+' '+name+' '))return false;
- const allowed=aliases[key]||[key];
- if(allowed.includes(category))return true;
- const text=' '+sub+' '+name+' ';
- if(key==='printer'||key==='printer and office')return ['pos terminal','pos'].includes(category)||/\b(printer|scanner|projector|toner|ink cartridge|drum unit|pos terminal|barcode scanner|barcode printer|cash drawer|weight scale|inventory scanner|pos accessories|pos hardware accessories)\b/.test(text);
- if(key==='cables'||key==='cables and converters')return /\b(cable|converter|adapter|docking station|usb hub)\b/.test(text);
- return false;
-}
+const categoryRules = window.GalaxyCategoryRules;
+const normalizeCategoryText = categoryRules.normalizeCategoryText;
+function productSpeakerSubcategory(product){return categoryRules.productSpeakerSubcategory(product);}
+function productIsSpeaker(product){return categoryRules.productIsSpeaker(product);}
+function audioAccessoryCanonicalType(requested){return categoryRules.audioAccessoryCanonicalType(requested);}
+function productAudioAccessoryType(product){return categoryRules.productAudioAccessoryType(product);}
+function productMatchesAudioSubcategory(product,requested){return categoryRules.productMatchesAudioSubcategory(product,requested);}
+function productIsHeadphoneAccessory(product){return categoryRules.productIsHeadphoneAccessory(product);}
+function productIsPowerBank(product){return categoryRules.productIsPowerBank(product);}
+function productMatchesParentCategory(product,parent){return categoryRules.productMatchesParentCategory(product,parent);}
 function categoryDisplayName(){const value=activeSubcategory||activeCategoryLabel||activeCategoryTerms.join(' / ')||($('productCategoryFilter')?.value||'');return normalizeCategoryText(value)==='monitors'||normalizeCategoryText(value)==='monitor display'?'Monitor':value;}
 function productSpecMap(product){const out={};const data=product.specifications_data&&typeof product.specifications_data==='object'?product.specifications_data:{};Object.entries(data).forEach(([k,v])=>out[normalizeCategoryText(k)]=String(Array.isArray(v)?v.join(', '):v??''));String(product.specifications||'').split(/\\r?\\n/).forEach(line=>{const i=line.indexOf(':');if(i>0){const key=normalizeCategoryText(line.slice(0,i));if(!out[key])out[key]=line.slice(i+1).trim();}});return out;}
 function productMotherboardPlatform(product){
@@ -1327,9 +1258,7 @@ function refreshDesktopCategoryDropdowns(){
     wrapper.addEventListener('focusin',alignCategoryDropdown);
   });
 }
-const categoryBrandNames=new Set([
- 'blissbond','blisbond','hikvision','value top','valutop','dahua','casaing','intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','golden field','kingston','adata','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','dell','hp','lenovo','apple','microsoft','huawei','acer','razer','logitech','a4tech','rapoo','fantech','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','cp plus','uniview'
-].map(value=>normalizeCategoryText(value)));
+const categoryBrandNames = categoryRules.categoryBrandNames;
 function populateDynamicCategorySubmenus(){
   const list=$('categoryList');
   if(!list) return;
