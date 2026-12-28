@@ -166,7 +166,8 @@
           // Processor and Monitor have intentionally curated options on Home.
           if (normalize(type) === 'processor') brands = ['AMD','Intel'];
           if (normalize(type) === 'monitor') brands = uniqueSorted([...brands,'Samsung','LG','Dell','HP','ASUS','Acer','MSI','AOC','ViewSonic','BenQ','Philips','Gigabyte','Value-Top','Hikvision','Dahua','Aptech']);
-          if (!brands.length) return;
+          // Clear static seed brands even when the published catalogue has none.
+          // Keeping stale seed links here was the main source of Home/Product mismatch.
           brandMenu.replaceChildren();
           brands.forEach(brand => {
             if (normalize(type) === 'motherboard') {
@@ -204,9 +205,6 @@
       }
 
       const values = new Map();
-      submenu.querySelectorAll(':scope > a').forEach(a => {
-        const value = a.textContent.trim(); if (value) values.set(normalize(value), value);
-      });
       const parentKey = words(parent);
       const allowedValue = value => {
         const valueKey = words(value);
@@ -217,6 +215,10 @@
         if (['power','power and ups','power ups'].includes(parentKey)) return !['power bank','powerbank','portable charger','power supply','blissbond','blisbond'].includes(valueKey);
         return true;
       };
+      submenu.querySelectorAll(':scope > a').forEach(a => {
+        const value = a.textContent.trim();
+        if (value && allowedValue(value)) values.set(normalize(value), value);
+      });
       products.forEach(product => {
         if (['tv sound','tv and sound'].includes(parentKey)) {
           if (!speakerType(product)) return;
