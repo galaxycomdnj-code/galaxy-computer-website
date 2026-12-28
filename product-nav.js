@@ -113,7 +113,22 @@ const brandNames = categoryRules.categoryBrandNames;
       const parent = getGroupName(group);
       const submenu = group.querySelector(':scope > .category-submenu');
       if (!parent || !submenu) return;
-      const nestedGroups = [...submenu.querySelectorAll(':scope > .category-nested-group')];
+      let nestedGroups = [...submenu.querySelectorAll(':scope > .category-nested-group')];
+      if (normalize(parent) === 'homeappliances' && !nestedGroups.length) {
+        const applianceProducts = products.filter(product => {
+          const category = categoryRules.normalizeCategoryText(product.category);
+          return ['home appliances','home appliance','appliances'].includes(category) || matchesParent(product, parent);
+        });
+        const types = uniqueSorted(applianceProducts.map(product => String(product.subcategory || '').trim()).filter(Boolean));
+        types.forEach(type => {
+          const nested = document.createElement('div'); nested.className = 'category-nested-group';
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'category-item category-nested-item';
+          button.append(document.createTextNode(type)); const plus = document.createElement('span'); plus.textContent = '+';
+          button.append(plus); const brandMenu = document.createElement('div'); brandMenu.className = 'category-submenu category-nested-submenu';
+          nested.append(button, brandMenu); submenu.append(nested);
+        });
+        nestedGroups = [...submenu.querySelectorAll(':scope > .category-nested-group')];
+      }
       if (nestedGroups.length) {
         nestedGroups.forEach(nested => {
           const type = getTypeName(nested);
