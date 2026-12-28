@@ -9,10 +9,12 @@ function productIsPowerDevice(product){
 function productIsMonitor(product){
  const category=normalizeCategoryText(product.category);
  const sub=normalizeCategoryText(product.subcategory);
- const name=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
+ const name=normalizeCategoryText(product.name);
  if(['ips','ups','power','power and ups','power ups'].includes(category))return false;
- if(['monitor','monitors'].includes(category))return true;
- return ['monitor','monitors'].includes(sub)||/\b(monitor|monitors|display|displays)\b/.test(name);
+ if(['monitor','monitors'].includes(category)||['monitor','monitors'].includes(sub))return true;
+ // A cable/converter mentioning a monitor in its compatibility text is not a monitor.
+ if(/\b(cable|converter|adapter|docking station)\b/.test(name))return false;
+ return /\b(monitor|monitors|display|displays)\b/.test(name);
 }
 function productSpeakerSubcategory(product){
  const category=normalizeCategoryText(product.category),sub=normalizeCategoryText(product.subcategory);
