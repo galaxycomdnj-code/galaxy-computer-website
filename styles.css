@@ -4153,3 +4153,12 @@ body.category-filters-hidden .catalog-layout{
     right: 0 !important;
   }
 }
+
+
+/* Hide a selected brand flyout until the pointer leaves the subcategory row. */
+@media (min-width: 761px) {
+  .site-header .nav-category-nested.brand-selection-made > .nav-category-brand-dropdown,
+  .product-page .site-header .nav-category-nested.brand-selection-made > .nav-category-brand-dropdown {
+    display: none !important;
+  }
+}
