@@ -36,27 +36,41 @@
   const isSpeakerType = value => ['bluetoothspeaker','portablespeaker','soundbar','subwoofer','hometheater'].includes(normalize(value));
   const isPowerBankProduct = product => categoryRules.productIsPowerBank(product);
   const matchesParent = (product, parent) => categoryRules.productMatchesParentCategory(product, parent);
+  // Exact equivalent of Home Page refreshDesktopCategoryDropdowns() brand filtering.
   const matchesSubcategory = (product, type, parent) => {
-    const key = normalize(type);
-    const parentKey = normalize(parent);
-    // TV & Sound products can be stored under Gadget, while their visible
-    // subcategory is canonicalized from both subcategory and product name.
-    // Match those canonical speaker types first, including generic Speaker labels.
-    if (['tv','tvsound','tvandsound'].includes(parentKey)) {
-      const detectedSpeakerType = normalize(speakerType(product));
-      if (!detectedSpeakerType) return false;
-      if (['speaker','speakers'].includes(key)) return true;
-      if (isSpeakerType(type)) return detectedSpeakerType === key;
-    }
-    if (key === 'tv' || key === 'monitor') return normalize(product.subcategory) === key;
-    if (isSpeakerType(type)) return normalize(speakerType(product)) === key;
-    const audioKey = Object.keys(audioAliases).find(k => audioAliases[k].some(alias => normalize(alias) === key));
-    if (audioKey) return audioType(product) === audioKey;
-    const aliases = subAliases[key] || [key];
-    const actual = normalize(product.subcategory);
-    if (aliases.includes(actual)) return true;
-    const searchable = [product.name, product.description, product.subcategory].filter(Boolean).join(' ');
-    return aliases.some(alias => hasPhrase(searchable, alias));
+    const normalizeHome = categoryRules.normalizeCategoryText;
+    const typeKey = normalizeHome(type);
+    const parentKey = normalizeHome(parent);
+    const parentAliasesHome = {
+      networking:['networking','network'],
+      'printer and office':['printer and office','printer office','printer'],
+      'power and ups':['power and ups','power ups','power'],
+      gaming:['gaming'],
+      'cctv and security':['cctv and security','cctv security','cctv'],
+      'cables and converters':['cables and converters','cables converter','cables'],
+      'tv and sound':['tv and sound','tv sound','tv'],
+      gadget:['gadget']
+    };
+    const acceptedParents = parentAliasesHome[parentKey] || [parentKey];
+    const categoryKey = normalizeHome(product.category);
+    const parentMatch = categoryRules.productMatchesParentCategory(product,parent) || acceptedParents.includes(categoryKey);
+    if (!parentMatch) return false;
+    const subAliases = {
+      'smart watch':['smart watch','smartwatch','watch'],
+      headphone:['headphone','headphones','headset'],
+      earphone:['earphone','earphones'],
+      earbuds:['earbuds','earbud','airpods','airpod']
+    };
+    const acceptedSubs = subAliases[typeKey] || [typeKey];
+    const speakerFilters = ['bluetooth speaker','portable speaker','subwoofer','soundbar','home theater'];
+    const actualSub = normalizeHome(product.subcategory);
+    const nameKey = normalizeHome([product.name,product.description].filter(Boolean).join(' '));
+    const subMatch = speakerFilters.includes(typeKey)
+      ? categoryRules.productIsSpeaker(product) && normalizeHome(categoryRules.productSpeakerSubcategory(product)) === typeKey
+      : categoryRules.audioAccessoryCanonicalType(typeKey)
+        ? categoryRules.productMatchesAudioSubcategory(product,typeKey)
+        : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => (' '+nameKey+' ').includes(' '+sub+' '));
+    return subMatch && Boolean(String(product.brand || '').trim());
   };
   const cleanBrand = brand => String(brand || '').trim() &&
     !['blisbond','blissbond'].includes(normalize(brand));
@@ -104,7 +118,18 @@ const brandNames = categoryRules.categoryBrandNames;
           const type = getTypeName(nested);
           const brandMenu = nested.querySelector(':scope > .category-submenu');
           if (!type || !brandMenu || normalize(type) === 'laptopaccessories') return;
-          const matching = products.filter(product => matchesParent(product, parent) && matchesSubcategory(product, type, parent));
+          // Match Home Page's nested brand rules exactly:
+          // Processor is curated; Monitor includes its curated brand list;
+          // all other nested subcategories use exact published subcategory matching.
+          const typeKey = categoryRules.normalizeCategoryText(type);
+          const matching = products.filter(product => {
+            if (!matchesParent(product, parent)) return false;
+            if (typeKey === 'monitor') {
+              return ['monitor','monitors'].includes(categoryRules.normalizeCategoryText(product.category)) ||
+                ['monitor','monitors'].includes(categoryRules.normalizeCategoryText(product.subcategory));
+            }
+            return categoryRules.normalizeCategoryText(product.subcategory) === typeKey;
+          });
           let brands = uniqueSorted(matching.filter(p => cleanBrand(p.brand)).map(p => String(p.brand).trim()));
           // Processor and Monitor have intentionally curated options on Home.
           if (normalize(type) === 'processor') brands = ['AMD','Intel'];
