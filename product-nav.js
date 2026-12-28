@@ -205,7 +205,13 @@
               const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type, name);
               a.textContent = name; brands.append(a);
             });
-            if (brands.childElementCount) nested.append(brands);
+            if (brands.childElementCount) {
+              const all = document.createElement('a');
+              all.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type);
+              all.textContent = 'All ' + type;
+              brands.prepend(all);
+              nested.append(brands);
+            }
           }
           dropdown.append(nested);
         } else {
@@ -225,6 +231,10 @@
           option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value); option.textContent = value + '  ›';
           const brandMenu = document.createElement('div'); brandMenu.className = 'nav-category-brand-dropdown';
           brandMenu.setAttribute('aria-label', value + ' brands');
+          const all = document.createElement('a');
+          all.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value);
+          all.textContent = 'All ' + value;
+          brandMenu.append(all);
           brands.forEach(brand => {
             const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), value, brand);
             a.textContent = brand; brandMenu.append(a);
@@ -234,7 +244,29 @@
         }
       });
       dropdown.classList.toggle('has-many-items', dropdown.children.length >= 8);
-      dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => brands.classList.toggle('has-many-brands', brands.querySelectorAll(':scope > a').length >= 8));
+      dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => {
+        brands.classList.toggle('has-many-brands', brands.querySelectorAll(':scope > a').length >= 8);
+      });
+      // Brand flyouts must work on click as well as hover (touchscreens and trackpads).
+      dropdown.querySelectorAll('.nav-category-nested').forEach(nested => {
+        const flyout = nested.querySelector(':scope > .nav-category-brand-dropdown');
+        const trigger = nested.querySelector(':scope > .nav-category-type-link');
+        if (!flyout || !trigger) return;
+        trigger.setAttribute('aria-haspopup', 'true');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.addEventListener('click', event => {
+          event.preventDefault();
+          const open = !nested.classList.contains('is-open');
+          dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other => {
+            if (other !== nested) {
+              other.classList.remove('is-open');
+              other.querySelector(':scope > .nav-category-type-link')?.setAttribute('aria-expanded', 'false');
+            }
+          });
+          nested.classList.toggle('is-open', open);
+          trigger.setAttribute('aria-expanded', String(open));
+        });
+      });
       wrapper.append(dropdown);
       link.addEventListener('click', event => {
         event.preventDefault();
