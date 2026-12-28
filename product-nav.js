@@ -170,7 +170,7 @@
             ? speakerSubcategory(product) === typeKey
             : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => (' ' + searchable + ' ').includes(' ' + sub + ' '));
           return parentMatch && subMatch && String(product.brand || '').trim() && !['blisbond','blissbond'].includes(normalize(product.brand));
-        }).map(product => String(product.brand).trim())].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
+        }).map(product => String(product.brand).trim()))].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
         if (!brands.length) return;
         const nested = document.createElement('div');
         nested.className = 'nav-category-nested nav-category-dynamic-brands';
