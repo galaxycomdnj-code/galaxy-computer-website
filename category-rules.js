@@ -35,9 +35,23 @@ function productIsPowerBank(product){
  const text=' '+normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
  return /\b(power bank|powerbank|portable charger)\b/.test(text);
 }
+function productMatchesHomeApplianceSubcategory(product,requested){
+ const key=normalizeCategoryText(requested);if(!key)return false;
+ const category=normalizeCategoryText(product.category||''),sub=normalizeCategoryText(product.subcategory||'');
+ const name=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
+ const aliases={'electric kettle':['kettle','electric kettle'],'microwave oven':['microwave','microwave oven','micro oven'],'blender and juicer':['blender','juicer'],'water heater geyser':['water heater','geyser'],'coffee machine':['coffee machine','coffee maker'],'wet and dry vacuum cleaner':['wet dry vacuum','wet and dry vacuum'],'floor cleaning machine':['floor cleaning machine','floor cleaner'],'commercial vacuum cleaner':['commercial vacuum'],'paper shredder':['paper shredder','shredder'],'laminating machine':['laminator','laminating machine'],'binding machine':['binding machine','binding'],'attendance machine':['attendance machine','time attendance'],'currency counting machine':['currency counting machine','money counting machine','note counting machine'],'document scanner':['document scanner','scanner']};
+ const terms=aliases[key]||[key];
+ return category===key||sub===key||terms.some(term=>{const normalized=normalizeCategoryText(term);return normalized&&(' '+name+' ').includes(' '+normalized+' ');});
+}
 function productMatchesParentCategory(product,parent){
  const key=normalizeCategoryText(parent);if(!key)return true;
  const category=normalizeCategoryText(product.category||'');
+ if(key==='home appliances'||key==='home appliance'){
+  const applianceCategories=new Set(['home appliances','home appliance','home equipment','office equipment','appliances','kettle','electric kettle','micro oven','microwave oven','refrigeration','cooling and heating','water appliances','cleaning appliances','personal and household appliances','office environment','office pantry appliances','office cleaning','office utility appliances']);
+  const applianceTerms=/\\b(rice cooker|blender|juicer|kettle|toaster|microwave|micro oven|air fryer|induction cooker|sandwich maker|coffee maker|coffee machine|ceiling fan|table fan|stand fan|wall fan|air cooler|room heater|air conditioner|water purifier|water dispenser|water pump|geyser|vacuum cleaner|washing machine|steam cleaner|floor cleaner|electric iron|hair dryer|hair straightener|sewing machine|electric shaver|refrigerator|deep freezer|mini fridge|air purifier|dehumidifier|air curtain|exhaust fan|water boiler|water cooler|paper shredder|laminating machine|binding machine|attendance machine|currency counting machine|document scanner|hand dryer)\\b/;
+  const identity=normalizeCategoryText([product.category,product.subcategory,product.name,product.description].filter(Boolean).join(' '));
+  return applianceCategories.has(category)||applianceTerms.test(identity);
+ }
  const sub=normalizeCategoryText(product.subcategory||'');
  const name=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
  const isSpeaker=productIsSpeaker(product);
@@ -92,6 +106,7 @@ function productMatchesParentCategory(product,parent){
     productIsHeadphoneAccessory,
     productIsPowerBank,
     productMatchesParentCategory,
+    productMatchesHomeApplianceSubcategory,
     categoryBrandNames
   });
 })();
