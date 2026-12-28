@@ -532,7 +532,9 @@ function categoryBaseProducts(){
     sub=productIsSpeaker(p)&&normalizeCategoryText(productSpeakerSubcategory(p))===subKey;
    }else{
     const searchableName=' '+normalizeCategoryText([p.name,p.description].filter(Boolean).join(' '))+' ';
-    sub=allowedSubs.includes(actualSub)||allowedSubs.some(term=>searchableName.includes(' '+term+' '));
+    sub=normalizeCategoryText(activeCategoryParent)==='home appliances'
+     ? productMatchesHomeApplianceSubcategory(p,activeSubcategory)
+     : (allowedSubs.includes(actualSub)||allowedSubs.some(term=>searchableName.includes(' '+term+' ')));
    }
   }
   const classification=normalizeCategoryText([p.category,p.subcategory,p.name,p.description].filter(Boolean).join(' '));
@@ -789,7 +791,9 @@ function filterProducts(term) {
       else if(ramLaptopFilter)matchesSubcategory=productType==='ram'&&!isDesktopRamProduct(product);
       else if(isAudioAccessoryFilter)matchesSubcategory=productMatchesAudioSubcategory(product,normalizedFilter);
       else if(speakerFilters.includes(normalizedFilter))matchesSubcategory=productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter;
-      else matchesSubcategory=allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' '));
+      else matchesSubcategory=normalizeCategoryText(activeCategoryParent)==='home appliances'
+        ? productMatchesHomeApplianceSubcategory(product,activeSubcategory)
+        : (allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' ')));
      }
      const brandSearchable = normalizeCategoryText([product.brand, product.name].filter(Boolean).join(' '));
     const normalizedBrand = normalizeCategoryText(activeBrandTerm);
@@ -1267,7 +1271,14 @@ function populateDynamicCategorySubmenus(){
     const label=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
     return [normalizeCategoryText(label),group];
   }));
-  const hiddenLegacyCategories=new Set(['ram','storage','pos terminal','pos']);
+  const hiddenLegacyCategories=new Set(['ram','storage','pos terminal','pos','home equipment','office equipment','kettle','electric kettle','micro oven','microwave oven','home appliances','home appliance','appliances','refrigeration','cooling and heating','water appliances','cleaning appliances','personal and household appliances','office environment','office pantry appliances','office cleaning','office utility appliances']);
+  const homeGroup=groupByKey.get('home appliances');
+  if(homeGroup){
+    const homeMenu=homeGroup.querySelector(':scope > .category-submenu');
+    homeMenu?.querySelectorAll(':scope > .category-nested-group').forEach(node=>node.remove());
+  }
+  groupByKey.get('office equipment')?.remove();
+  groupByKey.delete('office equipment');
   [...new Set(allProductsCache.map(product=>String(product.category||'').trim()).filter(Boolean))]
     .sort((a,b)=>a.localeCompare(b)).forEach(label=>{
       const key=normalizeCategoryText(label);
@@ -1314,9 +1325,11 @@ function populateDynamicCategorySubmenus(){
         let brands=isProcessor?['Intel','AMD']:[...new Set(allProductsCache
           .filter(product=>
             productMatchesParentCategory(product,group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||key) &&
-            (isMonitorType
-              ? (['monitor','monitors'].includes(normalizeCategoryText(product.category))||['monitor','monitors'].includes(normalizeCategoryText(product.subcategory)))
-              : normalizeCategoryText(product.subcategory)===normalizeCategoryText(type)) &&
+            (key==='home appliances'
+              ? productMatchesHomeApplianceSubcategory(product,type)
+              : (isMonitorType
+                ? (['monitor','monitors'].includes(normalizeCategoryText(product.category))||['monitor','monitors'].includes(normalizeCategoryText(product.subcategory)))
+                : normalizeCategoryText(product.subcategory)===normalizeCategoryText(type))) &&
             String(product.brand||'').trim()
           )
           .map(product=>String(product.brand).trim())
