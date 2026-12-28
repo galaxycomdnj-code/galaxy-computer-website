@@ -495,6 +495,7 @@ function productMatchesAudioSubcategory(product,requested){return categoryRules.
 function productIsHeadphoneAccessory(product){return categoryRules.productIsHeadphoneAccessory(product);}
 function productIsPowerBank(product){return categoryRules.productIsPowerBank(product);}
 function productMatchesParentCategory(product,parent){return categoryRules.productMatchesParentCategory(product,parent);}
+function productMatchesHomeApplianceSubcategory(product,requested){return categoryRules.productMatchesHomeApplianceSubcategory(product,requested);}
 function categoryDisplayName(){const value=activeSubcategory||activeCategoryLabel||activeCategoryTerms.join(' / ')||($('productCategoryFilter')?.value||'');return normalizeCategoryText(value)==='monitors'||normalizeCategoryText(value)==='monitor display'?'Monitor':value;}
 function productSpecMap(product){const out={};const data=product.specifications_data&&typeof product.specifications_data==='object'?product.specifications_data:{};Object.entries(data).forEach(([k,v])=>out[normalizeCategoryText(k)]=String(Array.isArray(v)?v.join(', '):v??''));String(product.specifications||'').split(/\\r?\\n/).forEach(line=>{const i=line.indexOf(':');if(i>0){const key=normalizeCategoryText(line.slice(0,i));if(!out[key])out[key]=line.slice(i+1).trim();}});return out;}
 function productMotherboardPlatform(product){
