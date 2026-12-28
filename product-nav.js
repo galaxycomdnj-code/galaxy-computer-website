@@ -53,6 +53,9 @@
     return '';
   };
   const isSpeakerType = value => ['bluetoothspeaker','portablespeaker','soundbar','subwoofer','hometheater'].includes(normalize(value));
+  const isPowerBankProduct = product => /\\b(power bank|powerbank|portable charger)\\b/.test(
+    ' ' + words([product.subcategory, product.name, product.description].filter(Boolean).join(' ')) + ' '
+  );
   // Keep the Product Page parent matching rules identical to script.js on Home.
   const matchesParent = (product, parent) => {
     const key = words(parent);
@@ -75,11 +78,10 @@
     if (key === 'gaming') return category === 'gaming' || isGamingHeadset;
     if (key === 'components') return category === 'components' || isCasing || ['ram','storage'].includes(category);
     if (['power','power and ups','power ups'].includes(key)) return !isPowerBank && !isCasing && !isBlissbond &&
-      ['power','power and ups','power ups'].includes(category) || (!isPowerBank && !isCasing && !isBlissbond && /\\b(ups|ips|power supply|voltage stabilizer|avr)\\b/.test(combined));
+      (['power','power and ups','power ups'].includes(category) || /\\b(ups|ips|power supply|voltage stabilizer|avr)\\b/.test(combined));
     if (key === 'accessories') return (['accessories','accessory'].includes(category) || sub === 'accessories') && !isCable &&
       !/\\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\\b/.test(combined);
-    if (['phone and tab','phone tab','phone & tab'].includes(key)) return
-      ['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab'].includes(category) ||
+    if (['phone and tab','phone tab'].includes(key)) return ['phone','phones','mobile','mobile phone','smartphone','tablet','tab','phone and tab','phone tab'].includes(category) ||
       /\\b(used phone|pre owned phone|pre-owned phone|new phone|feature phone|smartphone|tablet)\\b/.test(combined);
     if (key === 'laptop') return ['laptop','notebook'].includes(category) ||
       /\\b(laptop bag|laptop charger|laptop battery|laptop keyboard|laptop display|laptop stand|laptop speaker|laptop cooler|cooling pad)\\b/.test(combined);
@@ -229,7 +231,7 @@
         if (!matchesParent(product, parent)) return;
         const value = String(product.subcategory || '').trim();
         if (value && allowedValue(value) && !values.has(normalize(value))) values.set(normalize(value), value);
-        if (parentKey === 'gadget' && isPowerBank(product) && !values.has('powerbank')) values.set('powerbank','Power Bank');
+        if (parentKey === 'gadget' && isPowerBankProduct(product) && !values.has('powerbank')) values.set('powerbank','Power Bank');
       });
       submenu.replaceChildren();
       [...values.values()].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'})).forEach(value => {
