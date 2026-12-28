@@ -1291,7 +1291,7 @@ function populateDynamicCategorySubmenus(){
     const label=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
     return [normalizeCategoryText(label),group];
   }));
-  const hiddenLegacyCategories=new Set(['ram','storage','pos terminal','pos','home equipment','office equipment','kettle','electric kettle','micro oven','microwave oven','home appliances','home appliance','appliances','refrigeration','cooling and heating','water appliances','cleaning appliances','personal and household appliances','office environment','office pantry appliances','office cleaning','office utility appliances']);
+  const hiddenLegacyCategories=new Set(['ram','storage','pos terminal','pos','home equipment','office equipment','kettle','electric kettle','micro oven','microwave oven','home appliances','home appliance','appliances','refrigeration','cooling and heating','water appliances','cleaning appliances','personal and household appliances','office environment','office pantry appliances','office cleaning','office utility appliances','ips','ups']);
   const homeGroup=groupByKey.get('home appliances');
   if(homeGroup){
     // Every appliance section and item is a child of Home Appliances, never a top-level category.
@@ -1353,7 +1353,7 @@ function populateDynamicCategorySubmenus(){
             (key==='home appliances'
               ? productMatchesHomeApplianceSubcategory(product,type)
               : (isMonitorType
-                ? (['monitor','monitors'].includes(normalizeCategoryText(product.category))||['monitor','monitors'].includes(normalizeCategoryText(product.subcategory)))
+                ? categoryRules.productIsMonitor(product)
                 : normalizeCategoryText(product.subcategory)===normalizeCategoryText(type))) &&
             String(product.brand||'').trim()
           )
