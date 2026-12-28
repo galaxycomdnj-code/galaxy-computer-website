@@ -4244,32 +4244,36 @@ body.category-filters-hidden .catalog-layout{
 }
 
 
-/* Homepage product density: five cards on standard desktop, six on wide screens.
-   Apply to every homepage collection grid; keep category landing grids unchanged. */
-@media (min-width: 1051px) {
-  body:not(.category-page-mode) .products-section #productGrid,
-  body:not(.category-page-mode) .products-section #featuredProductsGrid,
-  body:not(.category-page-mode) .products-section #latestProductsGrid,
-  body:not(.category-page-mode) .products-section #flashSaleProductsGrid {
+/* Desktop product density: five cards on standard screens, six on wide screens.
+   ID-specific selectors override the legacy four-column #productGrid rule. */
+@media (min-width: 1051px) and (max-width: 1599px) {
+  body:not(.category-page-mode) #productGrid,
+  body:not(.category-page-mode) #featuredProductsGrid,
+  body:not(.category-page-mode) #latestProductsGrid,
+  body:not(.category-page-mode) #flashSaleProductsGrid {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
-}
-@media (min-width: 1600px) {
-  body:not(.category-page-mode) .products-section #productGrid,
-  body:not(.category-page-mode) .products-section #featuredProductsGrid,
-  body:not(.category-page-mode) .products-section #latestProductsGrid,
-  body:not(.category-page-mode) .products-section #flashSaleProductsGrid {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  body:not(.category-page-mode) .featured-products-section #featuredProductsGrid,
+  body:not(.category-page-mode) .flash-sale-section #flashSaleProductsGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
-}
-
-/* Category landing product density: match homepage desktop density. */
-@media (min-width: 1051px) {
+  body.category-page-mode #productGrid,
   body.category-page-mode .catalog-layout.has-category-context > .catalog-results > .product-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
 }
 @media (min-width: 1600px) {
+  body:not(.category-page-mode) #productGrid,
+  body:not(.category-page-mode) #featuredProductsGrid,
+  body:not(.category-page-mode) #latestProductsGrid,
+  body:not(.category-page-mode) #flashSaleProductsGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+  body:not(.category-page-mode) .featured-products-section #featuredProductsGrid,
+  body:not(.category-page-mode) .flash-sale-section #flashSaleProductsGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+  body.category-page-mode #productGrid,
   body.category-page-mode .catalog-layout.has-category-context > .catalog-results > .product-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
