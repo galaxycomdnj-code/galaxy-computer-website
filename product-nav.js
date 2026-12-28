@@ -69,7 +69,7 @@
       ? categoryRules.productIsSpeaker(product) && normalizeHome(categoryRules.productSpeakerSubcategory(product)) === typeKey
       : categoryRules.audioAccessoryCanonicalType(typeKey)
         ? categoryRules.productMatchesAudioSubcategory(product,typeKey)
-        : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => (' '+nameKey+' ').includes(' '+sub+' '));
+        : acceptedSubs.includes(actualSub);
     return subMatch && Boolean(String(product.brand || '').trim());
   };
   const cleanBrand = brand => String(brand || '').trim() &&
