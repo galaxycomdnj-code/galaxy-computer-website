@@ -1467,40 +1467,6 @@ document.addEventListener('keydown', event => {
     }
   }
 });
-/* Turn the ten Home Appliances section headings into expandable subcategory groups. */
-if (categoryDrawer) {
-  const homeAppliancesGroup = [...categoryDrawer.querySelectorAll('.category-group')].find(group =>
-    normalizeCategoryText(group.querySelector(':scope > .category-item')?.textContent || '') === 'home appliances'
-  );
-  const homeAppliancesMenu = homeAppliancesGroup?.querySelector(':scope > .category-submenu');
-  if (homeAppliancesMenu && !homeAppliancesMenu.querySelector('.category-section-group')) {
-    const originalChildren = [...homeAppliancesMenu.children];
-    let activeSection = null;
-    originalChildren.forEach(child => {
-      if (child.classList.contains('category-section-label')) {
-        const label = child.querySelector('strong')?.textContent?.trim() || child.textContent.trim();
-        const section = document.createElement('div');
-        section.className = 'category-section-group';
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'category-item category-section-toggle';
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.append(document.createTextNode(label));
-        const symbol = document.createElement('span');
-        symbol.textContent = '+';
-        toggle.append(symbol);
-        const items = document.createElement('div');
-        items.className = 'category-submenu category-section-submenu';
-        section.append(toggle, items);
-        homeAppliancesMenu.append(section);
-        activeSection = items;
-        child.remove();
-      } else if (child.classList.contains('home-appliance-subcategory-group') && activeSection) {
-        activeSection.append(child);
-      }
-    });
-  }
-}
 categoryDrawer?.addEventListener('click',event=>{
   const button=event.target.closest('.category-item');
   if(button&&categoryDrawer.contains(button)){
