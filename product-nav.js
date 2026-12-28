@@ -82,11 +82,12 @@
     const button = group.querySelector(':scope > .category-item');
     return (button?.childNodes[0]?.textContent || button?.textContent || '').replace(/[+−›]/g,'').trim();
   };
-  const makeAnchor = (label, category, subcategory, brand) => {
+  const makeAnchor = (label, category, subcategory, brand, platform) => {
     const query = new URLSearchParams();
     if (category) query.set('category', category);
     if (subcategory) query.set('subcategory', subcategory);
     if (brand) query.set('brand', brand);
+    if (platform) query.set('platform', platform);
     return 'index.html?' + query.toString() + '#products';
   };
 
@@ -226,17 +227,34 @@ const brandNames = categoryRules.categoryBrandNames;
           const type = getTypeName(item); if (!type) return;
           const nested = document.createElement('div'); nested.className = 'nav-category-nested';
           const option = document.createElement('a'); option.className = 'nav-category-type-link';
-          option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type); option.textContent = type + '  ›';
+          option.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type); option.textContent = type;
           nested.append(option);
           const sourceBrands = item.querySelector(':scope > .category-submenu');
           if (sourceBrands) {
             const brands = document.createElement('div'); brands.className = 'nav-category-brand-dropdown';
             brands.setAttribute('aria-label', type + ' brands');
-            [...sourceBrands.querySelectorAll(':scope > a')].forEach(sourceBrand => {
-              const name = sourceBrand.textContent.trim(); if (!name) return;
-              const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type, name);
-              a.textContent = name; brands.append(a);
-            });
+            if (normalize(type) === 'motherboard') {
+              ['Intel','AMD'].forEach(platform => {
+                const group = document.createElement('div'); group.className = 'nav-category-platform-group';
+                const heading = document.createElement('strong'); heading.textContent = platform; group.append(heading);
+                const list = document.createElement('div'); list.className = 'nav-category-platform-brands';
+                [...sourceBrands.querySelectorAll('.category-brand-platform-group')].forEach(entry => {
+                  const name = entry.querySelector('.category-brand-platform-title')?.textContent.trim();
+                  const hasPlatform = [...entry.querySelectorAll('a[data-platform]')].some(a => a.dataset.platform === platform);
+                  if (!name || !hasPlatform) return;
+                  const a = document.createElement('a');
+                  a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type, name, platform);
+                  a.textContent = name; list.append(a);
+                });
+                if (list.childElementCount) { group.append(list); brands.append(group); }
+              });
+            } else {
+              [...sourceBrands.querySelectorAll(':scope > a')].forEach(sourceBrand => {
+                const name = sourceBrand.textContent.trim(); if (!name) return;
+                const a = document.createElement('a'); a.href = makeAnchor(link.textContent.trim(), link.textContent.trim(), type, name);
+                a.textContent = name; brands.append(a);
+              });
+            }
             if (brands.childElementCount) nested.append(brands);
           }
           dropdown.append(nested);
