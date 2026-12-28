@@ -553,7 +553,9 @@ function categoryBaseProducts(){
      : (allowedSubs.includes(actualSub)||allowedSubs.some(term=>searchableName.includes(' '+term+' ')));
    }
   }
-  const classification=normalizeCategoryText([p.category,p.subcategory,p.name,p.description].filter(Boolean).join(' '));
+  // Category selection uses product identity, not description/compatibility text.
+  // This prevents monitors mentioning HDMI cables from leaking into the HDMI Cable category.
+  const classification=normalizeCategoryText([p.category,p.subcategory,p.name].filter(Boolean).join(' '));
   const match=!activeCategoryTerms.length||activeCategoryTerms.some(w=>{
    const t=normalizeCategoryText(w);
    return t&&(' '+classification+' ').includes(' '+t+' ');
