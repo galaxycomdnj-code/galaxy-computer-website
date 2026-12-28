@@ -2,9 +2,13 @@
 (() => {
   const normalizeCategoryText = value => String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 function productSpeakerSubcategory(product){
- const sub=normalizeCategoryText(product.subcategory), name=normalizeCategoryText(product.name);
- const identity=' '+sub+' '+name+' ';
+ const category=normalizeCategoryText(product.category),sub=normalizeCategoryText(product.subcategory);
+ const name=normalizeCategoryText(product.name),description=normalizeCategoryText(product.description);
+ const identity=' '+sub+' '+name+' '+description+' ';
+ // Keep audio accessories, monitors/displays and IPS/UPS products out of TV & Sound.
  if(/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(identity))return '';
+ if(['monitor','monitors','display','ips','ups','power','power and ups','power ups'].includes(category))return '';
+ if(/\b(ips display|ips monitor|monitor display|computer monitor|led monitor|lcd monitor)\b/.test(identity))return '';
  if(/\b(home theater|home theatre)\b/.test(identity))return 'Home Theater';
  if(/\bsoundbar\b/.test(identity))return 'Soundbar';
  if(/\bsubwoofer\b/.test(identity))return 'Subwoofer';
