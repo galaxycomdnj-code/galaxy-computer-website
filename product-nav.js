@@ -119,82 +119,87 @@
 
 
   // Populate brand flyouts for simple subcategories from the published catalogue.
-  const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR';
-  fetch(SUPABASE_URL + '/rest/v1/products?select=category,subcategory,brand,name,description&is_published=eq.true&limit=5000', {
-    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-  }).then(response => response.ok ? response.json() : []).then(products => {
-    if (!Array.isArray(products)) return;
-    const parentAliases = {
-      networking:['networking','network'], printer:['printer','printeroffice','printerandoffice'],
-      power:['power','powerups','powerandups'], gaming:['gaming'],
-      cctv:['cctv','cctvsecurity','cctvandsecurity'], cables:['cables','cablesandconverters','cablesconverter'],
-      tv:['tv','tvsound','tvandsound'], gadget:['gadget']
-    };
-    const speakerTypes = ['bluetoothspeaker','portablespeaker','subwoofer','soundbar','hometheater'];
-    const speakerSubcategory = product => {
-      const sub = normalize(product.subcategory), name = normalize(product.name);
-      const identity = ' ' + sub + ' ' + name + ' ';
-      if (/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(identity)) return '';
-      if (/\b(home theater|home theatre)\b/.test(sub)) return 'hometheater';
-      if (/\bsoundbar\b/.test(sub)) return 'soundbar';
-      if (/\bsubwoofer\b/.test(sub)) return 'subwoofer';
-      if (/\bportable speaker\b/.test(sub) || (/\bportable\b/.test(name) && /\b(speaker|speakers)\b/.test(name))) return 'portablespeaker';
-      if (/\bbluetooth speaker\b/.test(sub) || /\b(speaker|speakers)\b/.test(identity)) return 'bluetoothspeaker';
-      return '';
-    };
-    const subAliases = {
-      'smart watch':['smart watch','smartwatch','watch'],
-      headphone:['headphone','headphones','headset'], earphone:['earphone','earphones'],
-      earbuds:['earbuds','earbud','airpods','airpod']
-    };
-    nav.querySelectorAll('.nav-category').forEach(wrapper => {
-      const link = wrapper.querySelector(':scope > a[data-nav-category]');
-      const dropdown = wrapper.querySelector(':scope > .nav-category-dropdown');
-      if (!link || !dropdown) return;
-      const parent = normalize(link.dataset.navCategory || link.textContent);
-      const acceptedParents = parentAliases[parent] || [parent];
-      [...dropdown.querySelectorAll(':scope > a')].forEach(option => {
-        const type = option.textContent.trim();
-        const typeKey = normalize(type);
-        const acceptedSubs = subAliases[typeKey] || [typeKey];
-        const brands = [...new Set(products.filter(product => {
-          const category = normalize(product.category);
-          const isTvSound = parent === 'tv';
-          const tvSoundProduct = isTvSound && category === 'gadget' && /speaker|soundbar|home theater|home theatre|subwoofer|microphone/.test(normalize([product.subcategory, product.name, product.description].join(' ')));
-          const parentMatch = acceptedParents.includes(category) || tvSoundProduct;
-          const actualSub = normalize(product.subcategory);
-          const searchable = normalize([product.name, product.description].filter(Boolean).join(' '));
-          const speakerCategory = speakerTypes.includes(typeKey);
-          const subMatch = speakerCategory
-            ? speakerSubcategory(product) === typeKey
-            : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => (' ' + searchable + ' ').includes(' ' + sub + ' '));
-          return parentMatch && subMatch && String(product.brand || '').trim() && !['blisbond','blissbond'].includes(normalize(product.brand));
-        }).map(product => String(product.brand).trim()))].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
-        if (!brands.length) return;
-        const nested = document.createElement('div');
-        nested.className = 'nav-category-nested nav-category-dynamic-brands';
-        const typeLink = document.createElement('a');
-        typeLink.className = 'nav-category-type-link';
-        typeLink.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '#products';
-        typeLink.textContent = type + '  ›';
-        const brandMenu = document.createElement('div');
-        brandMenu.className = 'nav-category-brand-dropdown';
-        brandMenu.setAttribute('aria-label', type + ' brands');
-        brands.forEach(brand => {
-          const anchor = document.createElement('a');
-          anchor.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '&brand=' + encodeURIComponent(brand) + '#products';
-          anchor.textContent = brand;
-          brandMenu.append(anchor);
+  (() => {
+    const nav = document.querySelector('#productPrimaryNav .nav-links');
+    if (!nav) return;
+    const normalize = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+    const SUPABASE_URL = 'https://wfuvzfiwnpbgbzzeygei.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_FMsWzO2LqaTzM8tem94M2w_i3HhnWHR';
+    fetch(SUPABASE_URL + '/rest/v1/products?select=category,subcategory,brand,name,description&is_published=eq.true&limit=5000', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    }).then(response => response.ok ? response.json() : []).then(products => {
+      if (!Array.isArray(products)) return;
+      const parentAliases = {
+        networking:['networking','network'], printer:['printer','printeroffice','printerandoffice'],
+        power:['power','powerups','powerandups'], gaming:['gaming'],
+        cctv:['cctv','cctvsecurity','cctvandsecurity'], cables:['cables','cablesandconverters','cablesconverter'],
+        tv:['tv','tvsound','tvandsound'], gadget:['gadget']
+      };
+      const speakerTypes = ['bluetoothspeaker','portablespeaker','subwoofer','soundbar','hometheater'];
+      const speakerSubcategory = product => {
+        const sub = normalize(product.subcategory), name = normalize(product.name);
+        const identity = ' ' + sub + ' ' + name + ' ';
+        if (/\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(identity)) return '';
+        if (/\b(home theater|home theatre)\b/.test(sub)) return 'hometheater';
+        if (/\bsoundbar\b/.test(sub)) return 'soundbar';
+        if (/\bsubwoofer\b/.test(sub)) return 'subwoofer';
+        if (/\bportable speaker\b/.test(sub) || (/\bportable\b/.test(name) && /\b(speaker|speakers)\b/.test(name))) return 'portablespeaker';
+        if (/\bbluetooth speaker\b/.test(sub) || /\b(speaker|speakers)\b/.test(identity)) return 'bluetoothspeaker';
+        return '';
+      };
+      const subAliases = {
+        'smart watch':['smart watch','smartwatch','watch'],
+        headphone:['headphone','headphones','headset'], earphone:['earphone','earphones'],
+        earbuds:['earbuds','earbud','airpods','airpod']
+      };
+      nav.querySelectorAll('.nav-category').forEach(wrapper => {
+        const link = wrapper.querySelector(':scope > a[data-nav-category]');
+        const dropdown = wrapper.querySelector(':scope > .nav-category-dropdown');
+        if (!link || !dropdown) return;
+        const parent = normalize(link.dataset.navCategory || link.textContent);
+        const acceptedParents = parentAliases[parent] || [parent];
+        [...dropdown.querySelectorAll(':scope > a')].forEach(option => {
+          const type = option.textContent.trim();
+          const typeKey = normalize(type);
+          const acceptedSubs = subAliases[typeKey] || [typeKey];
+          const brands = [...new Set(products.filter(product => {
+            const category = normalize(product.category);
+            const isTvSound = parent === 'tv';
+            const tvSoundProduct = isTvSound && category === 'gadget' && /speaker|soundbar|home theater|home theatre|subwoofer|microphone/.test(normalize([product.subcategory, product.name, product.description].join(' ')));
+            const parentMatch = acceptedParents.includes(category) || tvSoundProduct;
+            const actualSub = normalize(product.subcategory);
+            const searchable = normalize([product.name, product.description].filter(Boolean).join(' '));
+            const speakerCategory = speakerTypes.includes(typeKey);
+            const subMatch = speakerCategory
+              ? speakerSubcategory(product) === typeKey
+              : acceptedSubs.includes(actualSub) || acceptedSubs.some(sub => (' ' + searchable + ' ').includes(' ' + sub + ' '));
+            return parentMatch && subMatch && String(product.brand || '').trim() && !['blisbond','blissbond'].includes(normalize(product.brand));
+          }).map(product => String(product.brand).trim()))].sort((a,b) => a.localeCompare(b, undefined, {sensitivity:'base'}));
+          if (!brands.length) return;
+          const nested = document.createElement('div');
+          nested.className = 'nav-category-nested nav-category-dynamic-brands';
+          const typeLink = document.createElement('a');
+          typeLink.className = 'nav-category-type-link';
+          typeLink.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '#products';
+          typeLink.textContent = type + '  ›';
+          const brandMenu = document.createElement('div');
+          brandMenu.className = 'nav-category-brand-dropdown';
+          brandMenu.setAttribute('aria-label', type + ' brands');
+          brands.forEach(brand => {
+            const anchor = document.createElement('a');
+            anchor.href = 'index.html?category=' + encodeURIComponent(link.textContent.trim()) + '&subcategory=' + encodeURIComponent(type) + '&brand=' + encodeURIComponent(brand) + '#products';
+            anchor.textContent = brand;
+            brandMenu.append(anchor);
+          });
+          nested.append(typeLink, brandMenu);
+          option.replaceWith(nested);
         });
-        nested.append(typeLink, brandMenu);
-        option.replaceWith(nested);
+        dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => {
+          brands.classList.toggle('has-many-brands', brands.querySelectorAll(':scope > a').length >= 8);
+        });
       });
-      dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => {
-        brands.classList.toggle('has-many-brands', brands.querySelectorAll(':scope > a').length >= 8);
-      });
-    });
-  }).catch(error => console.warn('Category brand menus could not be loaded:', error));
+    }).catch(error => console.warn('Category brand menus could not be loaded:', error));
+  })();
 
 
 /* Product page mobile category drawer and menu controls. */
