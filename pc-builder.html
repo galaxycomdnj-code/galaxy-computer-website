@@ -27,13 +27,36 @@
 }
 .builder-category-source{display:none!important}
 .builder-group.builder-nav-highlight{outline:2px solid #ff8004;outline-offset:-2px;background:#fff8f0}
+
+/* PC Builder mobile category shortcut and drawer, matching the homepage search control. */
+.builder-mobile-category-icon{display:none}
+.builder-mobile-category-overlay{position:fixed;inset:0;background:#0008;opacity:0;visibility:hidden;z-index:1490;transition:.2s}
+.builder-mobile-category-overlay.active{opacity:1;visibility:visible}
+.builder-mobile-category-drawer{position:fixed;z-index:1500;top:0;left:0;width:min(360px,88vw);height:100dvh;background:#fff;color:#111;box-shadow:12px 0 40px #0002;transform:translateX(-105%);transition:transform .25s;padding:18px;overflow:auto}
+.builder-mobile-category-drawer.active{transform:translateX(0)}
+.builder-mobile-category-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-weight:800}
+.builder-mobile-category-head button{width:34px;height:34px;border:0;border-radius:8px;background:#f2f2f2;font-size:22px}
+.builder-mobile-category-search{width:100%;height:40px;border:1px solid #ddd;border-radius:8px;padding:0 12px;margin-bottom:12px}
+.builder-mobile-category-list{display:block!important;color:#111!important}
+.builder-mobile-category-list .category-item{width:100%;padding:12px 5px;border:0;border-bottom:1px solid #eee;background:#fff;color:#111;text-align:left;font-weight:700}
+.builder-mobile-category-list .category-submenu{display:none;padding-left:12px;background:#fafafa}
+.builder-mobile-category-list .builder-mobile-open>.category-submenu{display:block}
+.builder-mobile-category-list .category-submenu a{display:block;padding:10px 8px;color:#222;text-decoration:none;border-bottom:1px solid #eee}
+@media(max-width:760px){
+ .site-header .header-main .search-form{display:flex!important;align-items:stretch!important;flex:0 0 100%!important;width:100%!important;max-width:none!important;height:42px!important;margin:0 0 10px!important;background:#fff!important;border:1px solid #d7dce3!important;border-radius:9px!important;overflow:hidden!important}
+ .builder-mobile-category-icon{display:flex!important;flex:0 0 43px!important;width:43px!important;align-items:center!important;justify-content:center!important;padding:0!important;border:0!important;border-right:1px solid #e5e7eb!important;border-radius:0!important;background:#fff!important;color:#202936!important}
+ .builder-mobile-category-icon svg{display:block;width:19px;height:19px}
+ .site-header .search-form input{min-width:0!important;flex:1 1 auto!important;height:100%!important;padding:0 11px!important;background:#fff!important;color:#202936!important}
+ .site-header .search-form .search-submit{display:flex!important;flex:0 0 43px!important;width:43px!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#202936!important;border-left:1px solid #e5e7eb!important}
+}
+@media(min-width:761px){.builder-mobile-category-icon{display:none!important}}
 </style></head><body><header class="site-header">
     <div class="container header-main">
       <a class="brand home-page-logo-lockup" href="index.html#home" aria-label="Galaxy Computer home">
         <img class="brand-full-wordmark" src="galaxy-new-logo-dark.svg?v=20261129-dark-wordmark-1" alt="GALAXY COMPUTER &amp; TECHNOLOGY">
       </a>
       <form class="search-form" action="index.html" method="get" role="search">
-        
+        <button class="builder-mobile-category-icon" id="openBuilderCategoriesMobile" type="button" aria-label="Browse categories" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
         <input id="productSearch" type="search" name="q" placeholder="Search products..." aria-label="Search products">
         <button class="search-submit" type="submit" aria-label="Search">⌕</button>
       </form>
@@ -154,6 +177,47 @@ load();
 
 // Mirror the homepage hover menus inside PC Builder; category clicks stay on this page.
 (function(){
+ const mobileCategoryButton=document.getElementById('openBuilderCategoriesMobile');
+ const openMobileCategoryDrawer=()=>{
+  if(document.getElementById('builderMobileCategoryDrawer'))return;
+  const overlay=document.createElement('div');overlay.className='builder-mobile-category-overlay';overlay.id='builderMobileCategoryOverlay';
+  const drawer=document.createElement('aside');drawer.className='builder-mobile-category-drawer';drawer.id='builderMobileCategoryDrawer';drawer.setAttribute('aria-label','Product categories');drawer.setAttribute('aria-hidden','true');
+  drawer.innerHTML='<div class="builder-mobile-category-head"><strong>Product Categories</strong><button type="button" aria-label="Close categories">×</button></div><input class="builder-mobile-category-search" type="search" placeholder="Search categories..." aria-label="Search categories"><div class="builder-mobile-category-content"></div>';
+  const sourceList=source.cloneNode(true);sourceList.removeAttribute('id');sourceList.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));sourceList.classList.add('builder-mobile-category-list');
+  drawer.querySelector('.builder-mobile-category-content').append(sourceList);
+  const close=()=>{drawer.classList.remove('active');overlay.classList.remove('active');drawer.setAttribute('aria-hidden','true');mobileCategoryButton?.setAttribute('aria-expanded','false');};
+  drawer.querySelector('.builder-mobile-category-head button').addEventListener('click',close);
+  overlay.addEventListener('click',close);
+  drawer.querySelectorAll('.category-item').forEach(button=>button.addEventListener('click',()=>{const panel=button.nextElementSibling;if(!panel)return;const parent=button.closest('.category-group,.category-nested-group');parent?.classList.toggle('builder-mobile-open');}));
+  drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',event=>{
+   event.preventDefault();
+   const parent=a.closest('.category-nested-group,.category-group');
+   const label=parent?.querySelector(':scope > .category-item')?.childNodes[0]?.textContent?.trim()||a.textContent.trim();
+   jump(label);close();
+  }));
+  drawer.querySelector('.builder-mobile-category-search').addEventListener('input',event=>{
+   const term=norm(event.target.value);
+   sourceList.querySelectorAll('.category-group').forEach(group=>{
+    const match=!term||norm(group.textContent).includes(term);
+    group.hidden=!match;
+    if(term&&match){group.classList.add('builder-mobile-open');group.querySelectorAll('.category-nested-group').forEach(n=>n.classList.add('builder-mobile-open'));}
+    if(!term){group.classList.remove('builder-mobile-open');group.querySelectorAll('.category-nested-group').forEach(n=>n.classList.remove('builder-mobile-open'));}
+   });
+  });
+  document.body.append(overlay,drawer);
+  mobileCategoryButton?.addEventListener('click',()=>{drawer.classList.add('active');overlay.classList.add('active');drawer.setAttribute('aria-hidden','false');mobileCategoryButton.setAttribute('aria-expanded','true');},{once:true});
+  mobileCategoryButton?.setAttribute('aria-controls','builderMobileCategoryDrawer');
+  mobileCategoryButton?.setAttribute('aria-expanded','false');
+ };
+ if(mobileCategoryButton){
+  mobileCategoryButton.addEventListener('click',()=>{
+   const drawer=document.getElementById('builderMobileCategoryDrawer');
+   const overlay=document.getElementById('builderMobileCategoryOverlay');
+   if(drawer){drawer.classList.add('active');overlay?.classList.add('active');drawer.setAttribute('aria-hidden','false');mobileCategoryButton.setAttribute('aria-expanded','true');}
+   else openMobileCategoryDrawer();
+  });
+ }
+
  const source=document.querySelector('.builder-category-source #categoryList'),nav=document.querySelector('#primaryNav .nav-links');
  if(!source||!nav)return;
  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
