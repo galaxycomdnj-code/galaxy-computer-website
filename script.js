@@ -486,17 +486,18 @@ let activeCategoryLabel = '';
 let activeCategoryParent = '';
 let selectedRamGeneration = '';
 const normalizeCategoryText = value => String(value || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
-function productIsSpeaker(product){
- const text=' '+normalizeCategoryText([product.category,product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
- return /\b(speaker|speakers|bluetooth speaker|portable speaker|soundbar|subwoofer|home theater|home theatre)\b/.test(text);
-}
 function productSpeakerSubcategory(product){
- const text=normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '));
- if(/\b(home theater|home theatre)\b/.test(text))return 'Home Theater';
- if(/\b(soundbar)\b/.test(text))return 'Soundbar';
- if(/\b(subwoofer)\b/.test(text))return 'Subwoofer';
- return /\b(portable speaker|portable)\b/.test(text)?'Portable Speaker':'Bluetooth Speaker';
+ const sub=normalizeCategoryText(product.subcategory), name=normalizeCategoryText(product.name);
+ const identity=' '+sub+' '+name+' ';
+ if(productIsHeadphoneAccessory(product))return '';
+ if(/\b(home theater|home theatre)\b/.test(sub))return 'Home Theater';
+ if(/\bsoundbar\b/.test(sub))return 'Soundbar';
+ if(/\bsubwoofer\b/.test(sub))return 'Subwoofer';
+ if(/\bportable speaker\b/.test(sub)||/\bportable speaker\b/.test(name))return 'Portable Speaker';
+ if(/\bbluetooth speaker\b/.test(sub)||/\b(speaker|speakers)\b/.test(identity))return 'Bluetooth Speaker';
+ return '';
 }
+function productIsSpeaker(product){return Boolean(productSpeakerSubcategory(product));}
 function productIsHeadphoneAccessory(product){
  const text=' '+normalizeCategoryText([product.subcategory,product.name,product.description].filter(Boolean).join(' '))+' ';
  return /\b(headphone|headphones|headset|earphone|earphones|earbud|earbuds|airpod|airpods|neckband|gaming headset)\b/.test(text);
@@ -838,27 +839,19 @@ function filterProducts(term) {
     const productType = normalizeCategoryText(product.subcategory || '');
     const productCategory = normalizeCategoryText(product.category || '');
     const ramDesktopFilter=['ram desktop','desktop ram'].includes(normalizedFilter),ramLaptopFilter=['ram laptop','laptop ram'].includes(normalizedFilter);
-     const speakerSubcategoryAliases={
-      'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],
-      'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],
-      'speaker':['speaker','speakers','bluetooth speaker','portable speaker']
-    };
-    const allowedSpeakerTypes=speakerSubcategoryAliases[normalizedFilter]||[];
-    const subcategoryAliases={
-      'smart watch':['smart watch','smartwatch','watch'],
-      'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],
-      'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],
-      'speaker':['speaker','speakers','bluetooth speaker','portable speaker'],
-      'headphone':['headphone','headphones','headset','earphone','earphones','earbuds'],
-      'earphone':['earphone','earphones','headphone','headphones','headset','earbuds'],
-      'earbuds':['earbuds','earphone','earphones','headphone','headset'],
-      'headset':['headset','headphone','headphones','earphone','earphones','earbuds']
-    };
-    const allowedTypes=subcategoryAliases[normalizedFilter]||[normalizedFilter];
-    const productText=' '+normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '))+' ';
-    const isAudioAccessoryFilter=['headphone','earphone','earbuds','headset'].includes(normalizedFilter);
-    const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):(allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' '))||(isAudioAccessoryFilter&&productIsHeadphoneAccessory(product))||((normalizedFilter==='bluetooth speaker'||normalizedFilter==='portable speaker')&&productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter))));
-    const brandSearchable = normalizeCategoryText([product.brand, product.name].filter(Boolean).join(' '));
+     const speakerFilters=['bluetooth speaker','portable speaker','subwoofer','soundbar','home theater'];
+     const subcategoryAliases={
+       'smart watch':['smart watch','smartwatch','watch'],
+       'headphone':['headphone','headphones','headset','earphone','earphones','earbuds'],
+       'earphone':['earphone','earphones','headphone','headphones','headset','earbuds'],
+       'earbuds':['earbuds','earphone','earphones','headphone','headset'],
+       'headset':['headset','headphone','headphones','earphone','earphones','earbuds']
+     };
+     const allowedTypes=subcategoryAliases[normalizedFilter]||[normalizedFilter];
+     const productText=' '+normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '))+' ';
+     const isAudioAccessoryFilter=['headphone','earphone','earbuds','headset'].includes(normalizedFilter);
+     const matchesSubcategory = !activeSubcategory || (ramDesktopFilter?productType==='ram'&&isDesktopRamProduct(product):(ramLaptopFilter?productType==='ram'&&!isDesktopRamProduct(product):(speakerFilters.includes(normalizedFilter)?productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter:(allowedTypes.includes(productType)||allowedTypes.some(type=>productText.includes(' '+type+' '))||(isAudioAccessoryFilter&&productIsHeadphoneAccessory(product))))));
+     const brandSearchable = normalizeCategoryText([product.brand, product.name].filter(Boolean).join(' '));
     const normalizedBrand = normalizeCategoryText(activeBrandTerm);
 
     const matchesBrand = (!activeBrandTerm || normalizeCategoryText(product.brand) === normalizedBrand) && (!selectedBrandFilters.length || selectedBrandFilters.some(brand => normalizeCategoryText(product.brand) === normalizeCategoryText(brand)));
@@ -1242,17 +1235,20 @@ function refreshDesktopCategoryDropdowns(){
           'tv and sound':['tv and sound','tv sound','tv'], gadget:['gadget']
         };
         const acceptedParents=parentAliases[parentKey]||[parentKey];
-        const subAliases={'smart watch':['smart watch','smartwatch','watch'],'bluetooth speaker':['bluetooth speaker','portable speaker','speaker','speakers'],'portable speaker':['portable speaker','bluetooth speaker','speaker','speakers'],'headphone':['headphone','headphones','headset'],'earphone':['earphone','earphones'],'earbuds':['earbuds','earbud','airpods','airpod']};
-        const acceptedSubs=subAliases[typeKey]||[typeKey];
-        const matchingProducts=productsCache.filter(product=>{
-          const categoryKey=normalizeCategoryText(product.category);
-          const parentMatch=productMatchesParentCategory(product,label)||acceptedParents.includes(categoryKey);
-          const actualSub=normalizeCategoryText(product.subcategory);
-          const nameKey=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
-          const subMatch=acceptedSubs.includes(actualSub)||acceptedSubs.some(sub=>nameKey.includes(sub));
-          return parentMatch&&subMatch&&String(product.brand||'').trim();
-        });
-        const brands=[...new Set(matchingProducts.map(product=>String(product.brand).trim()).filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+        const speakerFilters=['bluetooth speaker','portable speaker','subwoofer','soundbar','home theater'];
+         const subAliases={'smart watch':['smart watch','smartwatch','watch'],'headphone':['headphone','headphones','headset'],'earphone':['earphone','earphones'],'earbuds':['earbuds','earbud','airpods','airpod']};
+         const acceptedSubs=subAliases[typeKey]||[typeKey];
+         const matchingProducts=productsCache.filter(product=>{
+           const categoryKey=normalizeCategoryText(product.category);
+           const parentMatch=productMatchesParentCategory(product,label)||acceptedParents.includes(categoryKey);
+           const actualSub=normalizeCategoryText(product.subcategory);
+           const nameKey=normalizeCategoryText([product.name,product.description].filter(Boolean).join(' '));
+           const subMatch=speakerFilters.includes(typeKey)
+             ? productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===typeKey
+             : acceptedSubs.includes(actualSub)||acceptedSubs.some(sub=>(' '+nameKey+' ').includes(' '+sub+' '));
+           return parentMatch&&subMatch&&String(product.brand||'').trim();
+         });
+         const brands=[...new Set(matchingProducts.map(product=>String(product.brand).trim()).filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
         if(!brands.length){
           const a=document.createElement('a');a.href='#products';a.textContent=value;
           a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(value,label);closeCategoryMenu();});
