@@ -1281,7 +1281,9 @@ function populateDynamicCategorySubmenus(){
   groupByKey.forEach((group,key)=>{
     const submenu=group.querySelector(':scope > .category-submenu');
     if(!submenu) return;
-    let nestedGroups=[...submenu.querySelectorAll(':scope > .category-nested-group')];
+    let nestedGroups=key==='home appliances'
+      ? [...submenu.querySelectorAll('.category-nested-group')]
+      : [...submenu.querySelectorAll(':scope > .category-nested-group')];
     if(key==='home appliances'&&!nestedGroups.length){
       const parentLabel=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'Home Appliances';
       const applianceProducts=allProductsCache.filter(product=>{
@@ -1351,7 +1353,7 @@ function populateDynamicCategorySubmenus(){
         return normalizeCategoryText((button?.childNodes[0]?.textContent||button?.textContent||'').replace(/[+−]/g,'').trim());
       }));
       const parentLabel=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
-      const extraTypes=[...new Set(allProductsCache
+      const extraTypes=key==='home appliances'?[]:[...new Set(allProductsCache
         .filter(product=>productMatchesParentCategory(product,parentLabel))
         .map(product=>String(product.subcategory||'').trim())
         .filter(value=>{
