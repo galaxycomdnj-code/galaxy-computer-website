@@ -137,6 +137,7 @@
   };
 
   let catalogueProducts = [];
+const brandNames = new Set(['blissbond','blisbond','hikvision','value top','valutop','dahua','casaing','intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','golden field','kingston','adata','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','dell','hp','lenovo','apple','microsoft','huawei','acer','razer','logitech','a4tech','rapoo','fantech','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','cp plus','uniview'].map(normalize));
   const build = products => {
     catalogueProducts = products;
     let groups = [...source.querySelectorAll(':scope > .category-group')];
@@ -189,7 +190,6 @@
           });
         });
         const known = new Set(nestedGroups.map(n => normalize(getTypeName(n))));
-        const brandNames = new Set(['blissbond','blisbond','hikvision','value top','valutop','dahua','casaing','intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','golden field','kingston','adata','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','dell','hp','lenovo','apple','microsoft','huawei','acer','razer','logitech','a4tech','rapoo','fantech','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','cp plus','uniview'].map(normalize));
         const extras = uniqueSorted(products.filter(p => matchesParent(p, parent))
           .map(p => String(p.subcategory || '').trim())
           .filter(value => {
