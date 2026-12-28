@@ -59,7 +59,7 @@
     const accepted = parentAliases[key] || [key];
     if (accepted.includes(category)) return true;
     // Speakers are catalogued under Gadget but surfaced under TV & Sound on Home.
-    return key === 'tv' && category === 'gadget' &&
+    return ['tv','tvsound','tvandsound'].includes(key) && category === 'gadget' &&
       Boolean(speakerType(product) || /microphone/.test(words([product.subcategory, product.name, product.description].join(' '))));
   };
   const matchesSubcategory = (product, type, parent) => {
