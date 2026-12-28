@@ -4155,6 +4155,16 @@ body.category-filters-hidden .catalog-layout{
 }
 
 
+/* Close the complete desktop category popup immediately after a subcategory/brand is selected. */
+@media (min-width: 761px) {
+  .site-header .main-nav .nav-category.selection-complete > .nav-category-dropdown,
+  .product-page .site-header .main-nav .nav-category.selection-complete > .nav-category-dropdown {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
 /* Hide a selected brand flyout until the pointer leaves the subcategory row. */
 @media (min-width: 761px) {
   .site-header .nav-category-nested.brand-selection-made > .nav-category-brand-dropdown,
