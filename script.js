@@ -1281,7 +1281,23 @@ function populateDynamicCategorySubmenus(){
   groupByKey.forEach((group,key)=>{
     const submenu=group.querySelector(':scope > .category-submenu');
     if(!submenu) return;
-    const nestedGroups=[...submenu.querySelectorAll(':scope > .category-nested-group')];
+    let nestedGroups=[...submenu.querySelectorAll(':scope > .category-nested-group')];
+    if(key==='home appliances'&&!nestedGroups.length){
+      const parentLabel=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'Home Appliances';
+      const applianceProducts=allProductsCache.filter(product=>{
+        const category=normalizeCategoryText(product.category);
+        return ['home appliances','home appliance','appliances'].includes(category)||productMatchesParentCategory(product,parentLabel);
+      });
+      const types=[...new Set(applianceProducts.map(product=>String(product.subcategory||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      types.forEach(type=>{
+        const nested=document.createElement('div');nested.className='category-nested-group';
+        const button=document.createElement('button');button.type='button';button.className='category-item category-nested-item';button.append(document.createTextNode(type));
+        const symbol=document.createElement('span');symbol.textContent='+';button.append(symbol);
+        const brands=document.createElement('div');brands.className='category-submenu category-nested-submenu';
+        nested.append(button,brands);submenu.append(nested);
+      });
+      nestedGroups=[...submenu.querySelectorAll(':scope > .category-nested-group')];
+    }
     if(nestedGroups.length){
       nestedGroups.forEach(nested=>{
         const typeButton=nested.querySelector(':scope > .category-item');
