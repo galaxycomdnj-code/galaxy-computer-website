@@ -4244,14 +4244,14 @@ body.category-filters-hidden .catalog-layout{
 }
 
 
-/* Homepage product density: five cards on desktop, six on wide screens. */
-@media (min-width: 1200px) {
-  body:not(.category-page-mode) #productGrid {
+/* Homepage product density: five cards on standard desktop, six on wide screens. */
+@media (min-width: 1051px) {
+  body:not(.category-page-mode) .products-section #productGrid {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
 }
 @media (min-width: 1600px) {
-  body:not(.category-page-mode) #productGrid {
+  body:not(.category-page-mode) .products-section #productGrid {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
 }
