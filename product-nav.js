@@ -38,6 +38,16 @@
   const matchesParent = (product, parent) => categoryRules.productMatchesParentCategory(product, parent);
   const matchesSubcategory = (product, type, parent) => {
     const key = normalize(type);
+    const parentKey = normalize(parent);
+    // TV & Sound products can be stored under Gadget, while their visible
+    // subcategory is canonicalized from both subcategory and product name.
+    // Match those canonical speaker types first, including generic Speaker labels.
+    if (['tv','tvsound','tvandsound'].includes(parentKey)) {
+      const detectedSpeakerType = normalize(speakerType(product));
+      if (!detectedSpeakerType) return false;
+      if (['speaker','speakers'].includes(key)) return true;
+      if (isSpeakerType(type)) return detectedSpeakerType === key;
+    }
     if (key === 'tv' || key === 'monitor') return normalize(product.subcategory) === key;
     if (isSpeakerType(type)) return normalize(speakerType(product)) === key;
     const audioKey = Object.keys(audioAliases).find(k => audioAliases[k].some(alias => normalize(alias) === key));
@@ -154,7 +164,7 @@ const brandNames = categoryRules.categoryBrandNames;
       products.forEach(product => {
         if (['tv sound','tv and sound'].includes(parentKey)) {
           if (!speakerType(product)) return;
-          const value = speakerType(product).replace(/\b\\w/g, c => c.toUpperCase());
+          const value = speakerType(product).replace(/\b\w/g, c => c.toUpperCase());
           values.set(normalize(value), value);
           return;
         }
