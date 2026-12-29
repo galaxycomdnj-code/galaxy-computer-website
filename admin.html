@@ -47,7 +47,7 @@
 <form id="productForm">
 <input id="productId" type="hidden">
 <div class="field"><label for="pname">Product name *</label><input id="pname" maxlength="160" required placeholder="e.g. MSI PRO B760M-A Motherboard"></div>
-<div class="field"><label for="pbrand">Brand *</label><input id="pbrand" maxlength="80" required placeholder="e.g. MSI"></div>
+<div class="field"><label for="pbrand">Brand *</label><input id="pbrand" list="brandSuggestions" maxlength="80" required placeholder="Choose or type a brand..."><datalist id="brandSuggestions"></datalist></div>
 <div class="field"><label for="pmodel">Model</label><input id="pmodel" maxlength="120" placeholder="e.g. PRO B760M-A WIFI"></div>
 <div class="field"><label for="pplatform">Platform (Motherboard / Processor)</label><select id="pplatform"><option value="">Not applicable</option><option value="Intel">Intel</option><option value="AMD">AMD</option></select><span class="note">Motherboard ও Processor পণ্যের ক্ষেত্রে Intel অথবা AMD নির্বাচন করুন।</span></div>
 <div class="field"><label for="pspec">Product Specifications</label><textarea id="pspec" maxlength="5000" placeholder="Brand: Golden Field&#10;Model: GF-KM605W&#10;Connection: 2.4GHz Wireless&#10;Warranty: 1 Year"></textarea><span class="note">প্রতিটি Specification আলাদা লাইনে লিখুন। যেমন: Processor, RAM, Storage, Display, Warranty।</span></div>
@@ -63,7 +63,7 @@
 <div class="field"><label for="flashSalePrice">Flash Sale Price (BDT)</label><input id="flashSalePrice" type="number" min="0.01" step="0.01" placeholder="e.g. 8900"><span class="note">নিয়মিত দামের চেয়ে কম হতে হবে। যেমন নিয়মিত ৳10,000 হলে Flash Sale ৳8,900।</span></div>
 <div class="field"><label for="flashSaleEndAt">Flash Sale End Date &amp; Time (optional)</label><input id="flashSaleEndAt" type="datetime-local"><span class="note">সময় না দিলে নিজে বন্ধ না করা পর্যন্ত অফার চালু থাকবে।</span></div>
 <div class="field"><label for="flashSaleOrder">Flash Sale Display Order</label><input id="flashSaleOrder" type="number" min="1" step="1" value="1"></div>
-<div class="field"><label for="category">Category *</label><input id="category" list="categorySuggestions" maxlength="80" required placeholder="Select or type a category..."><datalist id="categorySuggestions"><option value="Laptop"></option><option value="Desktop"></option><option value="Components"></option><option value="RAM"></option><option value="Storage"></option><option value="Monitor"></option><option value="Accessories"></option><option value="Networking"></option><option value="Printer & Office"></option><option value="Power & UPS"></option><option value="Gaming"></option><option value="Software"></option><option value="CCTV &amp; Security"></option><option value="Cables &amp; Converters"></option><option value="TV &amp; Sound">
+<div class="field"><label for="category">Category *</label><input id="category" list="categorySuggestions" maxlength="80" required placeholder="Select or type a category..."><datalist id="categorySuggestions"><option value="Laptop"></option><option value="Desktop"></option><option value="Components"></option><option value="Storage"></option><option value="Monitor"></option><option value="Accessories"></option><option value="Networking"></option><option value="Printer & Office"></option><option value="Power & UPS"></option><option value="Gaming"></option><option value="Software"></option><option value="CCTV &amp; Security"></option><option value="Cables &amp; Converters"></option><option value="TV &amp; Sound">
         <option value="Gadget"></option></datalist></div>
 <div class="field"><label for="subcategory">Subcategory *</label><input id="subcategory" list="subcategorySuggestions" maxlength="80" required placeholder="Choose a category first..."><datalist id="subcategorySuggestions"></datalist><span class="note">Choose a category to get matching subcategory suggestions. You can also type a new subcategory.</span></div>
 <div class="field"><label for="pimageFile">Upload product image</label><input id="pimageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><span class="note">JPG, PNG, WEBP or GIF · Maximum 5 MB. Product images are optimized to WebP and saved with a product-name filename (animated GIFs stay GIF). Alt text uses the product name.</span></div>
@@ -168,8 +168,8 @@ let editingGalleryImages=[];
 const subcategoryMap={
  'laptop':['New Laptop','Used Laptop','Gaming Laptop','Business Laptop','Ultrabook','2-in-1 Laptop','MacBook','ThinkPad','Dell Latitude','HP EliteBook','HP ProBook','ASUS ZenBook','ASUS VivoBook','Acer Aspire','MSI Gaming','Lenovo','HP','Dell','ASUS','Acer','MSI','Apple','Microsoft Surface','Huawei','Samsung','Gigabyte','Razer'],
  'desktop':['Branded Desktop','Custom PC','Gaming PC','All-in-One PC','Mini PC','Workstation','Dell','HP','Lenovo','ASUS','Acer','Apple iMac','Intel NUC','MSI'],
- 'components':['Processor','CPU','Motherboard','Graphics Card','GPU','Power Supply','Casing','CPU Cooler','Liquid Cooler','Case Fan','Intel','AMD','ASUS','Gigabyte','MSI','ASRock','Biostar','Colorful','Maxsun','NZXT','Supermicro','EVGA','Zotac','Sapphire','PowerColor','XFX','Palit','Gainward','Inno3D','PNY','Galax','Corsair','Cooler Master','DeepCool','Antec','Thermaltake','FSP','XPG','SilverStone','Seasonic','Gamdias','Lian Li','Noctua','ARCTIC','ID-COOLING','Value-Top','Golden Field'],
- 'ram':['Desktop RAM','Laptop RAM','DDR3 RAM','DDR4 RAM','DDR5 RAM','SO-DIMM RAM','Kingston','Corsair','ADATA','Adata XPG','TeamGroup','G.Skill','Transcend','Lexar','Samsung','Crucial','Apacer','TwinMOS'],
+ 'components':['Processor','Motherboard','Graphics Card','Power Supply','Casing','CPU Cooler','Liquid Cooler','Case Fan','RAM (Desktop)','RAM (Laptop)'],
+ 'ram':['RAM (Desktop)','RAM (Laptop)'],
  'storage':['SSD','SATA SSD','NVMe SSD','M.2 SSD','External SSD','Hard Disk','External HDD','Portable HDD','Memory Card','USB Flash Drive','Samsung','Western Digital','WD','Seagate','Kingston','Crucial','ADATA','Transcend','Lexar','Hikvision','Toshiba','TeamGroup'],
  'monitor':['Gaming Monitor','IPS Monitor','Curved Monitor','4K Monitor','Portable Monitor','Samsung','LG','Dell','HP','ASUS','Acer','MSI','AOC','ViewSonic','BenQ','Philips','Gigabyte','Lenovo','Xiaomi'],
  'accessories':['Keyboard','Mechanical Keyboard','Wireless Keyboard','Mouse','Gaming Mouse','Wireless Mouse','Keyboard & Mouse Combo','Mouse Pad','Gaming Mouse Pad','Laptop Charger','Laptop Adapter','Laptop Battery','Laptop Bag','Cooling Pad','Headphone','Headset','Speaker','Webcam','Microphone','USB Hub','Docking Station','Cable','HDMI Cable','VGA Cable','DisplayPort Cable','USB Cable','Type-C Cable','LAN Cable','Converter','Adapter','Card Reader','Bluetooth Adapter','Logitech','A4Tech','Rapoo','Fantech','Havit','Redragon','Aula','Dareu','Razer','SteelSeries','HyperX','Baseus','UGREEN','Anker','Orico','Vention','Xtreme','HP','Dell','Lenovo','ASUS','Microsoft','Royal Kludge','Keychron','Akko','Genius','Glorious','Cooler Master'],
@@ -184,21 +184,44 @@ const subcategoryMap={
  'gadget':['Smart Watch','Fitness Band','Power Bank','Mobile Accessories','Charger','Fast Charger','Wireless Charger','USB Hub','Card Reader','Bluetooth Adapter','Webcam','Smart Home','Smart Plug','Smart Bulb','Streaming Device','TV Box','Gaming Gadget','Portable SSD','Mini Projector','Action Camera','Tripod','Gimbal','Baseus','UGREEN','Anker','Awei','Havit','Xiaomi','JBL']
 };
 const knownBrandSuggestions=new Set([
- 'intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','value top','golden field',
+ 'intel','amd','asus','gigabyte','msi','asrock','biostar','colorful','maxsun','nzxt','supermicro','evga','zotac','sapphire','powercolor','xfx','palit','gainward','inno3d','pny','galax','corsair','cooler master','deepcool','antec','thermaltake','fsp','xpg','valutio','silverstone','seasonic','gamdias','lian li','noctua','arctic','id cooling','value top','golden field',
  'kingston','adata','adata xpg','teamgroup','g skill','transcend','lexar','samsung','crucial','apacer','twinmos','western digital','wd','seagate','toshiba','hikvision','dell','hp','lenovo','apple','microsoft','huawei','acer','razer',
  'logitech','a4tech','rapoo','fantech','havit','redragon','aula','dareu','steelseries','hyperx','baseus','ugreen','anker','orico','vention','xtreme','royal kludge','keychron','akko','genius','glorious',
  'tp link','tenda','d link','netis','mercusys','mikrotik','ubiquiti','cudy','canon','epson','brother','pantum','xerox','apc','prolink','maxgreen','power guard','kstar','santak','luminous','vertiv','xiaomi','lg','aoc','viewsonic','benq','philips','jbl','sony','edifier','f and d','dahua','cp plus','uniview'
 ]);
+const adminNormalize=value=>String(value||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim();
+function adminCanonicalBrand(value){return adminNormalize(value)==='xpg'||adminNormalize(value)==='adata xpg'?'ADATA':String(value||'').trim();}
+function adminCanonicalSubcategory(category,value,productName=''){
+ const key=adminNormalize(value),cat=adminNormalize(category),name=adminNormalize(productName);
+ if(cat==='components'&&['ram','ddr4 ram','ram ddr4','desktop ram'].includes(key))
+  return /laptop|so dimm|sodimm/.test(name)?'RAM (Laptop)':'RAM (Desktop)';
+ if(cat==='components'&&key==='ram desktop')return 'RAM (Desktop)';
+ if(cat==='components'&&key==='ram laptop')return 'RAM (Laptop)';
+ return String(value||'').trim();
+}
 function syncSubcategorySuggestions(){
- const category=$('category').value.trim().toLowerCase();
- const options=new Set(subcategoryMap[category]||[]);
- products.filter(p=>(p.category||'').trim().toLowerCase()===category&&p.subcategory).forEach(p=>options.add(p.subcategory.trim()));
+ const category=adminNormalize($('category').value);
+ const options=new Map();
+ [...(subcategoryMap[category]||[]),...products.filter(p=>adminNormalize(p.category)===category).map(p=>p.subcategory||'')]
+  .map(value=>adminCanonicalSubcategory(category,value))
+  .filter(value=>value&&!knownBrandSuggestions.has(adminNormalize(value))&&!['ram','ddr4 ram','ram ddr4','valutio'].includes(adminNormalize(value)))
+  .forEach(value=>{const key=adminNormalize(value);if(!options.has(key))options.set(key,value)});
  const datalist=$('subcategorySuggestions');datalist.replaceChildren();
- [...options].filter(value=>!knownBrandSuggestions.has(value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()))
-  .sort((a,b)=>a.localeCompare(b)).forEach(value=>{const option=document.createElement('option');option.value=value;datalist.append(option)});
- $('subcategory').placeholder=category?'Choose or type a subcategory...':'Choose a category first...';
+ [...options.values()].sort((a,b)=>a.localeCompare(b)).forEach(value=>{const option=document.createElement('option');option.value=value;datalist.append(option)});
+ $('subcategory').placeholder=category?'Choose a category subcategory...':'Choose a category first...';
+ syncBrandSuggestions();
+}
+function syncBrandSuggestions(){
+ const category=adminNormalize($('category').value),subcategory=adminNormalize(adminCanonicalSubcategory(category,$('subcategory').value));
+ const brands=new Map();
+ products.filter(p=>adminNormalize(p.category)===category&&adminNormalize(adminCanonicalSubcategory(category,p.subcategory,p.name))===subcategory)
+  .map(p=>adminCanonicalBrand(p.brand)).filter(Boolean)
+  .forEach(value=>{const key=adminNormalize(value);if(key&&!brands.has(key))brands.set(key,value)});
+ const datalist=$('brandSuggestions');if(!datalist)return;datalist.replaceChildren();
+ [...brands.values()].sort((a,b)=>a.localeCompare(b)).forEach(value=>{const option=document.createElement('option');option.value=value;datalist.append(option)});
 }
 $('category').addEventListener('input',syncSubcategorySuggestions);
+$('subcategory').addEventListener('input',syncBrandSuggestions);
 
 function categoryCorrectionForProduct(product){
  const category=String(product.category||'').trim().toLowerCase().replace(/&/g,'and');
@@ -360,7 +383,9 @@ async function deleteProduct(p){
   const name=$('pname').value.trim();const priceText=$('price').value.trim();const imageText=$('pimage').value.trim();const imageFile=$('pimageFile').files[0];const galleryFiles=[...$('pgalleryFiles').files];
   if(!name){message('productMessage','Please enter a product name.');return}
   if(!$('category').value.trim()||!$('subcategory').value.trim()){message('productMessage','Please select or enter both category and subcategory.');return}
-  const categoryIssue=categoryCorrectionForProduct({name,category:$('category').value,subcategory:$('subcategory').value});if(categoryIssue){message('productMessage','Category mismatch: '+categoryIssue.reason+' Use '+categoryIssue.category+' / '+categoryIssue.subcategory+'.');return}
+  const canonicalSubcategory=adminCanonicalSubcategory($('category').value,$('subcategory').value,name);
+  if(knownBrandSuggestions.has(adminNormalize(canonicalSubcategory))||['ram','ddr4 ram','ram ddr4','valutio'].includes(adminNormalize(canonicalSubcategory))){message('productMessage','A brand name or duplicate RAM label cannot be used as a subcategory. Choose the matching category subcategory.');return}
+  const categoryIssue=categoryCorrectionForProduct({name,category:$('category').value,subcategory:canonicalSubcategory});if(categoryIssue){message('productMessage','Category mismatch: '+categoryIssue.reason+' Use '+categoryIssue.category+' / '+categoryIssue.subcategory+'.');return}
   const chosenPlatform=$('pplatform').value||null;
   if(['motherboard','processor'].includes(String($('subcategory').value||'').trim().toLowerCase())&&!chosenPlatform){message('productMessage','Select Intel or AMD platform for Motherboard and Processor products.');return}
   if(priceText!==''&&(!Number.isFinite(Number(priceText))||Number(priceText)<0)){message('productMessage','Enter a valid non-negative price.');return}
@@ -408,7 +433,7 @@ async function deleteProduct(p){
    if(!Number.isInteger(flashSaleOrder)||flashSaleOrder<1)throw new Error('Flash Sale Display Order must be a whole number of 1 or higher.');
    if(flashSaleEnabled&&(!Number.isFinite(Number(priceText))||priceText===''||!Number.isFinite(flashSalePrice)||flashSalePrice<=0||flashSalePrice>=Number(priceText)))throw new Error('Flash Sale Price must be greater than 0 and lower than the regular product price.');
    const flashSaleEndText=$('flashSaleEndAt').value.trim(),flashSaleEndAt=flashSaleEndText?new Date(flashSaleEndText).toISOString():null;
-   const payload={name,brand:$('pbrand').value.trim(),model:$('pmodel').value.trim(),platform:chosenPlatform,specifications:$('pspec').value.trim(),specifications_data:readSpecificationFields(),description:$('pdesc').value.trim(),key_features:$('pkeyfeatures').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),price:priceText===''?null:Number(priceText),stock_status:$('stockStatus').value,is_published:$('productPublishStatus').value==='true',is_featured:$('isFeatured').checked,featured_order:featuredOrder,flash_sale_enabled:flashSaleEnabled,flash_sale_price:flashSaleEnabled?flashSalePrice:null,flash_sale_end_at:flashSaleEnabled?flashSaleEndAt:null,flash_sale_order:flashSaleOrder,category:$('category').value.trim(),subcategory:$('subcategory').value.trim(),image_url:finalImageUrl,gallery_images:galleryImages};
+   const payload={name,brand:adminCanonicalBrand($('pbrand').value),model:$('pmodel').value.trim(),platform:chosenPlatform,specifications:$('pspec').value.trim(),specifications_data:readSpecificationFields(),description:$('pdesc').value.trim(),key_features:$('pkeyfeatures').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),price:priceText===''?null:Number(priceText),stock_status:$('stockStatus').value,is_published:$('productPublishStatus').value==='true',is_featured:$('isFeatured').checked,featured_order:featuredOrder,flash_sale_enabled:flashSaleEnabled,flash_sale_price:flashSaleEnabled?flashSalePrice:null,flash_sale_end_at:flashSaleEnabled?flashSaleEndAt:null,flash_sale_order:flashSaleOrder,category:$('category').value.trim(),subcategory:canonicalSubcategory,image_url:finalImageUrl,gallery_images:galleryImages};
    const result=id?await supabase.from('products').update(payload).eq('id',id):await supabase.from('products').insert([payload]);
    if(result.error)throw result.error;
    message('productMessage',id?'Product updated successfully.':'Product added successfully.');
@@ -499,12 +524,14 @@ $('bulkImportButton').addEventListener('click',async()=>{
   if(imageFileName&&(!fileByName.has(imageFileName.toLowerCase()))){message('bulkImportMessage','Product '+n+': selected image file not found — '+imageFileName+'. Check image_file and selected files. No products changed.');return}
   const stock=allowedStock.includes(p.stock_status)?p.stock_status:'available_on_order',gallery=Array.isArray(p.gallery_images)?p.gallery_images:[];
   if(gallery.some(url=>!safeImageUrl(String(url)))){message('bulkImportMessage','Product '+n+': every gallery_images entry must be a valid HTTPS URL. No products changed.');return}
-  const brand=String(p.brand||'').trim(),model=String(p.model||'').trim(),platform=String(p.platform||'').trim();
+  const subcategoryCanonical=adminCanonicalSubcategory(category,subcategory,name);
+  if(knownBrandSuggestions.has(adminNormalize(subcategoryCanonical))||['ram','ddr4 ram','ram ddr4','valutio'].includes(adminNormalize(subcategoryCanonical))){message('bulkImportMessage','Product '+n+': brand names and duplicate RAM labels are not valid subcategories. Use the category subcategory. No products changed.');return}
+  const brand=adminCanonicalBrand(p.brand),model=String(p.model||'').trim(),platform=String(p.platform||'').trim();
   if(platform&&!['Intel','AMD'].includes(platform)){message('bulkImportMessage','Product '+n+': platform must be Intel or AMD. No products changed.');return}
   if(['motherboard','processor'].includes(normalize(subcategory))&&!platform){message('bulkImportMessage','Product '+n+': platform is required for Motherboard and Processor products (Intel or AMD). No products changed.');return}
   const existing=products.find(row=>(model&&normalize(row.model)===normalize(model)&&(!brand||normalize(row.brand)===normalize(brand)))||normalize(row.name)===normalize(name));
   const imageIsGalaxyStorage=(()=>{try{const u=new URL(image);return u.hostname==='wfuvzfiwnpbgbzzeygei.supabase.co'&&u.pathname.includes('/storage/v1/object/public/product-images/')}catch{return false}})();
-  payload.push({imageFile:imageFileName?fileByName.get(imageFileName.toLowerCase()):null,imageSourceUrl:image&&!imageFileName&&!imageIsGalaxyStorage?image:null,existingId:existing?.id||null,existingImage:existing?.image_url||null,existingGallery:Array.isArray(existing?.gallery_images)?existing.gallery_images:[],data:{name,brand,model,platform:platform||null,specifications:String(p.specifications||''),specifications_data:p.specifications_data&&typeof p.specifications_data==='object'&&!Array.isArray(p.specifications_data)?p.specifications_data:{},description:String(p.description||''),price,stock_status:stock,is_published:status,is_featured:p.is_featured===true,featured_order:Number.isInteger(Number(p.featured_order))&&Number(p.featured_order)>0?Number(p.featured_order):1,flash_sale_enabled:false,flash_sale_price:null,flash_sale_end_at:null,flash_sale_order:1,category,subcategory,image_url:imageIsGalaxyStorage?image:(existing?.image_url||null),gallery_images:gallery.length?gallery:(Array.isArray(existing?.gallery_images)?existing.gallery_images:[]) }});
+  payload.push({imageFile:imageFileName?fileByName.get(imageFileName.toLowerCase()):null,imageSourceUrl:image&&!imageFileName&&!imageIsGalaxyStorage?image:null,existingId:existing?.id||null,existingImage:existing?.image_url||null,existingGallery:Array.isArray(existing?.gallery_images)?existing.gallery_images:[],data:{name,brand,model,platform:platform||null,specifications:String(p.specifications||''),specifications_data:p.specifications_data&&typeof p.specifications_data==='object'&&!Array.isArray(p.specifications_data)?p.specifications_data:{},description:String(p.description||''),price,stock_status:stock,is_published:status,is_featured:p.is_featured===true,featured_order:Number.isInteger(Number(p.featured_order))&&Number(p.featured_order)>0?Number(p.featured_order):1,flash_sale_enabled:false,flash_sale_price:null,flash_sale_end_at:null,flash_sale_order:1,category,subcategory:subcategoryCanonical,image_url:imageIsGalaxyStorage?image:(existing?.image_url||null),gallery_images:gallery.length?gallery:(Array.isArray(existing?.gallery_images)?existing.gallery_images:[]) }});
  }
  const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user){message('bulkImportMessage','Admin session not found. Please sign in again.');return}
