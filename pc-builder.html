@@ -225,55 +225,59 @@ load();
  const nav=document.querySelector('#primaryNav .nav-links');
  if(!source||!nav)return;
  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- // Load the actual product-populated category tree from Home instead of using
- // the older hard-coded snapshot embedded in PC Builder.
+ // Read both the populated category tree and the already-rendered desktop flyouts
+ // from Home. This preserves Home's real nested category/brand structure.
  const categoryFrame=document.createElement('iframe');
  categoryFrame.setAttribute('aria-hidden','true');categoryFrame.tabIndex=-1;
  categoryFrame.style.cssText='position:fixed;width:1px;height:1px;left:-20px;bottom:-20px;opacity:0;pointer-events:none;border:0';
+ const frameLoaded=new Promise((resolve,reject)=>{
+  categoryFrame.addEventListener('load',resolve,{once:true});
+  categoryFrame.addEventListener('error',()=>reject(new Error('Homepage category navigation could not load')),{once:true});
+ });
  categoryFrame.src='index.html?categoryNavSource=1';
  document.body.append(categoryFrame);
  try{
-  await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(new Error('Homepage category navigation timed out')),20000);
-   categoryFrame.addEventListener('load',()=>{clearTimeout(timer);resolve();},{once:true});
-   categoryFrame.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('Homepage category navigation could not load'));},{once:true});
-  });
+  await Promise.race([frameLoaded,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Homepage category page timed out')),25000))]);
   const frameDoc=categoryFrame.contentDocument;
   const ready=()=>{
    const list=frameDoc?.querySelector('#categoryList');
-   const keyboard=list&&[...list.querySelectorAll('.category-nested-group')].find(n=>norm(n.querySelector(':scope > .category-item')?.textContent)==='keyboard');
-   return list&&keyboard&&keyboard.querySelectorAll(':scope > .category-submenu > a').length>0?list:null;
+   const homeNav=frameDoc?.querySelector('#primaryNav .nav-links');
+   const gadget=[...(homeNav?.querySelectorAll('.nav-category')||[])].find(w=>norm(w.querySelector(':scope > a')?.textContent)==='gadget');
+   const dropdown=gadget?.querySelector(':scope > .nav-category-dropdown');
+   return list&&dropdown&&dropdown.children.length?{list,homeNav}:null;
   };
-  let liveList=ready();const deadline=Date.now()+20000;
-  while(!liveList&&Date.now()<deadline){await new Promise(resolve=>setTimeout(resolve,200));liveList=ready();}
-  if(!liveList)throw new Error('Homepage category list was not populated');
-  const current=liveList.cloneNode(true);source.replaceWith(current);source=current;
- }catch(error){
-  console.error('Could not sync live homepage category navigation:',error);return;
- }finally{categoryFrame.remove();}
- const goToCatalog=(parent,subcategory,brand='',platform='')=>{
-  const params=new URLSearchParams();
-  if(parent)params.set('category',parent);
-  if(subcategory)params.set('subcategory',subcategory);
-  if(brand)params.set('brand',brand);
-  if(platform)params.set('platform',platform);
-  window.location.href='index.html?'+params.toString()+'#products';
- };
- [...nav.querySelectorAll('a[data-nav-category]')].forEach(link=>{
-  const group=[...source.querySelectorAll(':scope > .category-group')].find(g=>norm(g.querySelector(':scope > .category-item')?.textContent)===norm(link.textContent));if(!group)return;
-  const wrap=document.createElement('div');wrap.className='nav-category';link.parentNode.insertBefore(wrap,link);wrap.append(link);
-  const menu=document.createElement('div');menu.className='nav-category-dropdown';wrap.append(menu);
-  const parentLabel=group.querySelector(':scope > .category-item')?.childNodes[0]?.textContent?.trim()||link.textContent.trim();
-  const sub=group.querySelector(':scope > .category-submenu');if(!sub)return;
-  [...sub.children].forEach(item=>{
-   if(item.matches('a')){const a=document.createElement('a');a.href='index.html?'+new URLSearchParams({category:parentLabel,subcategory:item.textContent.trim()}).toString()+'#products';a.textContent=item.textContent.trim();menu.append(a);return;}
-   const btn=item.querySelector(':scope > .category-item, :scope > .category-section-toggle');const name=(btn?.childNodes[0]?.textContent||btn?.textContent||'').replace(/[+−]/g,'').trim();if(!name)return;
-   const nested=document.createElement('div');nested.className='nav-category-nested';const title=document.createElement('a');title.href='index.html?'+new URLSearchParams({category:parentLabel,subcategory:name}).toString()+'#products';title.className='nav-category-type-link';title.textContent=name;nested.append(title);
-   const child=item.querySelector(':scope > .category-submenu, :scope > .category-section-submenu');
-   if(child){const fly=document.createElement('div');fly.className='nav-category-brand-dropdown';[...child.querySelectorAll(':scope > a')].forEach(ch=>{const brand=ch.textContent.trim();if(!brand)return;const a=document.createElement('a');a.href='index.html?'+new URLSearchParams({category:parentLabel,subcategory:name,brand}).toString()+'#products';a.textContent=brand;fly.append(a);});[...child.querySelectorAll(':scope > .category-nested-group')].forEach(ch=>{const txt=(ch.querySelector(':scope > .category-item')?.textContent||'').replace(/[+−]/g,'').trim();if(!txt)return;const a=document.createElement('a');a.href='index.html?'+new URLSearchParams({category:parentLabel,subcategory:name}).toString()+'#products';a.textContent=txt;fly.append(a);});if(fly.childElementCount)nested.append(fly);}
-   menu.append(nested);
+  let populated=ready();const deadline=Date.now()+25000;
+  while(!populated&&Date.now()<deadline){await new Promise(resolve=>setTimeout(resolve,200));populated=ready();}
+  if(!populated)throw new Error('Homepage desktop category menus were not populated');
+  const current=populated.list.cloneNode(true);source.replaceWith(current);source=current;
+  [...nav.querySelectorAll('a[data-nav-category]')].forEach(link=>{
+   const homeWrap=[...(populated.homeNav.querySelectorAll('.nav-category')||[])].find(w=>norm(w.querySelector(':scope > a')?.textContent)===norm(link.textContent));
+   const homeDropdown=homeWrap?.querySelector(':scope > .nav-category-dropdown');
+   if(!homeDropdown)return;
+   const wrap=document.createElement('div');wrap.className='nav-category';link.parentNode.insertBefore(wrap,link);wrap.append(link);
+   const menu=homeDropdown.cloneNode(true);wrap.append(menu);
+   const parentLabel=link.textContent.trim();
+   menu.querySelectorAll('a').forEach(anchor=>{
+    const isBrand=Boolean(anchor.closest('.nav-category-brand-dropdown'));
+    const nested=anchor.closest('.nav-category-nested');
+    const typeLink=nested?.querySelector(':scope > .nav-category-type-link');
+    const section=nested?.classList.contains('nav-category-home-section');
+    const sectionName=section?typeLink?.textContent.trim():'';
+    const type=typeLink?.textContent.trim()||'';
+    const brand=isBrand&&!section?anchor.textContent.trim():'';
+    const subcategory=isBrand&&section?anchor.textContent.trim():(type||anchor.textContent.trim());
+    anchor.href='index.html?'+new URLSearchParams({category:parentLabel,subcategory,...(brand?{brand}:{})}).toString()+'#products';
+    anchor.addEventListener('click',event=>{
+     event.preventDefault();
+     const params=new URLSearchParams({category:parentLabel,subcategory,...(brand?{brand}:{})});
+     window.location.href='index.html?'+params.toString()+'#products';
+    });
+   });
   });
- });
+ }catch(error){
+  console.error('Could not sync Home category menus into PC Builder:',error);return;
+ }finally{categoryFrame.remove();}
+
 })();
 
 </script></body></html>
