@@ -193,7 +193,7 @@ const brandNames = categoryRules.categoryBrandNames;
               });
               brandMenu.append(platformGroup);
             } else {
-              const a = document.createElement('a'); a.href = '#products'; a.dataset.filter = brand; a.textContent = brand;
+              const a = document.createElement('a'); a.href = makeAnchor(parent, parent, type, brand); a.dataset.filter = brand; a.textContent = brand;
               if (normalize(type) === 'processor') a.dataset.platform = brand;
               brandMenu.append(a);
             }
@@ -213,7 +213,7 @@ const brandNames = categoryRules.categoryBrandNames;
           }));
         extras.forEach(value => {
           if (words(parent) === 'gadget' && ['speaker','bluetooth speaker','portable speaker','home theater','home theatre','soundbar','subwoofer'].includes(words(value))) return;
-          const a = document.createElement('a'); a.href = '#products'; a.className = 'category-dynamic-subcategory'; a.textContent = value; submenu.append(a);
+          const a = document.createElement('a'); a.href = makeAnchor(parent, parent, value); a.className = 'category-dynamic-subcategory'; a.textContent = value; submenu.append(a);
         });
         return;
       }
@@ -247,7 +247,7 @@ const brandNames = categoryRules.categoryBrandNames;
       });
       submenu.replaceChildren();
       [...values.values()].sort((a,b) => a.localeCompare(b)).forEach(value => {
-        const a = document.createElement('a'); a.href = '#products'; a.textContent = value; submenu.append(a);
+        const a = document.createElement('a'); a.href = makeAnchor(parent, parent, value); a.textContent = value; submenu.append(a);
       });
     });
   };
@@ -368,18 +368,8 @@ const brandNames = categoryRules.categoryBrandNames;
         if (!flyout || !trigger) return;
         trigger.setAttribute('aria-haspopup', 'true');
         trigger.setAttribute('aria-expanded', 'false');
-        trigger.addEventListener('click', event => {
-          event.preventDefault();
-          const open = !nested.classList.contains('is-open');
-          dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other => {
-            if (other !== nested) {
-              other.classList.remove('is-open');
-              other.querySelector(':scope > .nav-category-type-link')?.setAttribute('aria-expanded', 'false');
-            }
-          });
-          nested.classList.toggle('is-open', open);
-          trigger.setAttribute('aria-expanded', String(open));
-        });
+        // Subcategory labels navigate to their product listing; hover/focus opens brands.
+        trigger.setAttribute('aria-expanded', 'false');
       });
       wrapper.append(dropdown);
       link.addEventListener('click', event => {
