@@ -594,7 +594,11 @@ function renderCategoryLanding(){
  const ramCategory=['ram desktop','desktop ram','ram laptop','laptop ram'].includes(normalizeCategoryText(activeSubcategory));const baseProducts=categoryBaseProducts();const chips=$('categoryBrandChips');chips.replaceChildren();chips.hidden=true;
  const isComponentsOverview=normalizeCategoryText(activeCategoryParent)==='components'&&!activeSubcategory;
  if(isComponentsOverview){
-  const componentTypes=[...new Set(productsCache.filter(p=>normalizeCategoryText(p.category)==='components').map(p=>String(p.subcategory||'').trim()).filter(Boolean))].filter(type=>!['ram','ddr4 ram'].includes(normalizeCategoryText(type))).sort((a,b)=>a.localeCompare(b));
+  const componentProducts=productsCache.filter(p=>normalizeCategoryText(p.category)==='components');
+  const componentTypes=[...new Set(componentProducts.map(p=>String(p.subcategory||'').trim()).filter(Boolean))].filter(type=>!['ram','ddr4 ram'].includes(normalizeCategoryText(type)));
+  if(componentProducts.some(p=>['ram','ddr4 ram'].includes(normalizeCategoryText(p.subcategory))&&isDesktopRamProduct(p)))componentTypes.push('RAM (Desktop)');
+  if(componentProducts.some(p=>normalizeCategoryText(p.subcategory)==='ram'&&!isDesktopRamProduct(p)))componentTypes.push('RAM (Laptop)');
+  componentTypes.sort((a,b)=>a.localeCompare(b));
   const preferred=['Motherboard','Processor','RAM (Desktop)','RAM (Laptop)','SSD','Graphics Card','Power Supply','CPU Cooler','Liquid Cooler','Casing'];
   const ordered=[...preferred.filter(name=>componentTypes.some(type=>normalizeCategoryText(type)===normalizeCategoryText(name))),...componentTypes.filter(type=>!preferred.some(name=>normalizeCategoryText(type)===normalizeCategoryText(name)))];
   const label=document.createElement('span');label.className='brand-chip-label';label.textContent='Components:';chips.append(label);
