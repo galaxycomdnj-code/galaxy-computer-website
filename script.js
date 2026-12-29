@@ -805,7 +805,7 @@ function filterProducts(term) {
      const isAudioAccessoryFilter=Boolean(audioAccessoryCanonicalType(normalizedFilter));
      let matchesSubcategory=!activeSubcategory;
      if(activeSubcategory){
-      if(ramDesktopFilter)matchesSubcategory=productType==='ram'&&isDesktopRamProduct(product);
+      if(ramDesktopFilter)matchesSubcategory=['ram','ddr4 ram'].includes(productType)&&isDesktopRamProduct(product);
       else if(ramLaptopFilter)matchesSubcategory=productType==='ram'&&!isDesktopRamProduct(product);
       else if(isAudioAccessoryFilter)matchesSubcategory=productMatchesAudioSubcategory(product,normalizedFilter);
       else if(speakerFilters.includes(normalizedFilter))matchesSubcategory=productIsSpeaker(product)&&normalizeCategoryText(productSpeakerSubcategory(product))===normalizedFilter;
@@ -1366,14 +1366,20 @@ function populateDynamicCategorySubmenus(){
         const isProcessor=normalizeCategoryText(type)==='processor';
         const isMotherboard=normalizeCategoryText(type)==='motherboard';
         const isMonitorType=normalizeCategoryText(type)==='monitor';
+        const isDesktopRamType=normalizeCategoryText(type)==='ram desktop';
+        const isLaptopRamType=normalizeCategoryText(type)==='ram laptop';
         let brands=isProcessor?['Intel','AMD']:[...new Set(allProductsCache
           .filter(product=>
             productMatchesParentCategory(product,group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||key) &&
-            (key==='home appliances'
-              ? productMatchesHomeApplianceSubcategory(product,type)
-              : (isMonitorType
-                ? categoryRules.productIsMonitor(product)
-                : normalizeCategoryText(product.subcategory)===normalizeCategoryText(type))) &&
+            (isDesktopRamType
+              ? ['ram','ddr4 ram'].includes(normalizeCategoryText(product.subcategory))&&isDesktopRamProduct(product)
+              : isLaptopRamType
+                ? normalizeCategoryText(product.subcategory)==='ram'&&!isDesktopRamProduct(product)
+                : key==='home appliances'
+                  ? productMatchesHomeApplianceSubcategory(product,type)
+                  : (isMonitorType
+                    ? categoryRules.productIsMonitor(product)
+                    : normalizeCategoryText(product.subcategory)===normalizeCategoryText(type))) &&
             String(product.brand||'').trim()
           )
           .map(product=>String(product.brand).trim())
