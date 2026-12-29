@@ -244,7 +244,10 @@ load();
    const homeNav=frameDoc?.querySelector('#primaryNav .nav-links');
    const gadget=[...(homeNav?.querySelectorAll('.nav-category')||[])].find(w=>norm(w.querySelector(':scope > a')?.textContent)==='gadget');
    const dropdown=gadget?.querySelector(':scope > .nav-category-dropdown');
-   return list&&dropdown&&dropdown.children.length?{list,homeNav}:null;
+   // A non-empty dropdown is only the static starter list. Wait until Home has
+   // finished loading products and generated the brand flyouts (› entries).
+   const hasLiveBrandFlyout=Boolean(dropdown?.querySelector('.nav-category-dynamic-brands > .nav-category-brand-dropdown a'));
+   return list&&hasLiveBrandFlyout?{list,homeNav}:null;
   };
   let populated=ready();const deadline=Date.now()+25000;
   while(!populated&&Date.now()<deadline){await new Promise(resolve=>setTimeout(resolve,200));populated=ready();}
