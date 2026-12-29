@@ -4334,3 +4334,21 @@ body.category-filters-hidden .catalog-layout{
     column-gap: 0 !important;
   }
 }
+
+
+/* White foreground only for the three orange desktop header action buttons. */
+.site-header .header-actions > .cart-trigger,
+.site-header .header-actions > a.desktop-feature-link[href="pc-builder.html"],
+.site-header .header-actions > a.desktop-feature-link[href="account.html"] {
+  color: #fff !important;
+}
+.site-header .header-actions > .cart-trigger svg,
+.site-header .header-actions > .cart-trigger i,
+.site-header .header-actions > a.desktop-feature-link[href="pc-builder.html"] svg,
+.site-header .header-actions > a.desktop-feature-link[href="pc-builder.html"] i,
+.site-header .header-actions > a.desktop-feature-link[href="account.html"] svg,
+.site-header .header-actions > a.desktop-feature-link[href="account.html"] i {
+  color: #fff !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
