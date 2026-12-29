@@ -523,7 +523,7 @@ function productMotherboardPlatform(product){
  return '';
 }
 function productRamGeneration(product){const specs=productSpecMap(product);const value=Object.entries(specs).filter(([key])=>['ram type','memory type','memory technology','ram technology'].includes(key)).map(([,v])=>v).join(' ');const text=[product.name,product.description,product.specifications,value].filter(Boolean).join(' ');const match=text.match(/\bDDR\\s*[- ]?([345])\b/i);return match?'DDR'+match[1]:'';}
-function isDesktopRamProduct(product){const specs=productSpecMap(product);const form=Object.entries(specs).filter(([key])=>['form factor','memory form factor'].includes(key)).map(([,v])=>v).join(' ');const text=normalizeCategoryText([product.name,product.description,product.specifications,form].filter(Boolean).join(' '));if(/\b(sodimm|so dimm|laptop|notebook)\b/.test(text))return false;return /\b(desktop|dimm|udimm|rdimm)\b/.test(text)||normalizeCategoryText(product.subcategory)==='ram desktop';}
+function isDesktopRamProduct(product){const specs=productSpecMap(product);const form=Object.entries(specs).filter(([key])=>['form factor','memory form factor'].includes(key)).map(([,v])=>v).join(' ');const text=normalizeCategoryText([product.name,product.description,product.specifications,form].filter(Boolean).join(' '));if(/\b(sodimm|so dimm|laptop|notebook)\b/.test(text))return false;return /\b(desktop|dimm|udimm|rdimm)\b/.test(text)||['ram desktop','ddr4 ram'].includes(normalizeCategoryText(product.subcategory));}
 function categoryBaseProducts(){
  const selected=($('productCategoryFilter')?.value||'').trim().toLowerCase();
  return productsCache.filter(p=>{
@@ -539,7 +539,7 @@ function categoryBaseProducts(){
   let sub=true;
   if(activeSubcategory){
    if(['ram desktop','desktop ram'].includes(subKey)){
-    sub=actualSub==='ram'&&isDesktopRamProduct(p);
+    sub=['ram','ddr4 ram'].includes(actualSub)&&isDesktopRamProduct(p);
    }else if(['ram laptop','laptop ram'].includes(subKey)){
     sub=actualSub==='ram'&&!isDesktopRamProduct(p);
    }else if(audioAccessoryCanonicalType(subKey)){
@@ -594,8 +594,8 @@ function renderCategoryLanding(){
  const ramCategory=['ram desktop','desktop ram','ram laptop','laptop ram'].includes(normalizeCategoryText(activeSubcategory));const baseProducts=categoryBaseProducts();const chips=$('categoryBrandChips');chips.replaceChildren();chips.hidden=true;
  const isComponentsOverview=normalizeCategoryText(activeCategoryParent)==='components'&&!activeSubcategory;
  if(isComponentsOverview){
-  const componentTypes=[...new Set(productsCache.filter(p=>normalizeCategoryText(p.category)==='components').map(p=>String(p.subcategory||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  const preferred=['Motherboard','Processor','RAM','SSD','Graphics Card','Power Supply','CPU Cooler','Liquid Cooler','Casing'];
+  const componentTypes=[...new Set(productsCache.filter(p=>normalizeCategoryText(p.category)==='components').map(p=>String(p.subcategory||'').trim()).filter(Boolean))].filter(type=>!['ram','ddr4 ram'].includes(normalizeCategoryText(type))).sort((a,b)=>a.localeCompare(b));
+  const preferred=['Motherboard','Processor','RAM (Desktop)','RAM (Laptop)','SSD','Graphics Card','Power Supply','CPU Cooler','Liquid Cooler','Casing'];
   const ordered=[...preferred.filter(name=>componentTypes.some(type=>normalizeCategoryText(type)===normalizeCategoryText(name))),...componentTypes.filter(type=>!preferred.some(name=>normalizeCategoryText(type)===normalizeCategoryText(name)))];
   const label=document.createElement('span');label.className='brand-chip-label';label.textContent='Components:';chips.append(label);
   ordered.forEach(type=>{const b=document.createElement('button');b.type='button';b.className='brand-chip';b.textContent=type;b.onclick=()=>{selectSubcategory(type,'Components');};chips.append(b);});
@@ -1202,7 +1202,7 @@ function refreshDesktopCategoryDropdowns(){
           const isBoard=normalizeCategoryText(type)==='motherboard';
           const addBrand=(name,platform='')=>{const a=document.createElement('a');a.href='#products';a.textContent=name;a.addEventListener('click',event=>{event.preventDefault();activeSubcategory=type;activeCategoryParent=label;activeCategoryLabel=type;activeBrandTerm=name;selectedPlatformFilters=platform?[name+'|'+platform]:[];activeCategoryTerms=[];selectedRamGeneration='';if($('productSearch'))$('productSearch').value='';if($('productCategoryFilter'))$('productCategoryFilter').value='';renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});});return a;};
           if(isBoard){['Intel','AMD'].forEach(platform=>{const group=document.createElement('div');group.className='nav-category-platform-group';const heading=document.createElement('strong');heading.textContent=platform;group.append(heading);const list=document.createElement('div');list.className='nav-category-platform-brands';[...brandMenu.querySelectorAll('.category-brand-platform-group')].forEach(entry=>{const name=entry.querySelector('.category-brand-platform-title')?.textContent.trim(),has=[...entry.querySelectorAll('a[data-platform]')].some(a=>a.dataset.platform===platform);if(name&&has)list.append(addBrand(name,platform));});if(list.childElementCount){group.append(list);brands.append(group);}});}
-          else if(['ram desktop','ram laptop'].includes(normalizeCategoryText(type))){const ram=productsCache.filter(product=>productMatchesParentCategory(product,label)&&normalizeCategoryText(product.subcategory)==='ram'&&(normalizeCategoryText(type)==='ram desktop'?isDesktopRamProduct(product):!isDesktopRamProduct(product)));[...new Set(ram.map(product=>productRamGeneration(product)).filter(Boolean))].sort().forEach(generation=>{const group=document.createElement('div');group.className='nav-category-platform-group';const a=document.createElement('a');a.href='#products';a.textContent=generation;a.addEventListener('click',event=>{event.preventDefault();activeSubcategory=type;activeCategoryParent=label;activeCategoryLabel=type;activeBrandTerm='';selectedRamGeneration=generation;selectedPlatformFilters=[];selectedSpecificationFilters={};activeCategoryTerms=[];renderDynamicSpecFilters();filterProducts('');$('products')?.scrollIntoView({behavior:'smooth'});});group.append(a);const list=document.createElement('div');list.className='nav-category-platform-brands';[...new Set(ram.filter(product=>productRamGeneration(product)===generation).map(product=>String(product.brand||'').trim()).filter(Boolean))].sort().forEach(name=>list.append(addBrand(name)));group.append(list);brands.append(group);});}
+          else if(['ram desktop','ram laptop'].includes(normalizeCategoryText(type))){const ram=productsCache.filter(product=>productMatchesParentCategory(product,label)&&['ram','ddr4 ram'].includes(normalizeCategoryText(product.subcategory))&&(normalizeCategoryText(type)==='ram desktop'?isDesktopRamProduct(product):!isDesktopRamProduct(product)));[...new Set(ram.map(product=>String(product.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).forEach(name=>brands.append(addBrand(name)));}
           else [...brandMenu.querySelectorAll(':scope > a')].forEach(a=>brands.append(addBrand((a.dataset.filter||a.textContent||'').trim(),a.dataset.platform||'')));
           if(brands.childElementCount)nested.append(brands);
         }
@@ -1412,12 +1412,13 @@ function populateDynamicCategorySubmenus(){
       const parentLabel=group.querySelector(':scope > .category-item')?.textContent.replace(/[+−]/g,'').trim()||'';
       // Monitor has one canonical subcategory. Do not append unrelated catalogue
       // labels (for example CPU Cooler or Neckband) to its desktop flyout.
+      const hasDesktopRamGroup=nestedGroups.some(nested=>normalizeCategoryText((nested.querySelector(':scope > .category-item')?.childNodes[0]?.textContent||nested.querySelector(':scope > .category-item')?.textContent||'').replace(/[+−]/g,'').trim())==='ram desktop');
       const extraTypes=['monitor','monitors'].includes(key)?[]:key==='home appliances'?[]:[...new Set(allProductsCache
         .filter(product=>productMatchesParentCategory(product,parentLabel))
         .map(product=>String(product.subcategory||'').trim())
         .filter(value=>{
           const valueKey=normalizeCategoryText(value);
-          if(!value||knownTypes.has(valueKey)||categoryBrandNames.has(valueKey))return false;
+          if(!value||knownTypes.has(valueKey)||categoryBrandNames.has(valueKey)||(key==='components'&&hasDesktopRamGroup&&['ram','ddr4 ram','ram desktop'].includes(valueKey)))return false;
           if(['power','power and ups','power ups'].includes(key)&&['power supply','power bank','portable charger','blissbond','blisbond'].includes(valueKey))return false;
           return true;
         })
