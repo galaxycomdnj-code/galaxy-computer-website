@@ -3,11 +3,11 @@
  * updates nested brand lists as well as simple subcategories, then clones the
  * completed tree for the mobile drawer. */
 (() => {
+  const categoryRules = window.GalaxyCategoryRules;
+  if (!categoryRules) { console.error('Galaxy category rules did not load on the product page.'); return; }
   const nav = document.querySelector('#productPrimaryNav .nav-links');
   const source = document.querySelector('.product-category-source #categoryList');
   if (!nav || !source) return;
-
-  const canonicalBrandName = categoryRules.canonicalBrandName;
   const productMatchesBrand = categoryRules.productMatchesBrand;
   const normalize = value => String(value || '').toLowerCase().normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
@@ -32,7 +32,6 @@
     earbuds:['earbud','earbuds','airpod','airpods'], headset:['headset','headsets','gaming headset'],
     neckband:['neckband','neckbands']
   };
-  const categoryRules = window.GalaxyCategoryRules;
   const audioType = product => categoryRules.productAudioAccessoryType(product);
   const speakerType = product => categoryRules.productSpeakerSubcategory(product).toLowerCase();
   const isSpeakerType = value => ['bluetoothspeaker','portablespeaker','soundbar','subwoofer','hometheater'].includes(normalize(value));
