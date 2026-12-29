@@ -502,6 +502,8 @@ let activeCategoryParent = '';
 let selectedRamGeneration = '';
 const categoryRules = window.GalaxyCategoryRules;
 const normalizeCategoryText = categoryRules.normalizeCategoryText;
+const canonicalBrandName = categoryRules.canonicalBrandName;
+const productMatchesBrand = categoryRules.productMatchesBrand;
 function productSpeakerSubcategory(product){return categoryRules.productSpeakerSubcategory(product);}
 function productIsSpeaker(product){return categoryRules.productIsSpeaker(product);}
 function audioAccessoryCanonicalType(requested){return categoryRules.audioAccessoryCanonicalType(requested);}
@@ -651,7 +653,7 @@ function renderDynamicSpecFilters(){
  if(specHost)specHost.replaceChildren();
  if(brandHost)brandHost.replaceChildren();
  const base=categoryBaseProducts();
- const brands=[...new Set(base.map(product=>String(product.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+ const brands=[...new Set(base.map(product=>canonicalBrandName(product.brand)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
  const baseCategory=normalizeCategoryText(activeSubcategory||activeCategoryLabel);
  const isMotherboard=baseCategory==='motherboard';
  const isProcessor=baseCategory==='processor'||baseCategory==='cpu';
@@ -665,7 +667,7 @@ function renderDynamicSpecFilters(){
   if(selectedRamGeneration){const filteredBrands=[...new Set(base.filter(product=>productRamGeneration(product)===selectedRamGeneration).map(product=>String(product.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));if(filteredBrands.length){const brandGroup=document.createElement('details');brandGroup.className='filter-group';brandGroup.open=true;const brandHeading=document.createElement('summary');brandHeading.textContent='Brand';brandGroup.append(brandHeading);filteredBrands.forEach(brand=>{const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='ramBrand';input.value=brand;input.checked=normalizeCategoryText(activeBrandTerm)===normalizeCategoryText(brand);input.addEventListener('change',()=>{activeBrandTerm=brand;filterProducts($('productSearch')?.value||'');});label.append(input,document.createTextNode(' '+brand));brandGroup.append(label);});brandHost.append(brandGroup);}}
  }else if(brandHost&&isMotherboard){
   brands.forEach(brand=>{
-   const brandProducts=base.filter(product=>normalizeCategoryText(product.brand)===normalizeCategoryText(brand));
+   const brandProducts=base.filter(product=>productMatchesBrand(product,brand));
    const platforms=[...new Set(brandProducts.map(productMotherboardPlatform).filter(Boolean))].sort();
    if(!platforms.length)return;
    const nested=document.createElement('details');nested.className='filter-group platform-brand-group';
@@ -820,9 +822,9 @@ function filterProducts(term) {
      const brandSearchable = normalizeCategoryText([product.brand, product.name].filter(Boolean).join(' '));
     const normalizedBrand = normalizeCategoryText(activeBrandTerm);
 
-    const matchesBrand = (!activeBrandTerm || normalizeCategoryText(product.brand) === normalizedBrand) && (!selectedBrandFilters.length || selectedBrandFilters.some(brand => normalizeCategoryText(product.brand) === normalizeCategoryText(brand)));
+    const matchesBrand = (!activeBrandTerm || productMatchesBrand(product,activeBrandTerm)) && (!selectedBrandFilters.length || selectedBrandFilters.some(brand => productMatchesBrand(product,brand)));
     const productPlatform=normalizeCategoryText(productMotherboardPlatform(product)||(['Intel','AMD'].includes(String(product.brand||''))?product.brand:''));
-    const matchesPlatform=!selectedPlatformFilters.length||selectedPlatformFilters.some(value=>{const [brand,platform]=value.includes('|')?value.split('|'):['',value];return (!brand||normalizeCategoryText(product.brand)===normalizeCategoryText(brand))&&productPlatform===normalizeCategoryText(platform);});const matchesRamGeneration=!selectedRamGeneration||productRamGeneration(product)===selectedRamGeneration;
+    const matchesPlatform=!selectedPlatformFilters.length||selectedPlatformFilters.some(value=>{const [brand,platform]=value.includes('|')?value.split('|'):['',value];return (!brand||productMatchesBrand(product,brand))&&productPlatform===normalizeCategoryText(platform);});const matchesRamGeneration=!selectedRamGeneration||productRamGeneration(product)===selectedRamGeneration;
     const price=product.price===null||product.price===undefined||product.price===''?null:Number(product.price);
     const minText=$('filterMinPrice')?.value.trim()||'',maxText=$('filterMaxPrice')?.value.trim()||'';
     const matchesMin=!minText||(price!==null&&Number.isFinite(price)&&price>=Number(minText));
@@ -1238,7 +1240,7 @@ function refreshDesktopCategoryDropdowns(){
                : acceptedSubs.includes(actualSub);
            return parentMatch&&subMatch&&String(product.brand||'').trim();
          });
-         const brands=[...new Set(matchingProducts.map(product=>String(product.brand).trim()).filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+         const brands=[...new Set(matchingProducts.map(product=>canonicalBrandName(product.brand)).filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))))].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
         if(!brands.length){
           const a=document.createElement('a');a.href='#products';a.textContent=value;
           a.addEventListener('click',event=>{event.preventDefault();selectSubcategory(value,label);closeCategoryMenu();});
@@ -1386,7 +1388,7 @@ function populateDynamicCategorySubmenus(){
                     : normalizeCategoryText(product.subcategory)===normalizeCategoryText(type))) &&
             String(product.brand||'').trim()
           )
-          .map(product=>String(product.brand).trim())
+          .map(product=>canonicalBrandName(product.brand))
         )].sort((a,b)=>a.localeCompare(b));
         if(isMonitorType)brands=[...new Set([...brands,'Samsung','LG','Dell','HP','ASUS','Acer','MSI','AOC','ViewSonic','BenQ','Philips','Gigabyte','Value-Top','Hikvision','Dahua','Aptech'])].filter(brand=>!['blisbond','blissbond'].includes(normalizeCategoryText(brand))).sort((a,b)=>a.localeCompare(b));
         brandMenu.replaceChildren();
