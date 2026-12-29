@@ -7,6 +7,8 @@
   const source = document.querySelector('.product-category-source #categoryList');
   if (!nav || !source) return;
 
+  const canonicalBrandName = categoryRules.canonicalBrandName;
+  const productMatchesBrand = categoryRules.productMatchesBrand;
   const normalize = value => String(value || '').toLowerCase().normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
   const words = value => String(value || '').toLowerCase().normalize('NFKD')
