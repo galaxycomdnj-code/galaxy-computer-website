@@ -4278,3 +4278,37 @@ body.category-filters-hidden .catalog-layout{
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
 }
+
+/* Targeted orange accents requested: cart, account, PC Builder, search submit and Buy Now only. */
+.site-header .header-actions > .cart-trigger,
+.site-header .header-actions > .desktop-feature-link,
+.site-header .header-main > .search-form > .search-submit,
+.site-header .mobile-bottom-nav a[href="pc-builder.html"],
+.site-header .mobile-bottom-nav a[href="account.html"] {
+  background: #ff8004 !important;
+  border-color: #ff8004 !important;
+  color: #111 !important;
+}
+.site-header .header-actions > .cart-trigger:hover,
+.site-header .header-actions > .desktop-feature-link:hover,
+.site-header .mobile-bottom-nav a[href="pc-builder.html"]:hover,
+.site-header .mobile-bottom-nav a[href="account.html"]:hover {
+  background: #ff941f !important;
+  border-color: #ff941f !important;
+  color: #111 !important;
+}
+.site-header .header-actions > .cart-trigger #cartCount {
+  background: #111 !important;
+  color: #fff !important;
+}
+.product-page .product-page-actions .product-page-buy-now,
+.product-page .product-page-actions .product-page-buy-group .product-page-buy-now {
+  background: #ff8004 !important;
+  border-color: #ff8004 !important;
+  color: #111 !important;
+}
+.product-page .product-page-actions .product-page-buy-now:not(:disabled):hover {
+  background: #ff941f !important;
+  border-color: #ff941f !important;
+  color: #111 !important;
+}
