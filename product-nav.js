@@ -188,7 +188,7 @@ const brandNames = categoryRules.categoryBrandNames;
               const heading = document.createElement('div'); heading.className = 'category-brand-platform-title'; heading.textContent = brand;
               platformGroup.append(heading);
               ['Intel','AMD'].forEach(platform => {
-                const a = document.createElement('a'); a.href = '#products'; a.dataset.filter = brand;
+                const a = document.createElement('a'); a.href = makeAnchor(parent, parent, type, brand, platform); a.dataset.filter = brand;
                 a.dataset.platform = platform; a.textContent = platform; platformGroup.append(a);
               });
               brandMenu.append(platformGroup);
