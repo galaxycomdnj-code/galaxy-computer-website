@@ -361,26 +361,14 @@ const brandNames = categoryRules.categoryBrandNames;
       dropdown.querySelectorAll('.nav-category-brand-dropdown').forEach(brands => {
         brands.classList.toggle('has-many-brands', brands.querySelectorAll(':scope > a').length >= 8);
       });
-      // Brand flyouts must work on click as well as hover (touchscreens and trackpads).
+      // Subcategory name is a direct product-list link. Brand flyouts open on hover;
+      // clicking the subcategory must navigate to all products in that subcategory.
       dropdown.querySelectorAll('.nav-category-nested').forEach(nested => {
         const flyout = nested.querySelector(':scope > .nav-category-brand-dropdown');
         const trigger = nested.querySelector(':scope > .nav-category-type-link');
         if (!flyout || !trigger) return;
         trigger.setAttribute('aria-haspopup', 'true');
         trigger.setAttribute('aria-expanded', 'false');
-        trigger.addEventListener('click', event => {
-          if (!flyout || !flyout.childElementCount) return;
-          event.preventDefault();
-          const open = !nested.classList.contains('is-open');
-          dropdown.querySelectorAll('.nav-category-nested.is-open').forEach(other => {
-            if (other !== nested) {
-              other.classList.remove('is-open');
-              other.querySelector(':scope > .nav-category-type-link')?.setAttribute('aria-expanded', 'false');
-            }
-          });
-          nested.classList.toggle('is-open', open);
-          trigger.setAttribute('aria-expanded', String(open));
-        });
       });
       wrapper.append(dropdown);
       link.addEventListener('click', event => {
