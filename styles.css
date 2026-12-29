@@ -4283,16 +4283,16 @@ body.category-filters-hidden .catalog-layout{
 .site-header .header-actions > .cart-trigger,
 .site-header .header-actions > .desktop-feature-link,
 .site-header .header-main > .search-form > .search-submit,
-.site-header .mobile-bottom-nav a[href="pc-builder.html"],
-.site-header .mobile-bottom-nav a[href="account.html"] {
+.mobile-bottom-nav a[href="pc-builder.html"],
+.mobile-bottom-nav a[href="account.html"] {
   background: #ff8004 !important;
   border-color: #ff8004 !important;
   color: #111 !important;
 }
 .site-header .header-actions > .cart-trigger:hover,
 .site-header .header-actions > .desktop-feature-link:hover,
-.site-header .mobile-bottom-nav a[href="pc-builder.html"]:hover,
-.site-header .mobile-bottom-nav a[href="account.html"]:hover {
+.mobile-bottom-nav a[href="pc-builder.html"]:hover,
+.mobile-bottom-nav a[href="account.html"]:hover {
   background: #ff941f !important;
   border-color: #ff941f !important;
   color: #111 !important;
