@@ -462,8 +462,13 @@ const brandNames = categoryRules.categoryBrandNames;
       if (Array.isArray(products)) build(products);
       renderDesktop();
       initMobileDrawer();
+      // The hidden source is only a template. Remove it after desktop/mobile menus
+      // have been built so it can never leak into the visible product-page layout.
+      source.closest('.product-category-source')?.remove();
     }).catch(error => {
       console.warn('Published category catalogue could not be loaded; using static categories.', error);
-      renderDesktop(); initMobileDrawer();
+      renderDesktop();
+      initMobileDrawer();
+      source.closest('.product-category-source')?.remove();
     });
 })();
