@@ -176,7 +176,7 @@ $('whatsappBuild').addEventListener('click',()=>{if(!chosen().length){$('builder
 load();
 
 // Mirror the homepage hover menus inside PC Builder; category clicks stay on this page.
-(function(){
+(async function(){
  const mobileCategoryButton=document.getElementById('openBuilderCategoriesMobile');
  const openMobileCategoryDrawer=()=>{
   if(document.getElementById('builderMobileCategoryDrawer'))return;
@@ -221,9 +221,36 @@ load();
   });
  }
 
- const source=document.querySelector('.builder-category-source #categoryList'),nav=document.querySelector('#primaryNav .nav-links');
+ let source=document.querySelector('.builder-category-source #categoryList');
+ const nav=document.querySelector('#primaryNav .nav-links');
  if(!source||!nav)return;
  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ // Load the actual product-populated category tree from Home instead of using
+ // the older hard-coded snapshot embedded in PC Builder.
+ const categoryFrame=document.createElement('iframe');
+ categoryFrame.setAttribute('aria-hidden','true');categoryFrame.tabIndex=-1;
+ categoryFrame.style.cssText='position:fixed;width:1px;height:1px;left:-20px;bottom:-20px;opacity:0;pointer-events:none;border:0';
+ categoryFrame.src='index.html?categoryNavSource=1';
+ document.body.append(categoryFrame);
+ try{
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('Homepage category navigation timed out')),20000);
+   categoryFrame.addEventListener('load',()=>{clearTimeout(timer);resolve();},{once:true});
+   categoryFrame.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('Homepage category navigation could not load'));},{once:true});
+  });
+  const frameDoc=categoryFrame.contentDocument;
+  const ready=()=>{
+   const list=frameDoc?.querySelector('#categoryList');
+   const keyboard=list&&[...list.querySelectorAll('.category-nested-group')].find(n=>norm(n.querySelector(':scope > .category-item')?.textContent)==='keyboard');
+   return list&&keyboard&&keyboard.querySelectorAll(':scope > .category-submenu > a').length>0?list:null;
+  };
+  let liveList=ready();const deadline=Date.now()+20000;
+  while(!liveList&&Date.now()<deadline){await new Promise(resolve=>setTimeout(resolve,200));liveList=ready();}
+  if(!liveList)throw new Error('Homepage category list was not populated');
+  const current=liveList.cloneNode(true);source.replaceWith(current);source=current;
+ }catch(error){
+  console.error('Could not sync live homepage category navigation:',error);return;
+ }finally{categoryFrame.remove();}
  const goToCatalog=(parent,subcategory,brand='',platform='')=>{
   const params=new URLSearchParams();
   if(parent)params.set('category',parent);
