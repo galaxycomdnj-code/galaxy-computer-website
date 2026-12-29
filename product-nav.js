@@ -199,7 +199,9 @@ const brandNames = categoryRules.categoryBrandNames;
           });
         });
         const known = new Set(nestedGroups.map(n => normalize(getTypeName(n))));
-        const extras = uniqueSorted(products.filter(p => matchesParent(p, parent))
+        // Monitor is a single canonical subcategory. Do not append unrelated
+        // catalogue labels (for example Neckband or CPU Cooler) to its flyout.
+        const extras = ['monitor','monitors'].includes(normalize(parent)) ? [] : uniqueSorted(products.filter(p => matchesParent(p, parent))
           .map(p => String(p.subcategory || '').trim())
           .filter(value => {
             const valueKey = words(value);
