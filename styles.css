@@ -4312,3 +4312,16 @@ body.category-filters-hidden .catalog-layout{
   border-color: #ff941f !important;
   color: #111 !important;
 }
+
+
+/* Mobile only: keep Account and PC Builder bottom-nav items in the original neutral style. */
+@media (max-width: 760px) {
+  .mobile-bottom-nav a[href="pc-builder.html"],
+  .mobile-bottom-nav a[href="account.html"],
+  .mobile-bottom-nav a[href="pc-builder.html"]:hover,
+  .mobile-bottom-nav a[href="account.html"]:hover {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #fff !important;
+  }
+}
