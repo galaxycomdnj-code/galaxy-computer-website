@@ -397,7 +397,7 @@ const brandNames = categoryRules.categoryBrandNames;
   const initMobileDrawer = () => {
     const mobileTrigger = document.getElementById('openCategoriesMobileProduct');
     const bottomTrigger = document.getElementById('mobileMenuOpen');
-    const menuToggle = document.querySelector('.product-page .menu-toggle');
+    const menuToggle = document.querySelector('.site-header .menu-toggle');
     const overlay = document.createElement('div'); overlay.className = 'category-overlay'; overlay.id = 'productCategoryOverlay';
     overlay.setAttribute('aria-hidden','true');
     const drawer = document.createElement('aside'); drawer.className = 'category-drawer';
