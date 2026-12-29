@@ -4325,3 +4325,12 @@ body.category-filters-hidden .catalog-layout{
     color: #fff !important;
   }
 }
+
+
+/* Desktop category navigation: distribute the existing links across the full bar. */
+@media (min-width: 1200px) {
+  .main-nav .nav-links {
+    justify-content: space-between !important;
+    column-gap: 0 !important;
+  }
+}
