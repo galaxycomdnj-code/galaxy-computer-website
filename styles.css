@@ -4382,3 +4382,48 @@ body.category-filters-hidden .catalog-layout{
     overflow: visible !important;
   }
 }
+
+/* Category subcategory layout: match the approved PC Builder product layout. */
+@media (min-width: 761px) {
+  body .catalog-layout.has-category-context {
+    display: grid !important;
+    grid-template-columns: 260px minmax(0, 1fr) !important;
+    align-items: start !important;
+    column-gap: 16px !important;
+  }
+  body .catalog-layout.has-category-context > .catalog-filters {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 260px !important;
+    min-width: 260px !important;
+    max-width: 260px !important;
+    max-height: calc(100vh - 180px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: thin !important;
+  }
+  body .catalog-layout.has-category-context > .catalog-results {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  body .catalog-layout.has-category-context > .catalog-results .product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+@media (max-width: 760px) {
+  body .catalog-layout.has-category-context > .catalog-results .product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body .catalog-layout.has-category-context > .catalog-filters {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
