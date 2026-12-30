@@ -4260,7 +4260,7 @@ body.category-filters-hidden .catalog-layout{
   }
   body.category-page-mode #productGrid,
   body.category-page-mode .catalog-layout.has-category-context > .catalog-results > .product-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 @media (min-width: 1600px) {
@@ -4276,7 +4276,7 @@ body.category-filters-hidden .catalog-layout{
   }
   body.category-page-mode #productGrid,
   body.category-page-mode .catalog-layout.has-category-context > .catalog-results > .product-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 
