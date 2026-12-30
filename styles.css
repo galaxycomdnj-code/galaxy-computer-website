@@ -4353,3 +4353,32 @@ body.category-filters-hidden .catalog-layout{
   fill: currentColor !important;
   stroke: currentColor !important;
 }
+
+
+/* Final category component grid rule: override older responsive 3/5-column rules.
+   Scoped to category product listings only; homepage grids remain unchanged. */
+@media (min-width: 761px) {
+  body .catalog-layout.has-category-context .catalog-results .product-grid,
+  body.category-page-mode .catalog-layout .catalog-results .product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body .catalog-layout.has-category-context > .catalog-filters {
+    max-height: calc(100vh - 28px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: thin !important;
+  }
+}
+@media (max-width: 760px) {
+  body .catalog-layout.has-category-context .catalog-results .product-grid,
+  body.category-page-mode .catalog-layout .catalog-results .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body .catalog-layout.has-category-context > .catalog-filters {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
