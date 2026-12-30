@@ -80,7 +80,57 @@
 .builder-choose-empty{grid-column:1/-1;text-align:center;padding:35px 12px;color:#687080;border:1px dashed #d9dde3}
 @media(max-width:900px){.builder-choose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.builder-choose-controls{grid-template-columns:1fr 1fr}.builder-choose-controls input{grid-column:1/-1}}
 @media(max-width:560px){.builder-choose-panel{padding:11px}.builder-choose-grid{grid-template-columns:1fr 1fr;gap:8px}.builder-product-card{padding:8px}.builder-product-image{height:115px}.builder-product-card h3{font-size:11px}.builder-product-specs{font-size:10px}.builder-product-price{font-size:13px}.builder-choose-controls{grid-template-columns:1fr}.builder-choose-controls input{grid-column:auto}.builder-choose-title{font-size:19px}}
-.builder-component-icon{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;margin-right:6px;border-radius:5px;background:#fff3e8;color:#e87500;font-size:16px;vertical-align:middle}</style></head><body><header class="site-header">
+.builder-component-icon{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;margin-right:6px;border-radius:5px;background:#fff3e8;color:#e87500;font-size:16px;vertical-align:middle}
+/* Align PC Builder component filters with the main catalogue filter sidebar. */
+.builder-filter-sidebar{
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:#fff!important;padding:0!important;overflow:visible!important;
+}
+.builder-filter-heading{
+  min-height:40px!important;padding:0 2px 10px!important;margin:0!important;
+  border-bottom:1px solid #e4e6e9!important;
+}
+.builder-filter-heading strong,.builder-filter-heading h3{
+  font:700 14px/1.3 Arial,sans-serif!important;color:#15191f!important;
+}
+.builder-filter-heading button{
+  display:inline-flex!important;border:0!important;background:transparent!important;
+  color:#244b83!important;font:400 10px Arial,sans-serif!important;cursor:pointer!important;padding:4px 0!important;
+}
+.builder-filter-label{
+  display:block!important;margin:0!important;padding:9px 0 5px!important;
+  color:#15191f!important;font:600 11px/1.4 Arial,sans-serif!important;
+}
+.builder-filter-sidebar select,.builder-filter-price input{
+  width:100%!important;min-height:25px!important;margin:0 0 7px!important;
+  padding:4px 6px!important;border:1px solid #d9dde3!important;border-radius:3px!important;
+  color:#333!important;font:10px Arial,sans-serif!important;background:#fff!important;
+}
+.builder-filter-section{
+  padding:9px 0!important;margin:0!important;border-top:1px solid #e3e5e8!important;
+  color:#15191f!important;font:11px/1.4 Arial,sans-serif!important;
+}
+.builder-filter-section strong{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  margin:0!important;padding:0!important;color:#15191f!important;font:600 11px/1.4 Arial,sans-serif!important;
+}
+.builder-filter-section label{
+  display:flex!important;align-items:center!important;gap:7px!important;
+  margin:6px 0 0!important;padding:0!important;color:#50545b!important;
+  font:400 10px/1.35 Arial,sans-serif!important;
+}
+.builder-filter-section input{width:12px!important;height:12px!important;margin:0!important;accent-color:#244b83!important}
+.builder-filter-price{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;margin-top:8px!important}
+.builder-filter-price input{width:100%!important;margin:0!important}
+.builder-filter-sidebar #builderClearFilters,.builder-filter-sidebar .builder-filter-clear{
+  display:block!important;width:100%!important;min-height:30px!important;margin:10px 0 0!important;
+  padding:7px 10px!important;border:0!important;border-radius:5px!important;
+  background:#244b83!important;color:#fff!important;font:600 10px Arial,sans-serif!important;cursor:pointer!important;
+}
+.builder-filter-sidebar #builderClearFilters:hover,.builder-filter-sidebar .builder-filter-clear:hover{background:#193b6c!important}
+@media(min-width:901px){.builder-choose-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(min-width:761px) and (max-width:900px){.builder-choose-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+</style></head><body><header class="site-header">
     <div class="container header-main">
       <a class="brand home-page-logo-lockup" href="index.html#home" aria-label="Galaxy Computer home">
         <img class="brand-full-wordmark" src="galaxy-new-logo-dark.svg?v=20261129-dark-wordmark-1" alt="GALAXY COMPUTER &amp; TECHNOLOGY">
